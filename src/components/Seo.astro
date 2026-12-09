@@ -1,0 +1,95 @@
+---
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import instrumentUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { SITE } from '@/consts';
+import { abs, serializeJsonLd } from '@/lib/schema';
+
+export type SeoProps = {
+  title: string;
+  description: string;
+  /** Ruta canónica, p. ej. "/guias/slug/". */
+  path: string;
+  ogImage?: string | undefined;
+  ogImageAlt?: string | undefined;
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  publishedTime?: Date | undefined;
+  modifiedTime?: Date | undefined;
+  section?: string | undefined;
+  tags?: string[] | undefined;
+  jsonLd?: unknown;
+};
+
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og/inicio.png',
+  ogImageAlt = SITE.name,
+  type = 'website',
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags = [],
+  jsonLd,
+} = Astro.props;
+
+const canonical = abs(path);
+// La marca solo se añade si cabe: Google corta los títulos hacia los 60 caracteres.
+const withBrand = `${title} · ${SITE.name}`;
+const fullTitle = title.includes(SITE.name) || withBrand.length > 62 ? title : withBrand;
+const image = abs(ogImage);
+const robots = noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+<meta name="author" content="Ana Belén" />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#232B5E" />
+
+<link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={instrumentUrl} as="font" type="font/woff2" crossorigin />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={SITE.name} href={abs('/rss.xml')} />
+<link rel="alternate" hreflang="es" href={canonical} />
+<link rel="alternate" hreflang="x-default" href={canonical} />
+
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={ogImageAlt} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+{type === 'article' && <meta property="article:author" content={abs('/ana-belen/')} />}
+{section && <meta property="article:section" content={section} />}
+{tags.map((tag: string) => (
+  <meta property="article:tag" content={tag} />
+))}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+
+{jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

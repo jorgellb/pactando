@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+
+/* ─── Tokens: "atardecer en el desierto, 1971" ─── */
+@theme {
+  --color-arena: #f0dcd0;
+  --color-arena-claro: #f7eae2;
+  --color-lienzo: #fbf4ef;
+  --color-indigo: #232b5e;
+  --color-indigo-suave: #4a5186;
+  --color-azafran: #e2a019;
+  --color-azafran-oscuro: #8a4b0f;
+  --color-salvia: #7f8f62;
+  --color-salvia-oscuro: #3d4a2a;
+  --color-ciruela: #4e2238;
+  --color-ciruela-claro: #7a3d5a;
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-mega: clamp(3.25rem, 1.6rem + 7.2vw, 8.5rem);
+  --text-mega--line-height: 0.9;
+
+  --ease-ondular: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --flecos-alto: 18px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-arena-claro font-sans text-indigo antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-balance;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 1;
+    font-optical-sizing: auto;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-azafran text-indigo;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Etiqueta en versalitas: tema, sección, categoría. */
+  .eyebrow {
+    @apply font-sans text-[0.78rem] font-semibold tracking-[0.16em] uppercase;
+  }
+
+  /* Título con "wonk": la itálica de Fraunces es la firma tipográfica. */
+  .italica-wonk {
+    font-style: italic;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 1;
+  }
+
+  /* Flecos: borde inferior como el remate de un chal o un bolso de ante. */
+  .flecos {
+    position: relative;
+  }
+  .flecos::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--flecos-alto);
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 9px);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    pointer-events: none;
+    transform-origin: top;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flecos:hover::after {
+      animation: mecer 1.6s var(--ease-ondular);
+    }
+  }
+
+  .enlace {
+    @apply underline decoration-azafran decoration-2 underline-offset-4 transition-colors hover:text-ciruela hover:decoration-ciruela;
+  }
+
+  /* Texto largo de artículos: prose de Tailwind con la tipografía de la revista. */
+  .prosa {
+    @apply prose prose-lg max-w-none;
+    --tw-prose-body: var(--color-indigo);
+    --tw-prose-headings: var(--color-indigo);
+    --tw-prose-links: var(--color-indigo);
+    --tw-prose-bold: var(--color-indigo);
+    --tw-prose-bullets: var(--color-azafran);
+    --tw-prose-counters: var(--color-ciruela);
+    --tw-prose-quotes: var(--color-ciruela);
+    --tw-prose-quote-borders: var(--color-azafran);
+    --tw-prose-hr: color-mix(in oklab, var(--color-indigo) 20%, transparent);
+    --tw-prose-th-borders: var(--color-indigo);
+    --tw-prose-td-borders: color-mix(in oklab, var(--color-indigo) 18%, transparent);
+  }
+  .prosa :where(h2) {
+    @apply mt-14 mb-4 text-3xl leading-tight font-medium md:text-[2.15rem];
+  }
+  .prosa :where(h3) {
+    @apply mt-10 text-2xl font-medium;
+  }
+  .prosa :where(p:first-of-type)::first-letter {
+    @apply float-left mt-1 mr-1.5 font-display text-[4.6rem] leading-[0.8] font-semibold text-ciruela;
+  }
+  .prosa :where(a) {
+    @apply decoration-azafran decoration-2 underline-offset-4 transition-colors hover:text-ciruela;
+  }
+  .prosa :where(a.enlace-glosario) {
+    text-decoration-style: dotted;
+    @apply decoration-ciruela-claro;
+  }
+  .prosa :where(table) {
+    @apply text-base;
+  }
+  .prosa :where(thead th) {
+    @apply font-display text-lg font-medium;
+  }
+  .prosa :where(blockquote) {
+    @apply font-display text-2xl font-normal not-italic;
+  }
+}
+
+@keyframes mecer {
+  0% {
+    transform: skewX(0deg);
+  }
+  30% {
+    transform: skewX(14deg);
+  }
+  60% {
+    transform: skewX(-8deg);
+  }
+  100% {
+    transform: skewX(0deg);
+  }
+}
+
+@keyframes girar-lento {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes estampar {
+  from {
+    opacity: 0;
+    scale: 1.06;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+
+@utility animar-estampado {
+  animation: estampar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility girar-lento {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: girar-lento 120s linear infinite;
+  }
+}

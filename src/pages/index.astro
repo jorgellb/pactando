@@ -1,0 +1,287 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Sello from '@/components/Sello.astro';
+import { SITE } from '@/consts';
+import { AUTORA } from '@/data/autora';
+import { CLAUSULAS, ordinal } from '@/data/pacto';
+import { TEMAS } from '@/data/temas';
+import Base from '@/layouts/Base.astro';
+import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
+import {
+  abs,
+  autoraSchema,
+  graph,
+  IDS,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+const articulos = await getArticulos();
+const terminos = await getTerminos();
+const destacados = articulos.filter((a) => a.data.destacado).slice(0, 3);
+const idsDestacados = new Set(destacados.map((a) => a.id));
+const ultimos = articulos.filter((a) => !idsDestacados.has(a.id)).slice(0, 6);
+const [principal, ...secundarios] = destacados;
+
+const title = `${SITE.name}: revista de moda boho chic`;
+const description =
+  'Revista de moda boho chic de Ana Belén: guías de estilo, cómo combinar tacones, tejidos naturales y un diccionario bohemio para vestir con intención.';
+const url = abs('/');
+
+const jsonLd = graph(
+  organizationSchema(),
+  websiteSchema(),
+  autoraSchema(),
+  webPageSchema({
+    type: ['WebPage', 'CollectionPage'],
+    url,
+    title,
+    description,
+    image: abs('/og/inicio.png'),
+    hasBreadcrumb: false,
+    extra: {
+      about: { '@id': IDS.organization },
+      mainEntity: { '@id': `${url}#itemlist` },
+    },
+  }),
+  itemListSchema(
+    url,
+    articulos.map((a) => ({ name: a.data.title, path: articuloUrl(a) })),
+  ),
+);
+
+// Tamaños del muro de palabras: alterna para dar ritmo tipográfico.
+const TAMANOS = ['text-4xl', 'text-6xl', 'text-3xl', 'text-5xl', 'text-7xl', 'text-4xl'];
+const ESTILOS = ['', 'italica-wonk text-ciruela', '', 'text-salvia-oscuro', 'italica-wonk', ''];
+---
+
+<Base title={title} description={description} path="/" jsonLd={jsonLd}>
+  <!-- Hero: la tesis de la revista -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-12 pb-20 md:grid-cols-12 md:px-8 md:pt-20">
+      <div class="relative z-10 md:col-span-7">
+        <p class="eyebrow text-ciruela">Revista de moda · Boho chic · Tacones</p>
+        <h1 class="mt-5 text-mega font-medium tracking-tight">
+          Moda boho chic <span class="italica-wonk text-ciruela">con</span>
+          <span class="relative inline-block">
+            intención
+            <svg
+              class="absolute -bottom-3 left-0 w-full text-azafran"
+              viewBox="0 0 300 20"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 14 C 60 2, 120 20, 180 8 S 270 6, 298 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+          </span>
+        </h1>
+        <p class="mt-10 max-w-xl text-xl text-indigo/85 md:text-[1.4rem] md:leading-relaxed">
+          <strong class="font-semibold">Pactando con la Moda</strong> es la revista de{' '}
+          {AUTORA.nombre}: guías de estilo boho, tacones que se pueden llevar todo el día y un
+          diccionario bohemio para entender lo que te pones.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a
+            href="/guias/"
+            class="rounded-full bg-indigo px-7 py-3.5 font-semibold text-arena-claro transition-colors hover:bg-ciruela"
+          >
+            Leer las guías
+          </a>
+          <a
+            href="/el-pacto/"
+            class="rounded-full border-2 border-indigo px-7 py-3 font-semibold hover:bg-indigo/5"
+          >
+            Qué es El Pacto
+          </a>
+        </div>
+      </div>
+
+      <div class="relative md:col-span-5">
+        <div class="relative mx-auto aspect-square w-[min(28rem,86vw)]">
+          <svg
+            viewBox="0 0 400 400"
+            class="absolute inset-0 h-full w-full girar-lento"
+            aria-hidden="true"
+          >
+            <defs>
+              <path
+                id="circulo-texto"
+                d="M200,200 m-185,0 a185,185 0 1,1 370,0 a185,185 0 1,1 -370,0"
+              ></path>
+            </defs>
+            <text class="fill-indigo font-sans text-[15px] font-semibold tracking-[0.32em] uppercase">
+              <textPath href="#circulo-texto">
+                Pactando con la moda ✦ boho chic ✦ tacones ✦ armario consciente ✦
+              </textPath>
+            </text>
+          </svg>
+          <Sello
+            seed="pactando-con-la-moda"
+            paleta="indigo"
+            title="Sello de Pactando con la Moda inspirado en la estampación textil"
+            class="absolute inset-[11%] animar-estampado overflow-hidden rounded-full shadow-[0_30px_60px_-30px_rgba(35,43,94,0.55)]"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destacados -->
+  {principal && (
+    <section aria-labelledby="destacados" class="mx-auto max-w-7xl px-5 md:px-8">
+      <h2 id="destacados" class="eyebrow border-b border-indigo/15 pb-4 text-ciruela">
+        Para empezar
+      </h2>
+      <div class="mt-10 grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <ArticleCard articulo={principal} variant="grande" />
+        </div>
+        <div class="flex flex-col gap-12 lg:col-span-5">
+          {secundarios.map((a) => (
+            <ArticleCard articulo={a} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- El Pacto -->
+  <section aria-labelledby="pacto" class="mt-32 bg-ciruela text-arena-claro">
+    <div class="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
+      <div class="grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <p class="eyebrow text-azafran">Nuestra línea editorial</p>
+          <h2 id="pacto" class="mt-4 text-6xl font-medium md:text-7xl">
+            El <span class="italica-wonk text-azafran">Pacto</span>
+          </h2>
+          <p class="mt-6 text-lg text-arena-claro/80">
+            Siete cláusulas que firmamos con la moda antes de escribir una sola línea.
+          </p>
+          <a
+            href="/el-pacto/"
+            class="eyebrow mt-8 inline-block text-azafran underline underline-offset-8 hover:text-arena-claro"
+          >
+            Leer el pacto completo →
+          </a>
+        </div>
+        <ol class="grid gap-x-10 gap-y-10 sm:grid-cols-2 md:col-span-8">
+          {CLAUSULAS.slice(0, 4).map((c, i) => (
+            <li class="border-t border-arena-claro/25 pt-5">
+              <p class="eyebrow text-azafran">{ordinal(i)}</p>
+              <h3 class="mt-2 text-3xl font-medium">{c.titulo}</h3>
+              <p class="mt-3 text-arena-claro/80">{c.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Temas -->
+  <section aria-labelledby="temas" class="mx-auto mt-28 max-w-7xl px-5 md:px-8">
+    <div class="flex items-end justify-between gap-6 border-b border-indigo/15 pb-5">
+      <h2 id="temas" class="text-4xl font-medium md:text-5xl">
+        Lee por <span class="italica-wonk text-ciruela">temas</span>
+      </h2>
+      <a href="/temas/" class="eyebrow enlace shrink-0">
+        Todos los temas
+      </a>
+    </div>
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      {TEMAS.map((tema) => (
+        <li class="group relative flex flex-col items-start gap-5 rounded-[2rem] border border-indigo/15 bg-lienzo p-6 transition-colors hover:border-indigo">
+          <Sello
+            seed={temaUrl(tema.slug)}
+            paleta={tema.paleta}
+            class="size-16 overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-90"
+          />
+          <h3 class="text-2xl leading-tight font-medium">
+            <a href={temaUrl(tema.slug)} class="after:absolute after:inset-0">
+              {tema.nombre}
+            </a>
+          </h3>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Muro del diccionario -->
+  {terminos.length > 0 && (
+    <section aria-labelledby="diccionario" class="mx-auto mt-32 max-w-7xl px-5 md:px-8">
+      <div class="grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <p class="eyebrow text-ciruela">{terminos.length} palabras</p>
+          <h2 id="diccionario" class="mt-3 text-5xl font-medium md:text-6xl">
+            Diccionario <span class="italica-wonk text-ciruela">bohemio</span>
+          </h2>
+          <p class="mt-5 text-lg text-indigo/80">
+            Paisley, ikat, ante, macramé… Cada palabra del estilo boho explicada: qué es, de dónde
+            viene y cómo llevarla.
+          </p>
+          <a href="/diccionario/" class="eyebrow enlace mt-6 inline-block">
+            Abrir el diccionario
+          </a>
+        </div>
+        <ul
+          class="flex flex-wrap items-baseline gap-x-6 gap-y-3 md:col-span-8"
+          aria-label="Términos del diccionario"
+        >
+          {terminos.map((t, i) => (
+            <li>
+              <a
+                href={terminoUrl(t)}
+                title={t.data.definicion}
+                class:list={[
+                  'font-display leading-none font-medium transition-colors hover:text-azafran-oscuro',
+                  TAMANOS[i % TAMANOS.length],
+                  ESTILOS[i % ESTILOS.length],
+                ]}
+              >
+                {t.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Últimos textos -->
+  {ultimos.length > 0 && (
+    <section aria-labelledby="ultimos" class="mx-auto mt-32 max-w-7xl px-5 md:px-8">
+      <div class="flex items-end justify-between gap-6 border-b border-indigo/15 pb-5">
+        <h2 id="ultimos" class="text-4xl font-medium md:text-5xl">
+          Lo <span class="italica-wonk text-ciruela">último</span>
+        </h2>
+        <a href="/diario/" class="eyebrow enlace shrink-0">
+          Ir al diario
+        </a>
+      </div>
+      <div class="mt-10 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {ultimos.map((a) => (
+          <ArticleCard articulo={a} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Autora -->
+  <section aria-labelledby="autora" class="mx-auto mt-32 max-w-4xl px-5 text-center md:px-8">
+    <Sello seed="ana-belen" paleta="ciruela" class="mx-auto size-28 overflow-hidden rounded-full" />
+    <h2 id="autora" class="mt-6 text-5xl font-medium md:text-6xl">
+      Detrás de la revista, <span class="italica-wonk text-ciruela">{AUTORA.nombre}</span>
+    </h2>
+    <p class="mx-auto mt-6 max-w-2xl text-xl text-indigo/85">{AUTORA.bioCorta}</p>
+    <a href={AUTORA.url} class="eyebrow enlace mt-8 inline-block">
+      Conoce a Ana Belén
+    </a>
+  </section>
+</Base>

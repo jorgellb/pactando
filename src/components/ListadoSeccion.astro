@@ -1,0 +1,99 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SECCIONES, type SeccionSlug } from '@/consts';
+import { TEMAS } from '@/data/temas';
+import Base from '@/layouts/Base.astro';
+import { articuloUrl, getArticulos, temaUrl } from '@/lib/content';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = { seccion: SeccionSlug; titulo: string; intro: string; seoTitle: string };
+const { seccion: seccionSlug, titulo, intro, seoTitle } = Astro.props;
+const seccion = SECCIONES[seccionSlug];
+const articulos = await getArticulos(seccionSlug);
+const path = `/${seccion.slug}/`;
+const url = abs(path);
+const crumbs = [
+  { name: 'Portada', path: '/' },
+  { name: seccion.nombre, path },
+];
+const [primero, ...resto] = articulos;
+const temasConArticulos = TEMAS.filter((t) => articulos.some((a) => a.data.tema === t.slug));
+
+const jsonLd = graph(
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    type: 'CollectionPage',
+    url,
+    title: seoTitle,
+    description: seccion.descripcion,
+    image: abs(`/og/${seccion.slug}.png`),
+    extra: { mainEntity: { '@id': `${url}#itemlist` } },
+  }),
+  breadcrumbSchema(crumbs, url),
+  itemListSchema(
+    url,
+    articulos.map((a) => ({ name: a.data.title, path: articuloUrl(a) })),
+  ),
+);
+---
+
+<Base
+  title={seoTitle}
+  description={seccion.descripcion}
+  path={path}
+  ogImage={`/og/${seccion.slug}.png`}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs crumbs={crumbs} />
+    <header class="mt-10 max-w-4xl">
+      <h1 class="text-mega font-medium tracking-tight">
+        <Fragment set:html={titulo} />
+      </h1>
+      <p class="mt-6 max-w-2xl text-xl text-indigo/80">{intro}</p>
+    </header>
+
+    {temasConArticulos.length > 0 && (
+      <nav aria-label="Filtrar por tema" class="mt-10">
+        <ul class="flex flex-wrap gap-2.5">
+          {temasConArticulos.map((t) => (
+            <li>
+              <a
+                href={temaUrl(t.slug)}
+                class="eyebrow inline-block rounded-full border border-indigo/25 px-4 py-2 hover:bg-indigo hover:text-arena-claro"
+              >
+                {t.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {primero && (
+      <div class="mt-16 border-t border-indigo/15 pt-12">
+        <ArticleCard articulo={primero} variant="grande" headingLevel="h2" />
+      </div>
+    )}
+
+    {resto.length > 0 && (
+      <div class="mt-20 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {resto.map((a) => (
+          <ArticleCard articulo={a} headingLevel="h2" />
+        ))}
+      </div>
+    )}
+
+    {articulos.length === 0 && <p class="mt-16 text-xl">Pronto habrá textos nuevos aquí.</p>}
+  </div>
+</Base>

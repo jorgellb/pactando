@@ -1,0 +1,73 @@
+---
+import Sello from '@/components/Sello.astro';
+import { SECCIONES } from '@/consts';
+import { getTema } from '@/data/temas';
+import { articuloUrl, formatFecha, isoFecha, tiempoLectura, type Articulo } from '@/lib/content';
+
+type Props = {
+  articulo: Articulo;
+  variant?: 'default' | 'grande' | 'compacta';
+  headingLevel?: 'h2' | 'h3';
+};
+
+const { articulo, variant = 'default', headingLevel = 'h3' } = Astro.props;
+const { data } = articulo;
+const tema = getTema(data.tema);
+const url = articuloUrl(articulo);
+const Heading = headingLevel;
+const minutos = tiempoLectura(articulo.body);
+---
+
+<article
+  class:list={[
+    'group relative flex',
+    variant === 'compacta' ? 'flex-row items-center gap-5' : 'flex-col gap-5',
+  ]}
+>
+  <div
+    class:list={[
+      'relative shrink-0 overflow-hidden rounded-[2rem] transition-transform duration-500 ease-ondular group-hover:-rotate-2',
+      variant === 'grande' && 'aspect-square w-full',
+      variant === 'default' && 'aspect-[4/3] w-full',
+      variant === 'compacta' && 'size-24 rounded-full',
+    ]}
+  >
+    <Sello
+      seed={url}
+      paleta={tema.paleta}
+      class:list={[
+        'absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-110',
+        variant === 'default' && '[&>svg]:[transform:scale(1.35)] [&>svg]:object-cover',
+      ]}
+    />
+  </div>
+  <div class="min-w-0">
+    <p class="eyebrow flex flex-wrap gap-x-3 text-ciruela">
+      <span>{SECCIONES[data.seccion].singular}</span>
+      <span aria-hidden="true" class="text-azafran">
+        ✦
+      </span>
+      <span>{tema.nombre}</span>
+    </p>
+    <Heading
+      class:list={[
+        'mt-2 leading-[1.08] font-medium',
+        variant === 'grande' && 'text-3xl md:text-[2.6rem]',
+        variant === 'default' && 'text-2xl md:text-[1.7rem]',
+        variant === 'compacta' && 'text-xl',
+      ]}
+    >
+      <a
+        href={url}
+        class="decoration-azafran decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+      >
+        {data.title}
+      </a>
+    </Heading>
+    {variant !== 'compacta' && <p class="mt-3 line-clamp-3 text-indigo/80">{data.description}</p>}
+    <p class="mt-3 text-sm text-indigo/60">
+      <time datetime={isoFecha(data.pubDate)}>{formatFecha(data.pubDate)}</time> · {minutos} min de
+      lectura
+    </p>
+  </div>
+</article>

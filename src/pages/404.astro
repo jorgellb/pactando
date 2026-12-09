@@ -1,0 +1,51 @@
+---
+import Sello from '@/components/Sello.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base
+  title="Página no encontrada"
+  description="Esta página no existe o ha cambiado de dirección. Vuelve a la portada o explora las guías y el diccionario bohemio."
+  path="/404/"
+  noindex
+>
+  <div class="mx-auto grid max-w-5xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:px-8">
+    <Sello
+      seed="/404/"
+      paleta="azafran"
+      class="mx-auto aspect-square w-64 girar-lento overflow-hidden rounded-full md:w-full"
+    />
+    <div>
+      <p class="eyebrow text-ciruela">Error 404</p>
+      <h1 class="mt-3 text-6xl font-medium md:text-7xl">
+        Este hilo se ha <span class="italica-wonk text-ciruela">soltado</span>
+      </h1>
+      <p class="mt-6 text-xl text-indigo/80">
+        La página que buscas no existe o ha cambiado de dirección. Puedes volver a la portada o
+        seguir por aquí:
+      </p>
+      <ul class="mt-8 space-y-3 text-lg">
+        <li>
+          <a href="/" class="enlace">
+            Portada
+          </a>
+        </li>
+        <li>
+          <a href="/guias/" class="enlace">
+            Guías de estilo
+          </a>
+        </li>
+        <li>
+          <a href="/diccionario/" class="enlace">
+            Diccionario bohemio
+          </a>
+        </li>
+        <li>
+          <a href="/temas/" class="enlace">
+            Todos los temas
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</Base>

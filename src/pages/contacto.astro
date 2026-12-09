@@ -1,0 +1,32 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import Pagina from '@/layouts/Pagina.astro';
+
+const email = SITE.email || LEGAL.email;
+---
+
+<Pagina
+  title="Contacto"
+  h1={'<span class="italica-wonk text-ciruela">Escríbenos</span>'}
+  description="Contacta con Pactando con la Moda: propuestas de temas, dudas sobre estilo boho, correcciones o colaboraciones. Te leemos y respondemos."
+  path="/contacto/"
+  schemaType="ContactPage"
+>
+  <div class="prosa max-w-2xl">
+    <p>
+      ¿Quieres que hablemos de una prenda, un tejido o un look concreto? ¿Has visto un error en un
+      texto? Escríbenos y lo leeremos con calma.
+    </p>
+    {email ? (
+      <p>
+        Correo: <a href={`mailto:${email}`}>{email}</a>
+      </p>
+    ) : (
+      <p>Muy pronto publicaremos aquí nuestro correo de contacto.</p>
+    )}
+    <p>
+      Si nos propones una colaboración comercial, ten en cuenta que siempre la identificaremos como
+      tal, tal y como explica <a href="/el-pacto/">El Pacto</a>.
+    </p>
+  </div>
+</Pagina>

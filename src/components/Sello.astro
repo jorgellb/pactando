@@ -1,0 +1,16 @@
+---
+import { crearSello, type PaletaSello } from '@/lib/sello';
+
+type Props = {
+  seed: string;
+  paleta?: PaletaSello;
+  title?: string;
+  class?: string;
+  fondo?: boolean;
+};
+
+const { seed, paleta = 'indigo', title, class: className = '', fondo = true } = Astro.props;
+const svg = crearSello({ seed, paleta, fondo, ...(title ? { title } : {}) });
+---
+
+<div class:list={['sello [&>svg]:block [&>svg]:h-full [&>svg]:w-full', className]} set:html={svg} />

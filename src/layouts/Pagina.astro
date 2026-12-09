@@ -1,0 +1,78 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Base from '@/layouts/Base.astro';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = {
+  title: string;
+  /** H1 en HTML (permite la cursiva de la marca). Por defecto, el title. */
+  h1?: string;
+  description: string;
+  path: string;
+  schemaType?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  extraSchema?: Array<Record<string, unknown>>;
+  type?: 'website' | 'profile';
+};
+
+const {
+  title,
+  h1,
+  description,
+  path,
+  schemaType = 'WebPage',
+  ogImage,
+  noindex = false,
+  extraSchema = [],
+  type = 'website',
+} = Astro.props;
+const url = abs(path);
+const crumbs = [
+  { name: 'Portada', path: '/' },
+  { name: title, path },
+];
+const jsonLd = graph(
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    type: schemaType,
+    url,
+    title,
+    description,
+    image: ogImage ? abs(ogImage) : undefined,
+  }),
+  breadcrumbSchema(crumbs, url),
+  ...extraSchema,
+);
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  ogImage={ogImage}
+  noindex={noindex}
+  type={type}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs crumbs={crumbs} />
+    <header class="mt-10 max-w-4xl">
+      <h1 class="text-mega font-medium tracking-tight">
+        <Fragment set:html={h1 ?? title} />
+      </h1>
+      <slot name="lede" />
+    </header>
+    <div class="mt-14">
+      <slot />
+    </div>
+  </div>
+</Base>

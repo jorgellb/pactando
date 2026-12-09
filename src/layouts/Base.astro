@@ -1,0 +1,25 @@
+---
+import '@/styles/global.css';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import Seo, { type SeoProps } from '@/components/Seo.astro';
+import { SITE } from '@/consts';
+
+type Props = SeoProps & { bodyClass?: string };
+const { bodyClass = '', ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang} dir="ltr">
+  <head>
+    <Seo {...seo} />
+    <slot name="head" />
+  </head>
+  <body class:list={['flex min-h-dvh flex-col', bodyClass]}>
+    <Header />
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

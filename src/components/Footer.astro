@@ -1,0 +1,103 @@
+---
+import { SECCIONES, SITE } from '@/consts';
+import { TEMAS } from '@/data/temas';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="relative mt-32 bg-indigo text-arena-claro">
+  <div
+    class="flecos absolute inset-x-0 top-0 -translate-y-full text-indigo [--flecos-alto:0px]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="h-5 w-full -translate-y-full bg-[repeating-linear-gradient(90deg,var(--color-indigo)_0_2px,transparent_2px_10px)] [mask-image:linear-gradient(to_top,#000_40%,transparent)]"
+    aria-hidden="true"
+  ></div>
+  <div class="mx-auto grid max-w-7xl gap-12 px-5 pt-10 pb-16 md:grid-cols-12 md:px-8">
+    <div class="md:col-span-5">
+      <p class="font-display text-4xl leading-tight md:text-5xl">
+        Pactando <span class="italica-wonk text-azafran">con la</span> Moda
+      </p>
+      <p class="mt-4 max-w-sm text-arena-claro/80">
+        {SITE.tagline}. Escrita por Ana Belén para quien se viste con intención: boho chic, tacones
+        y un armario que dura.
+      </p>
+      <a href="/el-pacto/" class="eyebrow mt-6 inline-block text-azafran hover:text-arena-claro">
+        Lee El Pacto →
+      </a>
+    </div>
+
+    <nav aria-label="Temas" class="md:col-span-3">
+      <p class="eyebrow mb-4 text-arena-claro/60">Temas</p>
+      <ul class="space-y-2">
+        {TEMAS.map((tema) => (
+          <li>
+            <a href={`/temas/${tema.slug}/`} class="hover:text-azafran">
+              {tema.nombre}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="Secciones" class="md:col-span-2">
+      <p class="eyebrow mb-4 text-arena-claro/60">Revista</p>
+      <ul class="space-y-2">
+        {Object.values(SECCIONES).map((s) => (
+          <li>
+            <a href={`/${s.slug}/`} class="hover:text-azafran">
+              {s.nombre}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/diccionario/" class="hover:text-azafran">
+            Diccionario bohemio
+          </a>
+        </li>
+        <li>
+          <a href="/ana-belen/" class="hover:text-azafran">
+            Ana Belén
+          </a>
+        </li>
+        <li>
+          <a href="/rss.xml" class="hover:text-azafran">
+            RSS
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Información" class="md:col-span-2">
+      <p class="eyebrow mb-4 text-arena-claro/60">Información</p>
+      <ul class="space-y-2">
+        <li>
+          <a href="/contacto/" class="hover:text-azafran">
+            Contacto
+          </a>
+        </li>
+        <li>
+          <a href="/aviso-legal/" class="hover:text-azafran">
+            Aviso legal
+          </a>
+        </li>
+        <li>
+          <a href="/privacidad/" class="hover:text-azafran">
+            Privacidad
+          </a>
+        </li>
+        <li>
+          <a href="/cookies/" class="hover:text-azafran">
+            Cookies
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-arena-claro/15">
+    <p class="mx-auto max-w-7xl px-5 py-6 text-sm text-arena-claro/60 md:px-8">
+      © {year} {SITE.name}. Textos de Ana Belén.
+    </p>
+  </div>
+</footer>

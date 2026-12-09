@@ -1,0 +1,28 @@
+---
+type Props = { faq: Array<{ pregunta: string; respuesta: string }>; titulo?: string };
+const { faq, titulo = 'Preguntas frecuentes' } = Astro.props;
+---
+
+{faq.length > 0 && (
+  <section aria-labelledby="faq-titulo" class="mt-16">
+    <h2 id="faq-titulo" class="text-3xl font-medium md:text-[2.15rem]">
+      {titulo}
+    </h2>
+    <div class="mt-6 divide-y divide-indigo/15 border-y border-indigo/15">
+      {faq.map((item) => (
+        <details class="group py-5" name="faq">
+          <summary class="flex cursor-pointer list-none items-start justify-between gap-6 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">
+            <h3 class="font-medium">{item.pregunta}</h3>
+            <span
+              aria-hidden="true"
+              class="mt-1 text-azafran transition-transform duration-300 group-open:rotate-45"
+            >
+              ✚
+            </span>
+          </summary>
+          <p class="mt-3 max-w-prose text-indigo/85">{item.respuesta}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)}

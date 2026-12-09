@@ -1,0 +1,83 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Sello from '@/components/Sello.astro';
+import { TEMAS } from '@/data/temas';
+import Base from '@/layouts/Base.astro';
+import { getArticulos, temaUrl } from '@/lib/content';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+const articulos = await getArticulos();
+const path = '/temas/';
+const url = abs(path);
+const title = 'Temas de moda boho chic, calzado y armario';
+const description =
+  'Explora la revista por temas: boho chic, tacones y calzado, cómo combinar, tejidos y cuidados, y armario consciente. Todas las guías ordenadas.';
+const crumbs = [
+  { name: 'Portada', path: '/' },
+  { name: 'Temas', path },
+];
+
+const jsonLd = graph(
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    type: 'CollectionPage',
+    url,
+    title,
+    description,
+    extra: { mainEntity: { '@id': `${url}#itemlist` } },
+  }),
+  breadcrumbSchema(crumbs, url),
+  itemListSchema(
+    url,
+    TEMAS.map((t) => ({ name: t.nombre, path: temaUrl(t.slug) })),
+  ),
+);
+---
+
+<Base title={title} description={description} path={path} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs crumbs={crumbs} />
+    <header class="mt-10 max-w-3xl">
+      <h1 class="text-mega font-medium tracking-tight">
+        Los <span class="italica-wonk text-ciruela">temas</span>
+      </h1>
+      <p class="mt-6 text-xl text-indigo/80">{description}</p>
+    </header>
+
+    <ul class="mt-16 divide-y divide-indigo/15 border-y border-indigo/15">
+      {TEMAS.map((tema) => {
+        const total = articulos.filter((a) => a.data.tema === tema.slug).length;
+        return (
+          <li class="group relative grid items-center gap-6 py-8 md:grid-cols-12">
+            <Sello
+              seed={temaUrl(tema.slug)}
+              paleta={tema.paleta}
+              class="size-20 overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-45 md:col-span-1"
+            />
+            <h2 class="text-4xl font-medium md:col-span-5 md:text-5xl">
+              <a
+                href={temaUrl(tema.slug)}
+                class="group-hover:text-ciruela after:absolute after:inset-0"
+              >
+                {tema.nombre}
+              </a>
+            </h2>
+            <p class="text-indigo/80 md:col-span-5">{tema.descripcion}</p>
+            <p class="eyebrow text-ciruela md:col-span-1 md:text-right">
+              {total} {total === 1 ? 'texto' : 'textos'}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>

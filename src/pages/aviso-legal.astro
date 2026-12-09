@@ -1,0 +1,59 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import Pagina from '@/layouts/Pagina.astro';
+
+const dato = (valor: string) => valor || 'Pendiente de completar';
+---
+
+<Pagina
+  title="Aviso legal"
+  description="Aviso legal de Pactando con la Moda: datos del titular del sitio web, condiciones de uso y propiedad intelectual de los contenidos."
+  path="/aviso-legal/"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <h2>Datos del titular</h2>
+    <p>
+      En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la
+      información y de comercio electrónico (LSSI-CE), se informa de los datos del titular de{' '}
+      {SITE.url}:
+    </p>
+    <ul>
+      <li>Titular: {dato(LEGAL.titular)}</li>
+      <li>NIF: {dato(LEGAL.nif)}</li>
+      <li>Domicilio: {dato(LEGAL.domicilio)}</li>
+      <li>Correo electrónico: {dato(LEGAL.email)}</li>
+    </ul>
+    <h2>Objeto</h2>
+    <p>
+      {SITE.name} es una revista digital de moda con contenidos editoriales de acceso libre. No
+      vende productos ni presta servicios a través del sitio.
+    </p>
+    <h2>Condiciones de uso</h2>
+    <p>
+      El acceso al sitio es gratuito e implica la aceptación de estas condiciones. La persona
+      usuaria se compromete a hacer un uso adecuado de los contenidos y a no emplearlos para
+      actividades ilícitas.
+    </p>
+    <h2>Propiedad intelectual</h2>
+    <p>
+      Los textos, el diseño y los elementos gráficos de este sitio pertenecen a su titular o se usan
+      con autorización. Se permite citar fragmentos breves enlazando a la fuente original. Cualquier
+      otra reproducción requiere permiso expreso.
+    </p>
+    <h2>Enlaces</h2>
+    <p>
+      Los enlaces a sitios de terceros se ofrecen a título informativo. Si un enlace responde a una
+      relación comercial, se indicará en el propio texto, tal y como establece{' '}
+      <a href="/el-pacto/">El Pacto</a>.
+    </p>
+    <h2>Responsabilidad</h2>
+    <p>
+      Los contenidos tienen carácter informativo. Las recomendaciones de cuidado de prendas son
+      generales: consulta siempre la etiqueta del fabricante.
+    </p>
+    <p>
+      <em>Última actualización: {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

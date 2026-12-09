@@ -1,0 +1,29 @@
+---
+import { LEGAL } from '@/consts';
+import Pagina from '@/layouts/Pagina.astro';
+---
+
+<Pagina
+  title="Política de cookies"
+  description="Política de cookies de Pactando con la Moda: este sitio no instala cookies propias ni de terceros. Te explicamos qué significa y qué cambiaría."
+  path="/cookies/"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <h2>Este sitio no usa cookies</h2>
+    <p>
+      Pactando con la Moda no instala cookies propias ni de terceros: no hay analítica, publicidad,
+      vídeos incrustados ni botones sociales que rastreen tu navegación. Las tipografías se sirven
+      desde nuestro propio dominio.
+    </p>
+    <p>Por eso no verás ningún aviso de cookies al entrar.</p>
+    <h2>Si esto cambia</h2>
+    <p>
+      Si en el futuro incorporamos alguna herramienta que use cookies no necesarias (por ejemplo, de
+      analítica), te pediremos el consentimiento antes de instalarlas y actualizaremos esta página.
+    </p>
+    <p>
+      <em>Última actualización: {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

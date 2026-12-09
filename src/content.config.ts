@@ -1,0 +1,49 @@
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { TEMA_SLUGS } from '@/data/temas';
+
+const articulos = defineCollection({
+  loader: glob({ base: './src/content/articulos', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string().max(90),
+    seoTitle: z.string().max(65).optional(),
+    description: z.string().min(110).max(170),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    seccion: z.enum(['guias', 'diario']),
+    tema: z.enum(TEMA_SLUGS),
+    tags: z.array(z.string()).default([]),
+    terminos: z.array(reference('diccionario')).default([]),
+    resumen: z.array(z.string()).min(2).max(6),
+    faq: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).default([]),
+    destacado: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+const diccionario = defineCollection({
+  loader: glob({ base: './src/content/diccionario', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    sinonimos: z.array(z.string()).default([]),
+    /** Solo enlaza el término si va tras una de estas palabras ("de ante", no "ante todo"). */
+    enlaceTras: z.array(z.string()).default([]),
+    definicion: z.string().min(60).max(240),
+    categoria: z.enum([
+      'estilo',
+      'tejido',
+      'tecnica',
+      'prenda',
+      'calzado',
+      'accesorio',
+      'estampado',
+    ]),
+    relacionados: z.array(reference('diccionario')).default([]),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articulos, diccionario };
