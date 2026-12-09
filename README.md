@@ -2,7 +2,7 @@
 
 Revista de moda boho chic de Ana Belén — <https://pactandoconlamoda.com>
 
-Astro 7 (estático) · Tailwind CSS 4 · oxlint · oxfmt · AWS Amplify Hosting.
+Astro 7 (estático, adaptador Amplify Gen 3) · Tailwind CSS 4 · oxlint · oxfmt · AWS Amplify Hosting.
 
 ## Comandos
 
@@ -11,7 +11,7 @@ npm install
 npm run dev           # desarrollo en http://localhost:4321
 npm run check         # oxlint + oxfmt --check + astro check + build
 npm run format        # formatea con oxfmt
-npm run preview       # sirve dist/
+npm run preview       # sirve la build local
 ```
 
 ## Estructura
@@ -45,12 +45,14 @@ docs/guia-de-contenido.md  Cómo escribir y publicar (léelo antes de añadir te
 
 1. Sube el repositorio a GitHub (o CodeCommit/GitLab/Bitbucket).
 2. Consola de Amplify → _Create new app_ → conecta el repositorio y la rama `main`.
-   Amplify detecta `amplify.yml` (Node 24, lint, formato y build → `dist/`).
-3. _Hosting → Rewrites and redirects_, añade, en este orden:
-   - `https://www.pactandoconlamoda.com/<*>` → `https://pactandoconlamoda.com/<*>` · 301
-   - `/<*>` → `/404.html` · 404 (Rewrite)
-4. _Hosting → Custom domains_ → añade `pactandoconlamoda.com` y sigue los pasos de DNS.
-5. Las cabeceras de caché y seguridad están en `customHttp.yml`.
+   Amplify Hosting Gen 3 despliega la carpeta `.amplify/`, que genera el adaptador
+   `@aws-amplifygen3/adapter-astro` durante `astro build`. Las páginas se sirven como
+   estáticas; un pequeño cómputo solo atiende URLs inexistentes (devuelve la 404).
+3. _Hosting → Custom domains_ → añade `pactandoconlamoda.com` y sigue los pasos de DNS,
+   y redirige `www` al dominio raíz con un 301.
+4. Las cabeceras de caché de `_astro/` las fija el adaptador. `amplify.yml` y
+   `customHttp.yml` son del formato anterior de Amplify: comprueba tras el primer
+   despliegue si Gen 3 los aplica.
 
 Revisa los límites del plan gratuito de AWS en tu cuenta: dependen de la fecha de alta.
 

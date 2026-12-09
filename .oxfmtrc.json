@@ -6,5 +6,5 @@
   "trailingComma": "all",
   "astro": true,
   "sortTailwindcss": { "stylesheet": "./src/styles/global.css" },
-  "ignorePatterns": ["dist", ".astro", "src/content/**/*.md", "package-lock.json"]
+  "ignorePatterns": ["dist", ".astro", ".amplify", "src/content/**/*.md", "package-lock.json"]
 }

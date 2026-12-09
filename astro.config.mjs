@@ -1,6 +1,7 @@
 // @ts-check
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
+import amplify from '@aws-amplifygen3/adapter-astro';
 import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
@@ -17,6 +18,11 @@ const NO_SITEMAP = ['/aviso-legal/', '/privacidad/', '/cookies/', '/404/'];
 
 export default defineConfig({
   site: SITE,
+  // Sitio 100 % estático; el adaptador empaqueta la salida en .amplify/ para Amplify Hosting Gen 3.
+  output: 'static',
+  adapter: amplify(),
+  // No usamos <Image>: sin optimizador de imágenes no hace falta cómputo en Amplify.
+  image: { service: passthroughImageService() },
   trailingSlash: 'always',
   build: { format: 'directory' },
   compressHTML: true,

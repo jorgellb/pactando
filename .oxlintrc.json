@@ -22,5 +22,5 @@
       }
     ]
   },
-  "ignorePatterns": ["dist", ".astro", "node_modules"]
+  "ignorePatterns": ["dist", ".astro", ".amplify", "node_modules"]
 }
