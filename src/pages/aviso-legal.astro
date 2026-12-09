@@ -21,7 +21,7 @@ const dato = (valor: string) => valor || 'Pendiente de completar';
     <ul>
       <li>Titular: {dato(LEGAL.titular)}</li>
       <li>NIF: {dato(LEGAL.nif)}</li>
-      <li>Domicilio: {dato(LEGAL.domicilio)}</li>
+      {LEGAL.domicilio && <li>Domicilio: {LEGAL.domicilio}</li>}
       <li>Correo electrónico: {dato(LEGAL.email)}</li>
     </ul>
     <h2>Objeto</h2>
