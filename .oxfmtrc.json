@@ -5,6 +5,15 @@
   "semi": true,
   "trailingComma": "all",
   "astro": true,
-  "sortTailwindcss": { "stylesheet": "./src/styles/global.css" },
-  "ignorePatterns": ["dist", ".astro", ".amplify", "src/content/**/*.md", "package-lock.json"]
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles/global.css"
+  },
+  "ignorePatterns": [
+    "dist",
+    ".astro",
+    ".amplify",
+    "src/content/**/*.md",
+    "package-lock.json",
+    "src/figuras/kit"
+  ]
 }

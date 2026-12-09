@@ -1,0 +1,34 @@
+---
+// Lámina isométrica animada (kit «anatomy», MIT). Se dibuja entera en build:
+// SVG estático + animación CSS; un observador mínimo la pausa fuera de pantalla.
+import '@/figuras/kit/iso.css';
+import '@/figuras/lamina.css';
+import { FIGURAS } from '@/figuras/index.mjs';
+import { lamina } from '@/figuras/lamina.mjs';
+
+type Props = {
+  figura: string;
+  datos?: Record<string, unknown>;
+  leyenda?: boolean;
+  class?: string;
+};
+const { figura, datos = {}, leyenda = true, class: clase } = Astro.props;
+const entrada = FIGURAS[figura];
+if (!entrada) throw new Error(`No hay lámina para «${figura}»`);
+const { numero, dibujar } = entrada;
+const fig = dibujar(datos);
+const { html, css } = lamina(fig, { numero, acento: fig.acento ?? 'azafran' });
+---
+
+<figure class:list={['iso lamina-figura', clase]} data-theme="light">
+  <Fragment set:html={`<style>${css}</style>${html}`} />
+  {leyenda && <figcaption class="mt-4 text-base text-indigo/75">{fig.leyenda}</figcaption>}
+</figure>
+
+<script>
+  // Pausa las láminas que no se ven: menos trabajo para el navegador.
+  const observador = new IntersectionObserver((entradas) => {
+    for (const e of entradas) e.target.toggleAttribute('data-fuera', !e.isIntersecting);
+  });
+  for (const l of document.querySelectorAll('.lamina')) observador.observe(l);
+</script>

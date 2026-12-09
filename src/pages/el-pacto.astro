@@ -1,5 +1,5 @@
 ---
-import Sello from '@/components/Sello.astro';
+import Lamina from '@/components/Lamina.astro';
 import { CLAUSULAS, ordinal } from '@/data/pacto';
 import Pagina from '@/layouts/Pagina.astro';
 import { IDS } from '@/lib/schema';
@@ -53,11 +53,7 @@ const description =
     </ol>
     <aside class="lg:col-span-4">
       <div class="lg:sticky lg:top-28">
-        <Sello
-          seed="/el-pacto/"
-          paleta="ciruela"
-          class="mx-auto aspect-square w-64 girar-lento overflow-hidden rounded-full lg:w-full"
-        />
+        <Lamina figura="el-pacto" datos={{ clausulas: CLAUSULAS.length }} />
         <p class="mt-8 text-center font-display text-2xl italic">
           Firmado:{' '}
           <a href="/ana-belen/" class="enlace not-italic">

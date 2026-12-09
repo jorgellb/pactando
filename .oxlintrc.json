@@ -22,5 +22,13 @@
       }
     ]
   },
-  "ignorePatterns": ["dist", ".astro", ".amplify", "node_modules"]
+  "ignorePatterns": ["dist", ".astro", ".amplify", "node_modules", "src/figuras/kit"],
+  "overrides": [
+    {
+      "files": ["src/figuras/**"],
+      "rules": {
+        "unicorn/consistent-function-scoping": "off"
+      }
+    }
+  ]
 }

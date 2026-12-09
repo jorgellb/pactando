@@ -1,7 +1,7 @@
 ---
 import ArticleCard from '@/components/ArticleCard.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
-import Sello from '@/components/Sello.astro';
+import Lamina from '@/components/Lamina.astro';
 import { TEMAS, type Tema } from '@/data/temas';
 import Base from '@/layouts/Base.astro';
 import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
@@ -67,7 +67,7 @@ const jsonLd = graph(
   <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
     <Breadcrumbs crumbs={crumbs} />
     <header class="mt-10 grid items-center gap-10 md:grid-cols-12">
-      <div class="md:col-span-8">
+      <div class="md:col-span-7">
         <p class="eyebrow text-ciruela">Tema</p>
         <h1 class="mt-3 text-mega font-medium tracking-tight">{tema.nombre}</h1>
         <div class="mt-8 max-w-2xl space-y-4 text-xl text-indigo/85">
@@ -76,11 +76,7 @@ const jsonLd = graph(
           ))}
         </div>
       </div>
-      <Sello
-        seed={path}
-        paleta={tema.paleta}
-        class="mx-auto aspect-square w-52 animar-estampado girar-lento overflow-hidden rounded-full md:col-span-4 md:w-full"
-      />
+      <Lamina figura={tema.slug} class="md:col-span-5" />
     </header>
 
     <section aria-labelledby="articulos-tema" class="mt-20 border-t border-indigo/15 pt-12">

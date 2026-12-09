@@ -1,0 +1,137 @@
+/* Tema de las láminas: el kit «anatomy» en tinta índigo sobre lienzo. */
+.lamina {
+  --anatomy-page: #fbf4ef;
+  --anatomy-card: #fbf4ef;
+  --anatomy-text: #4a5186;
+  --anatomy-strong: #232b5e;
+  --anatomy-muted: #8c7f88;
+  --anatomy-paper: #fbf4ef;
+  --anatomy-face: #fffaf6;
+  --anatomy-top: #fffaf6;
+  --anatomy-shade-0: #e4cbbb;
+  --anatomy-shade-1: #ebd7c9;
+  --anatomy-shade-2: #f1e2d7;
+  --anatomy-shade-3: #f6ebe3;
+  --anatomy-hi: #232b5e;
+  --anatomy-mid: #7d7a97;
+  --anatomy-lo: #c3aea4;
+  --anatomy-faint: #e2cfc3;
+  --anatomy-halo: #8a5a3c;
+  --anatomy-halo-opacity: 0.22;
+  --anatomy-dot: #232b5e;
+  --anatomy-lit: var(--acento, #e2a019);
+  --anatomy-lit-top: var(--acento-claro, #f6dfae);
+  --anatomy-lit-shade: var(--acento-medio, #ecc26a);
+  --anatomy-weight: 0.6px;
+  --ciclo: 9s;
+}
+.lamina[data-acento='ciruela'] {
+  --acento: #7a3d5a;
+  --acento-claro: #e9cfd9;
+  --acento-medio: #c993a9;
+}
+.lamina[data-acento='salvia'] {
+  --acento: #5d6b45;
+  --acento-claro: #dce0cb;
+  --acento-medio: #b4bd98;
+}
+.lamina[data-acento='indigo'] {
+  --acento: #4a5186;
+  --acento-claro: #dcdcec;
+  --acento-medio: #a9abcc;
+}
+.lamina .iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-lit-top);
+}
+.lamina .iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-hi);
+}
+.lamina:hover [class*='fx-'],
+.lamina:focus-within [class*='fx-'],
+.lamina[data-fuera] [class*='fx-'],
+.lamina:hover .lamina-lectura,
+.lamina:focus-within .lamina-lectura,
+.lamina[data-fuera] .lamina-lectura {
+  animation-play-state: paused;
+}
+.lamina-lectura {
+  opacity: 0;
+  animation: var(--ciclo) linear infinite;
+}
+/* Con menos movimiento la lámina se queda fija a mitad de ciclo (pieza y lectura a la vez). */
+@media (prefers-reduced-motion: reduce) {
+  .lamina [class*='fx-'],
+  .lamina-lectura {
+    animation-play-state: paused !important;
+    animation-delay: calc(var(--ciclo) * -0.5) !important;
+  }
+}
+.lamina {
+  position: relative;
+  padding: 2.6rem 1rem 2.4rem;
+  border: 1px solid #e2cfc3;
+  border-radius: 1.25rem;
+  background: var(--anatomy-card);
+}
+.lamina-esquinas {
+  position: absolute;
+  inset: 1rem 1.25rem;
+  pointer-events: none;
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--anatomy-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lamina-esquinas > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.lamina-esquinas [data-esquina='numero'] {
+  top: 0;
+  left: 0;
+  color: var(--anatomy-strong);
+}
+.lamina-esquinas [data-esquina='titulo'] {
+  top: 0;
+  right: 0;
+}
+.lamina-esquinas [data-esquina='pista'] {
+  bottom: 0;
+  left: 0;
+}
+.lamina-esquinas [data-esquina='lectura'] {
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: end;
+  color: var(--anatomy-strong);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+.lamina-lectura {
+  grid-area: 1 / 1;
+}
+.lamina .iso-svg {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.lamina-figura {
+  container-type: inline-size;
+}
+/* En pantallas táctiles no hay cursor: la pista sobra. */
+@media (hover: none) {
+  .lamina-esquinas [data-esquina='pista'] {
+    display: none;
+  }
+}
+/* Lámina estrecha (móvil o columna lateral): pista arriba de la lectura. */
+@container (max-width: 34rem) {
+  .lamina {
+    padding: 2.4rem 0.4rem 3.4rem;
+  }
+  .lamina-esquinas [data-esquina='pista'] {
+    bottom: 1.2rem;
+  }
+}
