@@ -2,7 +2,7 @@
 
 Revista de moda boho chic de Ana Belén — <https://pactandoconlamoda.com>
 
-Astro 7 (estático, adaptador Amplify Gen 3) · Tailwind CSS 4 · oxlint · oxfmt · AWS Amplify Hosting.
+Astro 7 (estático) · Amplify Hosting Gen 3 · Tailwind CSS 4 · oxlint · oxfmt · AWS Amplify Hosting.
 
 ## Comandos
 
@@ -45,14 +45,15 @@ docs/guia-de-contenido.md  Cómo escribir y publicar (léelo antes de añadir te
 
 1. Sube el repositorio a GitHub (o CodeCommit/GitLab/Bitbucket).
 2. Consola de Amplify → _Create new app_ → conecta el repositorio y la rama `main`.
-   Amplify Hosting Gen 3 despliega la carpeta `.amplify/`, que genera el adaptador
-   `@aws-amplifygen3/adapter-astro` durante `astro build`. Las páginas se sirven como
-   estáticas; un pequeño cómputo solo atiende URLs inexistentes (devuelve la 404).
+   Amplify Hosting Gen 3 despliega la carpeta `.amplify/`. La genera
+   `scripts/amplify-output.mjs` al final de `npm run build`: copia `dist/` y escribe
+   `deployment-manifest.json` con una ruta por página y archivo, redirecciones a la
+   URL con barra final, cabeceras de caché y seguridad y la 404 para todo lo demás.
+   Sin cómputo: todo es estático.
 3. _Hosting → Custom domains_ → añade `pactandoconlamoda.com` y sigue los pasos de DNS,
    y redirige `www` al dominio raíz con un 301.
-4. Las cabeceras de caché de `_astro/` las fija el adaptador. `amplify.yml` y
-   `customHttp.yml` son del formato anterior de Amplify: comprueba tras el primer
-   despliegue si Gen 3 los aplica.
+4. Para probar la salida en local tal como la sirve Amplify:
+   `npm run build && npm run preview:amplify` (http://localhost:8085).
 
 Revisa los límites del plan gratuito de AWS en tu cuenta: dependen de la fecha de alta.
 

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/amplify-output.mjs",
+    "preview:amplify": "node node_modules/@aws-amplifygen3/deployment-manifest/dist/cjs/emulator/hosting-emulator.js --output-dir .amplify --port 8085",
     "preview": "astro preview",
     "lint": "oxlint",
     "format": "oxfmt",
@@ -18,7 +19,6 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
-    "@aws-amplifygen3/adapter-astro": "^1.0.1",
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@tailwindcss/typography": "^0.5.20",
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@astrojs/compiler-rs": "^0.5.3",
+    "@aws-amplifygen3/deployment-manifest": "^1.0.0",
     "@fontsource/fraunces": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
