@@ -1,27 +1,90 @@
 ---
-import { LEGAL } from '@/consts';
+import { CONSENTIMIENTO, LEGAL, SITE } from '@/consts';
 import Pagina from '@/layouts/Pagina.astro';
 ---
 
 <Pagina
   title="Política de cookies"
-  description="Política de cookies de Pactando con la Moda: este sitio no instala cookies propias ni de terceros. Te explicamos qué significa y qué cambiaría."
+  description="Política de cookies de Pactando con la Moda: qué guardamos en tu navegador, para qué y cómo aceptar, rechazar o cambiar tu elección en cualquier momento."
   path="/cookies/"
   noindex
 >
   <div class="prosa max-w-3xl">
-    <h2>Este sitio no usa cookies</h2>
+    <h2>Quién es responsable</h2>
     <p>
-      Pactando con la Moda no instala cookies propias ni de terceros: no hay analítica, publicidad,
-      vídeos incrustados ni botones sociales que rastreen tu navegación. Las tipografías se sirven
-      desde nuestro propio dominio.
+      {LEGAL.titular} (NIF {LEGAL.nif}), titular de {SITE.name}. Puedes escribir a{' '}
+      <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> para cualquier duda sobre esta política.
     </p>
-    <p>Por eso no verás ningún aviso de cookies al entrar.</p>
-    <h2>Si esto cambia</h2>
+
+    <h2>Qué son las cookies</h2>
     <p>
-      Si en el futuro incorporamos alguna herramienta que use cookies no necesarias (por ejemplo, de
-      analítica), te pediremos el consentimiento antes de instalarlas y actualizaremos esta página.
+      Son pequeños archivos o datos que una web guarda en tu navegador para recordar algo de tu
+      visita. La ley (art. 22.2 de la LSSI-CE) exige pedirte permiso antes de usar las que no son
+      estrictamente necesarias para que la web funcione.
     </p>
+
+    <h2>Qué usamos hoy</h2>
+    <p>
+      {SITE.name} no instala cookies de analítica, publicidad ni redes sociales, y las tipografías
+      se sirven desde nuestro propio dominio. Lo único que guardamos es tu elección sobre las
+      cookies, para no preguntarte en cada página:
+    </p>
+    <div class="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Finalidad</th>
+            <th scope="col">Titular</th>
+            <th scope="col">Duración</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>pcm-consentimiento</code>
+            </td>
+            <td>Necesaria (almacenamiento local)</td>
+            <td>Recordar si aceptas, rechazas o qué categorías eliges</td>
+            <td>Propia</td>
+            <td>{CONSENTIMIENTO.meses} meses; después te lo volvemos a preguntar</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Categorías opcionales</h2>
+    <p>
+      La caja de cookies te deja aceptar o rechazar estas categorías. Ambas empiezan desactivadas y
+      hoy no tienen ninguna herramienta asociada:
+    </p>
+    <ul>
+      <li>
+        <strong>Analítica:</strong> medir de forma agregada qué artículos se leen más.
+      </li>
+      <li>
+        <strong>Publicidad:</strong> mostrar anuncios adaptados a tus intereses.
+      </li>
+    </ul>
+    <p>
+      Si algún día incorporamos una herramienta de este tipo, la añadiremos a la tabla con su
+      nombre, titular y duración, y volveremos a pedirte el consentimiento antes de activarla.
+    </p>
+
+    <h2>Cómo cambiar tu elección</h2>
+    <p>
+      Puedes cambiarla cuando quieras:
+      <button type="button" data-cookies="configurar" class="enlace font-semibold">
+        configurar cookies
+      </button>
+      . El mismo enlace está siempre en el pie de página.
+    </p>
+    <p>
+      También puedes borrar los datos guardados desde tu navegador: en Chrome, Firefox, Safari o
+      Edge, en el apartado de privacidad o de datos de sitios web de sus ajustes.
+    </p>
+
     <p>
       <em>Última actualización: {LEGAL.actualizado}.</em>
     </p>

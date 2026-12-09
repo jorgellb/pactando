@@ -1,0 +1,269 @@
+---
+// Caja de consentimiento de cookies (LSSI-CE art. 22.2 y Guía sobre el uso de las cookies
+// de la AEPD, 2023): «Aceptar» y «Rechazar» con el mismo peso, «Configurar» en la primera
+// capa, nada premarcado, sin muro de cookies y siempre revocable desde el pie de página.
+//
+// Para añadir en el futuro una herramienta que use cookies no necesarias, inclúyela así:
+//   <script type="text/plain" data-consentimiento="analitica" src="..."></script>
+// Solo se activa cuando la lectora acepta esa categoría.
+import { CONSENTIMIENTO } from '@/consts';
+
+const categorias = [
+  {
+    id: 'necesarias',
+    nombre: 'Necesarias',
+    texto:
+      'Guardan tu elección sobre las cookies en tu navegador. Sin ellas te lo preguntaríamos en cada página. No se pueden desactivar.',
+    fija: true,
+  },
+  {
+    id: 'analitica',
+    nombre: 'Analítica',
+    texto:
+      'Medirían de forma agregada qué artículos se leen más. Hoy no usamos ninguna herramienta de analítica.',
+    fija: false,
+  },
+  {
+    id: 'publicidad',
+    nombre: 'Publicidad',
+    texto:
+      'Permitirían mostrar anuncios adaptados a tus intereses. Hoy no hay publicidad en la revista.',
+    fija: false,
+  },
+] as const;
+---
+
+<section
+  id="cookies-aviso"
+  class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-[1.5rem] border border-indigo/20 bg-lienzo p-5 text-indigo shadow-[0_24px_60px_-24px_rgba(35,43,94,0.45)] md:inset-x-6 md:bottom-6 md:p-7"
+  aria-labelledby="cookies-titulo"
+  data-version={CONSENTIMIENTO.version}
+  data-meses={CONSENTIMIENTO.meses}
+  hidden
+>
+  <h2 id="cookies-titulo" class="font-display text-2xl font-medium">
+    Tus cookies, tu decisión
+  </h2>
+  <p class="mt-3 text-base leading-relaxed text-indigo/85">
+    En Pactando con la Moda solo usaríamos cookies de analítica o publicidad si las aceptas. Puedes
+    cambiar de opinión cuando quieras en «Configurar cookies», al pie de la página.
+    <a href="/cookies/" class="enlace">
+      Política de cookies
+    </a>
+  </p>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <button type="button" class="cookies-boton" data-cookies="rechazar">
+      Rechazar
+    </button>
+    <button type="button" class="cookies-boton" data-cookies="aceptar">
+      Aceptar
+    </button>
+    <button type="button" class="cookies-enlace" data-cookies="configurar">
+      Configurar
+    </button>
+  </div>
+</section>
+
+<dialog
+  id="cookies-panel"
+  class="m-auto w-[min(36rem,calc(100vw-1.5rem))] rounded-[1.5rem] border border-indigo/20 bg-lienzo p-0 text-indigo backdrop:bg-indigo/40"
+  aria-labelledby="cookies-panel-titulo"
+>
+  <form method="dialog" class="p-6 md:p-8">
+    <h2 id="cookies-panel-titulo" class="font-display text-2xl font-medium">
+      Configurar cookies
+    </h2>
+    <p class="mt-2 text-base text-indigo/80">
+      Activa solo lo que quieras. Las categorías opcionales empiezan desactivadas.
+    </p>
+    <ul class="mt-6 divide-y divide-indigo/15 border-y border-indigo/15">
+      {categorias.map((c) => (
+        <li class="flex items-start justify-between gap-6 py-4">
+          <div>
+            <label for={`cookies-${c.id}`} class="font-semibold">
+              {c.nombre}
+            </label>
+            <p id={`cookies-${c.id}-texto`} class="mt-1 text-sm text-indigo/75">
+              {c.texto}
+            </p>
+          </div>
+          <input
+            id={`cookies-${c.id}`}
+            type="checkbox"
+            role="switch"
+            class="cookies-interruptor"
+            name={c.id}
+            aria-describedby={`cookies-${c.id}-texto`}
+            checked={c.fija}
+            disabled={c.fija}
+          />
+        </li>
+      ))}
+    </ul>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <button type="button" class="cookies-boton" data-cookies="rechazar">
+        Rechazar todas
+      </button>
+      <button type="button" class="cookies-boton" data-cookies="aceptar">
+        Aceptar todas
+      </button>
+      <button type="button" class="cookies-enlace" data-cookies="guardar">
+        Guardar mi elección
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .cookies-boton {
+    min-width: 8.5rem;
+    border-radius: 9999px;
+    background: var(--color-indigo);
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    color: var(--color-arena-claro);
+    transition: background-color 0.2s;
+  }
+  .cookies-boton:hover {
+    background: var(--color-ciruela);
+  }
+  .cookies-enlace {
+    border-radius: 9999px;
+    border: 2px solid var(--color-indigo);
+    padding: 0.65rem 1.4rem;
+    font-weight: 600;
+  }
+  .cookies-enlace:hover {
+    background: color-mix(in srgb, var(--color-indigo) 6%, transparent);
+  }
+  .cookies-boton:focus-visible,
+  .cookies-enlace:focus-visible,
+  .cookies-interruptor:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .cookies-interruptor {
+    flex: none;
+    width: 2.75rem;
+    height: 1.6rem;
+    margin-top: 0.15rem;
+    appearance: none;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-indigo) 22%, transparent);
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .cookies-interruptor::after {
+    content: '';
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 9999px;
+    background: var(--color-lienzo);
+    transition: transform 0.2s;
+  }
+  .cookies-interruptor:checked {
+    background: var(--color-indigo);
+  }
+  .cookies-interruptor:checked::after {
+    transform: translateX(1.15rem);
+  }
+  .cookies-interruptor:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookies-interruptor,
+    .cookies-interruptor::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Eleccion = { version: number; fecha: string; analitica: boolean; publicidad: boolean };
+  const CLAVE = 'pcm-consentimiento';
+  const OPCIONALES = ['analitica', 'publicidad'] as const;
+
+  const aviso = document.getElementById('cookies-aviso') as HTMLElement;
+  const panel = document.getElementById('cookies-panel') as HTMLDialogElement;
+  const version = Number(aviso.dataset['version']);
+  const meses = Number(aviso.dataset['meses']);
+
+  function leer(): Eleccion | null {
+    try {
+      const e = JSON.parse(localStorage.getItem(CLAVE) ?? 'null') as Eleccion | null;
+      if (!e || e.version !== version) return null;
+      const caduca = new Date(e.fecha);
+      caduca.setMonth(caduca.getMonth() + meses);
+      return caduca > new Date() ? e : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Activa los scripts en espera de las categorías aceptadas.
+  function aplicar(e: Eleccion) {
+    for (const categoria of OPCIONALES) {
+      if (!e[categoria]) continue;
+      const pendientes = document.querySelectorAll<HTMLScriptElement>(
+        `script[type="text/plain"][data-consentimiento="${categoria}"]`,
+      );
+      for (const viejo of pendientes) {
+        const nuevo = document.createElement('script');
+        for (const { name, value } of viejo.attributes) {
+          if (name !== 'type' && name !== 'data-consentimiento') nuevo.setAttribute(name, value);
+        }
+        nuevo.text = viejo.text;
+        viejo.replaceWith(nuevo);
+      }
+    }
+    document.dispatchEvent(new CustomEvent('consentimiento', { detail: e }));
+  }
+
+  function guardar(analitica: boolean, publicidad: boolean) {
+    const anterior = leer();
+    const e: Eleccion = { version, fecha: new Date().toISOString(), analitica, publicidad };
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(e));
+    } catch {
+      // Sin almacenamiento (modo privado estricto): la elección vale para esta página.
+    }
+    aviso.hidden = true;
+    if (panel.open) panel.close();
+    // Retirar un consentimiento ya dado exige recargar para descargar lo activado.
+    const retirado = anterior && OPCIONALES.some((c) => anterior[c] && !e[c]);
+    if (retirado) location.reload();
+    else aplicar(e);
+  }
+
+  function abrirPanel() {
+    const e = leer();
+    for (const c of OPCIONALES) {
+      const casilla = panel.querySelector<HTMLInputElement>(`#cookies-${c}`);
+      if (casilla) casilla.checked = e?.[c] ?? false;
+    }
+    panel.showModal();
+  }
+
+  document.addEventListener('click', (evento) => {
+    const boton = (evento.target as Element).closest<HTMLElement>('[data-cookies]');
+    if (!boton) return;
+    const accion = boton.dataset['cookies'];
+    if (accion === 'aceptar') guardar(true, true);
+    else if (accion === 'rechazar') guardar(false, false);
+    else if (accion === 'configurar') abrirPanel();
+    else if (accion === 'guardar') {
+      const marcada = (c: string) =>
+        panel.querySelector<HTMLInputElement>(`#cookies-${c}`)?.checked ?? false;
+      guardar(marcada('analitica'), marcada('publicidad'));
+    }
+  });
+
+  const actual = leer();
+  if (actual) aplicar(actual);
+  else aviso.hidden = false;
+</script>

@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import Cookies from '@/components/Cookies.astro';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import Seo, { type SeoProps } from '@/components/Seo.astro';
@@ -21,5 +22,6 @@ const { bodyClass = '', ...seo } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <Cookies />
   </body>
 </html>

@@ -9,7 +9,7 @@ export const SITE = {
     'Revista de moda boho chic: guías de estilo, cómo combinar tacones, tejidos naturales y un diccionario bohemio para vestir con intención.',
   foundingDate: '2026-11-01',
   // Rellena estos datos cuando existan: alimentan Organization.sameAs y el pie.
-  email: '',
+  email: 'info@pactandoconlamoda.com',
   social: [] as Array<{ name: string; url: string }>,
 } as const;
 
@@ -48,9 +48,15 @@ export const WORDS_PER_MINUTE = 220;
  * antes de publicar: rellénalos con los datos reales del responsable del sitio.
  */
 export const LEGAL = {
-  titular: '',
-  nif: '',
+  titular: 'Ana Belén',
+  nif: '33352381N',
   domicilio: '',
-  email: '',
+  email: 'info@pactandoconlamoda.com',
   actualizado: '2026-12-09',
 } as const;
+
+/**
+ * Consentimiento de cookies. Sube `version` cuando cambien las categorías o las herramientas
+ * para volver a preguntar; la AEPD recomienda renovarlo como mucho cada 24 meses.
+ */
+export const CONSENTIMIENTO = { version: 1, meses: 24 } as const;
