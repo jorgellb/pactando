@@ -169,6 +169,8 @@ const demo = { ...AJUSTE_INICIAL, y: 0.6 };
     return el;
   };
 
+  const primero = (id: SubtipoId): Color => paleta(id).colores[0] ?? { nombre: '', hex: '#888' };
+
   for (const raiz of document.querySelectorAll<HTMLElement>('[data-tela-foto]')) {
     const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
     const archivo = $<HTMLInputElement>('[data-archivo]');
@@ -186,7 +188,6 @@ const demo = { ...AJUSTE_INICIAL, y: 0.6 };
     const inicialA: SubtipoId = propia ?? 'verano-suave';
     const inicialB: SubtipoId =
       ORDEN_FLOR[(ORDEN_FLOR.indexOf(inicialA) + 6) % ORDEN_FLOR.length] ?? 'otono-calido';
-    const primero = (id: SubtipoId): Color => paleta(id).colores[0] ?? { nombre: '', hex: '#888' };
 
     const st = {
       ajuste: { ...AJUSTE_INICIAL } as Ajuste,
