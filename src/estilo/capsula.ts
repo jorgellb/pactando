@@ -124,6 +124,8 @@ const variados = (colores: readonly Color[], n: number): Color[] => {
   return elegidos;
 };
 
+const fijo = (k: keyof typeof NOMBRES_FIJOS) => NOMBRES_FIJOS[k];
+
 export const capsulaDe = (id: SubtipoId, silueta?: Silueta): Prenda[] => {
   const p = paleta(id);
   const n = p.neutros.toSorted((a, b) => luminancia(a.hex) - luminancia(b.hex));
@@ -134,7 +136,6 @@ export const capsulaDe = (id: SubtipoId, silueta?: Silueta): Prenda[] => {
   const vivo = resto.toSorted((a, b) => cromaDe(b.hex) - cromaDe(a.hex))[0] ?? c1;
   const metal = p.metales[0] ?? 'oro';
   const corte = (k: ConCorte) => CORTES[k][silueta ?? 'todas'];
-  const fijo = (k: keyof typeof NOMBRES_FIJOS) => NOMBRES_FIJOS[k];
 
   const lista: Array<[PrendaId, string, Zona, Color | undefined]> = [
     ['abrigo', fijo('abrigo'), 'base', neutro(1)],
@@ -161,13 +162,12 @@ export const capsulaDe = (id: SubtipoId, silueta?: Silueta): Prenda[] => {
       { nombre: mayuscula(METAL[metal] ?? metal), hex: DEGRADADO_METAL[metal][0] },
     ],
   ];
-  return lista.map(([pid, nombre, zona, color]) => ({
-    id: pid,
-    nombre,
-    zona,
-    color: color ?? neutro(1),
-    ...(NOTAS[pid] ? { nota: NOTAS[pid] } : {}),
-  }));
+  return lista.map(([pid, nombre, zona, color]) => {
+    const prenda: Prenda = { id: pid, nombre, zona, color: color ?? neutro(1) };
+    const nota = NOTAS[pid];
+    if (nota) prenda.nota = nota;
+    return prenda;
+  });
 };
 
 export type Conjunto = { base: Prenda; principal: Prenda; acento: Prenda };

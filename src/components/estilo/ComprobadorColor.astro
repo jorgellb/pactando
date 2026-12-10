@@ -181,6 +181,20 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
     EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
   };
 
+  const muestra = (hex: string, nombre: string, href?: string) => {
+    const li = document.createElement('li');
+    const cuerpo = document.createElement(href ? 'a' : 'span');
+    if (href && cuerpo instanceof HTMLAnchorElement) cuerpo.href = href;
+    const punto = document.createElement('span');
+    punto.className = 'punto';
+    punto.style.background = hex;
+    const texto = document.createElement('span');
+    texto.textContent = nombre;
+    cuerpo.append(punto, texto);
+    li.append(cuerpo);
+    return li;
+  };
+
   for (const raiz of document.querySelectorAll<HTMLElement>('[data-comprobador]')) {
     const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
     const selPaleta = $<HTMLSelectElement>('[data-paleta]');
@@ -199,20 +213,6 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
     }
     const paletaElegida = (): SubtipoId | null =>
       esSubtipo(selPaleta.value) ? selPaleta.value : null;
-
-    const muestra = (hex: string, nombre: string, href?: string) => {
-      const li = document.createElement('li');
-      const cuerpo = document.createElement(href ? 'a' : 'span');
-      if (href && cuerpo instanceof HTMLAnchorElement) cuerpo.href = href;
-      const punto = document.createElement('span');
-      punto.className = 'punto';
-      punto.style.background = hex;
-      const texto = document.createElement('span');
-      texto.textContent = nombre;
-      cuerpo.append(punto, texto);
-      li.append(cuerpo);
-      return li;
-    };
 
     const pintar = () => {
       const tela = $<HTMLElement>('.muestra-grande');

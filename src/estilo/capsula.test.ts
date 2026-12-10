@@ -35,9 +35,10 @@ test('las joyas van en el primer metal de la paleta', () => {
   assert.ok(joyas?.nombre.toLowerCase().includes('plata'), joyas?.nombre);
 });
 
+const nombre = (s: (typeof SILUETAS)[number] | undefined, id: string) =>
+  capsulaDe('otono-calido', s).find((x) => x.id === id)?.nombre;
+
 test('la silueta cambia el corte de las prendas que lo piden, y sin silueta hay nombres neutros', () => {
-  const nombre = (s: (typeof SILUETAS)[number] | undefined, id: string) =>
-    capsulaDe('otono-calido', s).find((x) => x.id === id)?.nombre;
   assert.equal(nombre('A', 'falda'), 'Falda en A');
   assert.equal(nombre('X', 'falda'), 'Falda lápiz');
   assert.equal(nombre(undefined, 'falda'), 'Falda midi');
