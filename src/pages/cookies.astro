@@ -27,8 +27,8 @@ import Pagina from '@/layouts/Pagina.astro';
     <h2>Qué usamos hoy</h2>
     <p>
       {SITE.name} no instala cookies de analítica, publicidad ni redes sociales, y las tipografías
-      se sirven desde nuestro propio dominio. Lo único que guardamos es tu elección sobre las
-      cookies, para no preguntarte en cada página:
+      se sirven desde nuestro propio dominio. Guardamos tu elección sobre las cookies, para no
+      preguntarte en cada página, y, solo si tú pulsas «Guardar en mi ficha», tu ficha de estilo:
     </p>
     <div class="overflow-x-auto">
       <table>
@@ -50,6 +50,15 @@ import Pagina from '@/layouts/Pagina.astro';
             <td>Recordar si aceptas, rechazas o qué categorías eliges</td>
             <td>Propia</td>
             <td>{CONSENTIMIENTO.meses} meses; después te lo volvemos a preguntar</td>
+          </tr>
+          <tr>
+            <td>
+              <code>pcm-ficha</code>
+            </td>
+            <td>Funcional (almacenamiento local), la pides tú al guardar</td>
+            <td>Recordar tu ficha de estilo (paleta, forma de cara y silueta) en este navegador</td>
+            <td>Propia</td>
+            <td>Hasta que la borres</td>
           </tr>
         </tbody>
       </table>

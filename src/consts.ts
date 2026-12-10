@@ -88,7 +88,7 @@ export const LEGAL = {
   nif: '33352381N',
   domicilio: '',
   email: 'info@pactandoconlamoda.com',
-  actualizado: '2026-12-09',
+  actualizado: '2026-12-10',
 } as const;
 
 /**

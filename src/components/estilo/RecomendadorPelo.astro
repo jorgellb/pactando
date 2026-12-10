@@ -104,6 +104,7 @@ const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 
 </Herramienta>
 
 <script>
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
   import { esSubtipo } from '@/estilo/paletas';
   import { recomendarPelo } from '@/estilo/pelo';
   import { esFormaCara } from '@/estilo/test-cara';
@@ -120,6 +121,8 @@ const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 
     const titulo = q<HTMLElement>('[data-titulo]');
     const anuncio = q<HTMLElement>('[data-anuncio]');
     const selects = form.querySelectorAll('select');
+    // Al cargar con datos de la ficha se muestra el resultado sin mover el foco.
+    let enfocar = true;
 
     const marcar = (mal: boolean) => {
       for (const s of selects) s.setAttribute('aria-invalid', String(mal));
@@ -157,7 +160,7 @@ const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 
         ...todos('[data-subtipo]:not([hidden]) > h5, [data-forma]:not([hidden]) > h5'),
       ].map((h) => h.textContent);
       if (anuncio) anuncio.textContent = partes.join('. ');
-      titulo?.focus();
+      if (enfocar) titulo?.focus();
     });
 
     q<HTMLButtonElement>('[data-repetir]')?.addEventListener('click', () => {
@@ -168,6 +171,17 @@ const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 
       if (anuncio) anuncio.textContent = '';
       selects[0]?.focus();
     });
+
+    const ficha = fichaGuardada();
+    for (const s of selects) {
+      const valor = s.name === 'subtipo' ? ficha?.subtipo : ficha?.forma;
+      if (valor) s.value = valor;
+    }
+    if (ficha?.subtipo || ficha?.forma) {
+      enfocar = false;
+      form.requestSubmit();
+      enfocar = true;
+    }
 
     herramienta?.setAttribute('data-listo', '');
   }

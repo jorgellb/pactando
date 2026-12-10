@@ -12,7 +12,8 @@ const casos = ARMONIAS.map((a) => {
   const t = tc.armonias[a];
   const nombres = colores.map(nombrarColor);
   return {
-    ...t,
+    nombre: t.nombre,
+    descripcion: t.descripcion,
     colores: colores.map((hex, i) => ({ hex, nombre: nombres[i] ?? '' })),
     svg: circuloSvg({
       titulo: `Armonía ${t.nombre.toLowerCase()}: ${nombres.join(', ').toLowerCase()}`,

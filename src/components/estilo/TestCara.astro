@@ -4,6 +4,7 @@
 import { contornoCara } from '@/estilo/figurin/cara';
 import { FORMAS_CARA } from '@/estilo/test-cara';
 import { textosEstilo } from '@/estilo/textos';
+import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import RecomendacionesCara from './RecomendacionesCara.astro';
 
@@ -130,6 +131,7 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
         </section>
       ))}
     </div>
+    <GuardarEnFicha campo="forma" />
     <p class="orientativo">{tt.orientativo}</p>
     <button type="button" class="repetir" data-repetir>
       {tt.repetir}
@@ -139,6 +141,7 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
 </Herramienta>
 
 <script>
+  import { ofrecerGuardar } from '@/estilo/cliente/ficha';
   import { esFormaCara, evaluarCara, leerCm, type MedidasCara } from '@/estilo/test-cara';
   import { textosEstilo } from '@/estilo/textos';
 
@@ -224,6 +227,7 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
         el.hidden = f !== forma && f !== alt;
         el.style.order = f === forma ? '0' : '1';
       }
+      ofrecerGuardar(herramienta, forma);
       resultado.hidden = false;
       if (anuncio) anuncio.textContent = texto;
       titulo?.focus();

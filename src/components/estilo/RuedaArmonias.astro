@@ -104,6 +104,7 @@ const agujas = [0, 1, 2]
     nombrarColor,
   } from '@/estilo/armonias';
   import { posicionMarca, CENTRO } from '@/estilo/figurin/circulo';
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
   import { esSubtipo, paleta } from '@/estilo/paletas';
   import { textosEstilo } from '@/estilo/textos';
 
@@ -221,6 +222,13 @@ const agujas = [0, 1, 2]
     });
     form.addEventListener('submit', (e) => e.preventDefault());
 
+    // Con una paleta en la ficha, se parte de sus colores.
+    const subtipo = fichaGuardada()?.subtipo;
+    const selector = form.querySelector<HTMLSelectElement>('select[name=paleta]');
+    if (subtipo && selector) {
+      selector.value = subtipo;
+      opcionesBase(paleta(subtipo).colores);
+    }
     pintar();
     herramienta?.setAttribute('data-listo', '');
   }

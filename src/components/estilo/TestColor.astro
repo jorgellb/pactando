@@ -4,6 +4,7 @@
 import { SUBTIPOS } from '@/estilo/paletas';
 import { MINIMO_RESPUESTAS, PREGUNTAS_COLOR } from '@/estilo/test-color';
 import { textosEstilo } from '@/estilo/textos';
+import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import Paleta from './Paleta.astro';
 
@@ -52,6 +53,7 @@ const tt = te.test;
         </div>
       ))}
     </div>
+    <GuardarEnFicha campo="subtipo" />
     <p class="orientativo">{tt.orientativo}</p>
     <button type="button" class="repetir" data-repetir>
       {tt.repetir}
@@ -61,6 +63,7 @@ const tt = te.test;
 </Herramienta>
 
 <script>
+  import { ofrecerGuardar } from '@/estilo/cliente/ficha';
   import { paleta } from '@/estilo/paletas';
   import {
     evaluarColor,
@@ -124,6 +127,7 @@ const tt = te.test;
       for (const el of resultado.querySelectorAll<HTMLElement>('[data-paleta-resultado]')) {
         el.hidden = el.dataset.paletaResultado !== res.principal;
       }
+      ofrecerGuardar(herramienta, res.principal);
       resultado.hidden = false;
       if (anuncio) anuncio.textContent = tt.resultado(nombre);
       titulo?.focus();
@@ -133,6 +137,7 @@ const tt = te.test;
       form.reset();
       if (resultado) resultado.hidden = true;
       if (anuncio) anuncio.textContent = '';
+      ofrecerGuardar(herramienta, undefined);
       actualizar();
       form.querySelector<HTMLInputElement>('input')?.focus();
     });

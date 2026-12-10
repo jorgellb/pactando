@@ -1,6 +1,7 @@
 ---
-// Portada de «Estilo personal»: las cinco guías en su orden de lectura.
-// (La ficha de estilo y la lámina del tocador llegan en tareas posteriores.)
+// Portada de «Estilo personal»: la ficha de estilo de la lectora y las cinco guías en su orden
+// de lectura.
+import FichaEstilo from '@/components/estilo/FichaEstilo.astro';
 import { ogDe } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
 import { textosEstilo } from '@/estilo/textos';
@@ -23,6 +24,7 @@ const guias = await getGuiasEstilo();
     Cinco guías con su test para descubrir tu paleta, la forma de tu cara y tus proporciones, y
     llevarte una ficha de estilo que es solo tuya.
   </p>
+  <FichaEstilo />
   <ol class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     {guias.map((g) => (
       <li>

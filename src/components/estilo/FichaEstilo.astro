@@ -1,0 +1,468 @@
+---
+// Ficha de estilo en la portada: la guardada en el navegador o, si la URL trae una en el hash,
+// la que han compartido (solo lectura). Todo va pre-renderizado y oculto; el script elige qué
+// mostrar y solo escribe texto con textContent.
+import { caraSvg } from '@/estilo/figurin/cara';
+import { siluetaSvg } from '@/estilo/figurin/silueta';
+import { PALETAS } from '@/estilo/paletas';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { SILUETAS } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+import { guiaEstiloUrl, HUB_ESTILO } from '@/lib/estilo';
+
+const te = textosEstilo('es');
+const tf = te.ficha;
+const a = tf.apartados;
+const tests = {
+  subtipo: `${guiaEstiloUrl('colorimetria')}#test-color`,
+  forma: `${guiaEstiloUrl('forma-de-cara')}#test-cara`,
+  silueta: `${guiaEstiloUrl('cuerpo-y-proporciones')}#test-cuerpo`,
+};
+const siguientes = [
+  { campo: 'subtipo', texto: tf.siguientes.subtipo, href: guiaEstiloUrl('combinar-colores') },
+  { campo: 'forma', texto: tf.siguientes.forma, href: guiaEstiloUrl('pelo') },
+  { campo: 'silueta', texto: tf.siguientes.silueta, href: guiaEstiloUrl('cuerpo-y-proporciones') },
+] as const;
+const ESTILO_CARA = '--piel:#c99a74;--pelo:#3b2a20;--tela:#7f8f62;--metal:#e2a019';
+---
+
+<section
+  id="ficha"
+  class="ficha not-prose"
+  aria-labelledby="ficha-titulo"
+  data-ficha
+  data-hub={HUB_ESTILO}
+>
+  <div class="cabecera">
+    <div>
+      <h2 id="ficha-titulo" tabindex="-1">
+        {tf.titulo}
+      </h2>
+      <p class="intro">{tf.intro}</p>
+    </div>
+    <p class="fecha" data-fecha hidden></p>
+  </div>
+  <noscript>
+    <p class="aviso">{te.sinJs}</p>
+  </noscript>
+
+  <div class="compartida" data-compartida hidden>
+    <p>{tf.compartida}</p>
+    <button type="button" class="boton secundario" data-empezar-mia>
+      {tf.empezarMia}
+    </button>
+  </div>
+
+  <div class="vacia" data-vacia hidden>
+    <p>{tf.vacia}</p>
+    <a class="boton" href={tests.subtipo}>
+      {tf.empezar}
+    </a>
+  </div>
+
+  <div class="tarjetas" data-tarjetas hidden>
+    <article class="tarjeta" data-tarjeta="subtipo">
+      <h3>{a.subtipo.titulo}</h3>
+      <p class="valor" data-nombre></p>
+      {PALETAS.map((p) => (
+        <ul class="muestras" data-valor={p.id} hidden>
+          {p.colores.slice(0, 8).map((c) => (
+            <li>
+              <span class="muestra" style={`background:${c.hex}`} aria-hidden="true" />
+              <span>{c.nombre}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+      <p class="falta" data-falta>
+        {a.subtipo.falta} <a href={tests.subtipo}>{a.subtipo.test}</a>
+      </p>
+    </article>
+
+    <article class="tarjeta" data-tarjeta="forma">
+      <h3>{a.forma.titulo}</h3>
+      <p class="valor" data-nombre></p>
+      {FORMAS_CARA.map((f) => (
+        <div class="dibujo" data-valor={f} hidden style={ESTILO_CARA}>
+          <Fragment
+            set:html={caraSvg({
+              forma: f,
+              recogido: true,
+              titulo: `Cara ${te.cara.nombres[f].toLowerCase()}`,
+              clase: 'w-full h-auto',
+            })}
+          />
+        </div>
+      ))}
+      <p class="falta" data-falta>
+        {a.forma.falta} <a href={tests.forma}>{a.forma.test}</a>
+      </p>
+    </article>
+
+    <article class="tarjeta" data-tarjeta="silueta">
+      <h3>{a.silueta.titulo}</h3>
+      <p class="valor" data-nombre></p>
+      {SILUETAS.map((s) => (
+        <div class="dibujo silueta" data-valor={s} hidden style="--piel:#c99a74;--pelo:#3b2a20">
+          <Fragment
+            set:html={siluetaSvg({
+              silueta: s,
+              titulo: te.cuerpo.nombres[s],
+              id: `ficha-silueta-${s}`,
+              clase: 'w-full h-auto',
+            })}
+          />
+        </div>
+      ))}
+      <p class="falta" data-falta>
+        {a.silueta.falta} <a href={tests.silueta}>{a.silueta.test}</a>
+      </p>
+    </article>
+  </div>
+
+  <nav class="siguientes" data-siguientes hidden aria-labelledby="ficha-siguientes">
+    <h3 id="ficha-siguientes">{tf.leerAhora}</h3>
+    <ul>
+      {siguientes.map((s) => (
+        <li data-siguiente={s.campo} hidden>
+          <a href={s.href}>{s.texto}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="acciones" data-acciones hidden>
+    <button type="button" class="boton" data-compartir>
+      {tf.compartir}
+    </button>
+    <button type="button" class="boton secundario" data-borrar>
+      {tf.borrar}
+    </button>
+  </div>
+  <div class="manual" data-manual hidden>
+    <label>
+      {tf.copiarManual}
+      <input type="text" readonly data-enlace />
+    </label>
+  </div>
+  <p class="estado" aria-live="polite" data-estado></p>
+</section>
+
+<script>
+  import { borrarFicha, fichaGuardada } from '@/estilo/cliente/ficha';
+  import { codificarFicha, decodificarFicha, type Ficha } from '@/estilo/ficha';
+  import { paleta } from '@/estilo/paletas';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const te = textosEstilo('es');
+  const tf = te.ficha;
+  const CAMPOS = ['subtipo', 'forma', 'silueta'] as const;
+
+  const nombreDe = (f: Ficha, campo: (typeof CAMPOS)[number]): string => {
+    if (campo === 'subtipo' && f.subtipo) return paleta(f.subtipo).nombre;
+    if (campo === 'forma' && f.forma) return `Cara ${te.cara.nombres[f.forma].toLowerCase()}`;
+    if (campo === 'silueta' && f.silueta) return te.cuerpo.nombres[f.silueta];
+    return '';
+  };
+
+  const fechaLarga = (iso: string) =>
+    new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-ficha]')) {
+    const q = <T extends Element>(sel: string) => raiz.querySelector<T>(sel);
+    const estado = q<HTMLElement>('[data-estado]');
+    const manual = q<HTMLElement>('[data-manual]');
+    const enlace = q<HTMLInputElement>('[data-enlace]');
+    let actual: Ficha | null = null;
+    const ver = (sel: string, visible: boolean) => {
+      const el = q<HTMLElement>(sel);
+      if (el) el.hidden = !visible;
+    };
+
+    const pintar = (f: Ficha | null, compartida: boolean) => {
+      actual = f;
+      const conDatos = !!f && CAMPOS.some((c) => f[c]);
+      ver('[data-compartida]', compartida);
+      ver('[data-vacia]', !conDatos);
+      ver('[data-tarjetas]', conDatos);
+      ver('[data-siguientes]', conDatos && !compartida);
+      ver('[data-acciones]', conDatos && !compartida);
+      if (manual) manual.hidden = true;
+      if (estado) estado.textContent = '';
+      const fecha = q<HTMLElement>('[data-fecha]');
+      if (fecha) {
+        fecha.hidden = !conDatos || compartida || !f?.fecha;
+        fecha.textContent = f?.fecha ? tf.actualizada(fechaLarga(f.fecha)) : '';
+      }
+      for (const campo of CAMPOS) {
+        const tarjeta = q<HTMLElement>(`[data-tarjeta="${campo}"]`);
+        if (!tarjeta) continue;
+        const valor = f?.[campo];
+        const estaba = tarjeta.hasAttribute('data-lleno');
+        tarjeta.toggleAttribute('data-lleno', !!valor);
+        // La tarjeta se «rellena» con una animación cuando aparece un dato.
+        tarjeta.toggleAttribute('data-nuevo', !!valor && !estaba);
+        const nombre = tarjeta.querySelector<HTMLElement>('[data-nombre]');
+        if (nombre) nombre.textContent = f && valor ? nombreDe(f, campo) : '';
+        for (const el of tarjeta.querySelectorAll<HTMLElement>('[data-valor]')) {
+          el.hidden = el.dataset.valor !== valor;
+        }
+        const falta = tarjeta.querySelector<HTMLElement>('[data-falta]');
+        if (falta) falta.hidden = !!valor || compartida;
+        const siguiente = raiz.querySelector<HTMLElement>(`[data-siguiente="${campo}"]`);
+        if (siguiente) siguiente.hidden = !valor;
+      }
+    };
+
+    const cargar = () => {
+      const compartida = location.hash.length > 1 ? decodificarFicha(location.hash) : null;
+      pintar(compartida ?? fichaGuardada(), !!compartida);
+    };
+
+    q('[data-empezar-mia]')?.addEventListener('click', () => {
+      history.replaceState(null, '', location.pathname + location.search);
+      pintar(fichaGuardada(), false);
+      q<HTMLElement>('#ficha-titulo')?.focus();
+    });
+
+    q('[data-compartir]')?.addEventListener('click', async () => {
+      if (!actual) return;
+      const url = `${location.origin}${raiz.dataset.hub ?? location.pathname}#${codificarFicha(actual)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (estado) estado.textContent = tf.copiado;
+      } catch {
+        if (manual && enlace) {
+          manual.hidden = false;
+          enlace.value = url;
+          enlace.select();
+        }
+      }
+    });
+
+    q('[data-borrar]')?.addEventListener('click', () => {
+      borrarFicha();
+      pintar(null, false);
+      if (estado) estado.textContent = tf.borrada;
+    });
+
+    addEventListener('hashchange', cargar);
+    cargar();
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .ficha {
+    margin-block: 1rem 3.5rem;
+    border-radius: 2.5rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+  }
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 0.75rem 2rem;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  h2:focus {
+    outline: none;
+  }
+  .intro {
+    margin-top: 0.6rem;
+    max-width: 42rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .fecha,
+  .estado {
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .aviso,
+  .vacia,
+  .compartida {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 1.5rem;
+    background: var(--color-lienzo);
+    padding: 1.1rem 1.4rem;
+  }
+  .ficha:not([data-listo]) .vacia,
+  .ficha:not([data-listo]) .tarjetas {
+    display: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .compartida {
+    background: color-mix(in oklab, var(--color-azafran) 18%, var(--color-lienzo));
+    font-weight: 600;
+  }
+  .tarjetas {
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.25rem;
+  }
+  .tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    border-radius: 1.75rem;
+    border: 1.5px dashed color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    background: color-mix(in oklab, var(--color-lienzo) 55%, transparent);
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+  .tarjeta[data-lleno] {
+    border-style: solid;
+    border-color: transparent;
+    background: var(--color-lienzo);
+    box-shadow: 0 10px 30px -18px rgb(35 43 94 / 0.35);
+  }
+  .tarjeta[data-nuevo] {
+    animation: rellenar 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  .tarjetas .tarjeta[data-nuevo]:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .tarjetas .tarjeta[data-nuevo]:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  @keyframes rellenar {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.97);
+    }
+  }
+  h3 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  .valor {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
+  .valor:empty {
+    display: none;
+  }
+  .muestras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 0.75rem;
+    list-style: none;
+    font-size: 0.8rem;
+  }
+  .muestras li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .muestra {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(35 43 94 / 0.3);
+  }
+  .dibujo {
+    width: 8rem;
+    margin-inline: auto;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: var(--color-arena);
+  }
+  .dibujo.silueta {
+    width: 5rem;
+    background: none;
+  }
+  .falta {
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 78%, transparent);
+  }
+  .falta a,
+  .siguientes a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 0.2em;
+  }
+  .siguientes {
+    margin-top: 1.75rem;
+  }
+  .siguientes ul {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+  }
+  .siguientes li::before {
+    content: '→ ';
+    color: var(--color-azafran);
+  }
+  .acciones {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .boton {
+    display: inline-block;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    padding: 0.7rem 1.4rem;
+    font-weight: 600;
+  }
+  .boton.secundario {
+    background: transparent;
+    border: 1.5px solid var(--color-indigo);
+    color: var(--color-indigo);
+  }
+  .boton:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .manual {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .manual input {
+    margin-top: 0.3rem;
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 28%, transparent);
+    background: white;
+    padding: 0.5rem 0.75rem;
+  }
+  .estado {
+    margin-top: 0.75rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta[data-nuevo] {
+      animation: none;
+    }
+  }
+</style>

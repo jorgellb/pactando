@@ -1,0 +1,109 @@
+---
+// Botón «Guardar en mi ficha» de un resultado. La herramienta lo muestra con ofrecerGuardar()
+// y el valor del resultado; al pulsarlo se guarda con fusionar() y se confirma en voz alta.
+import { textosEstilo } from '@/estilo/textos';
+import { HUB_ESTILO } from '@/lib/estilo';
+
+type Props = { campo: 'subtipo' | 'forma' | 'silueta' };
+const { campo } = Astro.props;
+const tf = textosEstilo('es').ficha;
+---
+
+<div class="guardar" data-guardar={campo} hidden>
+  <button type="button" data-guardar-boton>
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M5 3h8l3 3v11H4V4a1 1 0 0 1 1-1Zm2 0v4h6V3M7 17v-5h6v5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+    {tf.guardar}
+  </button>
+  <p class="estado" aria-live="polite">
+    <span data-guardar-estado></span>
+    <a href={HUB_ESTILO} data-guardar-ver hidden>
+      {tf.verFicha}
+    </a>
+  </p>
+</div>
+
+<script>
+  import { guardarEnFicha } from '@/estilo/cliente/ficha';
+  import { paleta } from '@/estilo/paletas';
+  import { esFormaCara } from '@/estilo/test-cara';
+  import { esSilueta } from '@/estilo/test-cuerpo';
+  import { esSubtipo } from '@/estilo/paletas';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const te = textosEstilo('es');
+  const tf = te.ficha;
+
+  const nombre = (campo: string | undefined, valor: string | undefined): string | undefined => {
+    if (campo === 'subtipo' && esSubtipo(valor)) return paleta(valor).nombre;
+    if (campo === 'forma' && esFormaCara(valor))
+      return `Cara ${te.cara.nombres[valor].toLowerCase()}`;
+    if (campo === 'silueta' && esSilueta(valor)) return te.cuerpo.nombres[valor];
+    return undefined;
+  };
+
+  for (const bloque of document.querySelectorAll<HTMLElement>('[data-guardar]')) {
+    const estado = bloque.querySelector<HTMLElement>('[data-guardar-estado]');
+    const ver = bloque.querySelector<HTMLElement>('[data-guardar-ver]');
+    bloque.querySelector('[data-guardar-boton]')?.addEventListener('click', () => {
+      const campo = bloque.dataset.guardar;
+      const valor = bloque.dataset.valor;
+      const que = nombre(campo, valor);
+      if (!que || !campo) return;
+      const guardada = guardarEnFicha({ [campo]: valor });
+      if (estado) estado.textContent = guardada ? tf.guardado(que) : tf.noGuardado;
+      if (ver) ver.hidden = !guardada;
+    });
+  }
+</script>
+
+<style>
+  .guardar {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    border-radius: 1.25rem;
+    background: color-mix(in oklab, var(--color-azafran) 16%, var(--color-lienzo));
+    padding: 0.9rem 1.1rem;
+  }
+  .guardar[hidden] {
+    display: none;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+  }
+  button svg {
+    width: 1.1rem;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .estado {
+    font-size: 0.94rem;
+  }
+  a {
+    margin-left: 0.4rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 0.2em;
+  }
+</style>

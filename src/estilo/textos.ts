@@ -655,6 +655,51 @@ const es = {
       destacar: string;
     }
   >,
+  /** Ficha de estilo: guardar desde los tests y la portada. */
+  ficha: {
+    guardar: 'Guardar en mi ficha',
+    guardado: (que: string) => `${que} está guardada en tu ficha.`,
+    verFicha: 'Ver mi ficha',
+    noGuardado:
+      'No se ha podido guardar: tu navegador no deja usar el almacenamiento local en esta página.',
+    titulo: 'Tu ficha de estilo',
+    intro:
+      'Guarda aquí lo que descubras en cada test. Se queda en tu navegador, solo para ti, y puedes compartirla con un enlace.',
+    vacia: 'Tu ficha está vacía. Empieza por la colorimetría: es la base de casi todo lo demás.',
+    empezar: 'Empezar por la colorimetría',
+    compartida: 'Esta es la ficha que te han compartido.',
+    empezarMia: 'Empezar la mía',
+    apartados: {
+      subtipo: {
+        titulo: 'Tu paleta',
+        falta: 'Aún no sabes tu paleta.',
+        test: 'Hacer el test de color',
+      },
+      forma: {
+        titulo: 'Tu forma de cara',
+        falta: 'Aún no sabes tu forma de cara.',
+        test: 'Hacer el test de cara',
+      },
+      silueta: {
+        titulo: 'Tu silueta',
+        falta: 'Aún no sabes tu silueta.',
+        test: 'Hacer el test de silueta',
+      },
+    },
+    leerAhora: 'Qué leer ahora',
+    siguientes: {
+      subtipo: 'Colores para tu pelo y para combinar',
+      forma: 'Cortes de pelo para tu cara',
+      silueta: 'Ideas para tu silueta',
+    },
+    compartir: 'Compartir mi ficha',
+    copiado: 'Enlace copiado. Pégalo donde quieras.',
+    copiarManual: 'Copia este enlace:',
+    borrar: 'Borrar mi ficha',
+    borrada: 'Tu ficha se ha borrado.',
+    actualizada: (fecha: string) => `Guardada por última vez el ${fecha}.`,
+  },
+
   /** Combinar colores: círculo, armonías, 60-30-10, estampados y herramienta. */
   combinar: {
     armonias: {

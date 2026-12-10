@@ -3,6 +3,7 @@
 // la altura, notas de proporción (notasAltura). Ambas son la lógica probada de test-cuerpo.
 import { SILUETAS } from '@/estilo/test-cuerpo';
 import { textosEstilo } from '@/estilo/textos';
+import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import RecomendacionesCuerpo from './RecomendacionesCuerpo.astro';
 
@@ -84,6 +85,7 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
         <RecomendacionesCuerpo silueta={s} />
       </section>
     ))}
+    <GuardarEnFicha campo="silueta" />
     <p class="orientativo">{tt.orientativo}</p>
     <button type="button" class="repetir" data-repetir>
       {tt.repetir}
@@ -93,6 +95,7 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
 </Herramienta>
 
 <script>
+  import { ofrecerGuardar } from '@/estilo/cliente/ficha';
   import { leerCm } from '@/estilo/test-cara';
   import { evaluarCuerpo, notasAltura } from '@/estilo/test-cuerpo';
   import { textosEstilo } from '@/estilo/textos';
@@ -183,6 +186,7 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
         []) {
         el.hidden = el.dataset.siluetaResultado !== r.silueta;
       }
+      ofrecerGuardar(herramienta, r.silueta);
       if (resultado) resultado.hidden = false;
       if (anuncio) anuncio.textContent = tt.resultado(nombre);
       titulo?.focus();

@@ -37,8 +37,8 @@ import Pagina from '@/layouts/Pagina.astro';
     <h2>What we use today</h2>
     <p>
       {SITE.name} does not install analytics, advertising or social media cookies, and fonts are
-      served from our own domain. The only thing we store is your cookie choice, so we do not ask
-      you on every page:
+      served from our own domain. We store your cookie choice, so we do not ask you on every page,
+      and, only if you press «Guardar en mi ficha» (save to my profile), your style profile:
     </p>
     <div class="overflow-x-auto">
       <table>
@@ -60,6 +60,17 @@ import Pagina from '@/layouts/Pagina.astro';
             <td>Remember whether you accept, reject or which categories you choose</td>
             <td>First party</td>
             <td>{CONSENTIMIENTO.meses} months; after that we ask you again</td>
+          </tr>
+          <tr>
+            <td>
+              <code>pcm-ficha</code>
+            </td>
+            <td>Functional (local storage), only when you choose to save</td>
+            <td>
+              Remember your style profile (palette, face shape and silhouette) in this browser
+            </td>
+            <td>First party</td>
+            <td>Until you delete it</td>
           </tr>
         </tbody>
       </table>
