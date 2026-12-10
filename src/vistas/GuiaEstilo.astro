@@ -1,0 +1,284 @@
+---
+// Una guía de «Estilo personal»: misma estructura editorial que un artículo (resumen,
+// índice, FAQ, firma), con la nota honesta del apartado y navegación entre guías.
+import { render } from 'astro:content';
+import AuthorBox from '@/components/AuthorBox.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Faq from '@/components/Faq.astro';
+import Sello from '@/components/Sello.astro';
+import { SITE } from '@/consts';
+import { AUTORA } from '@/data/autora';
+import { textosEstilo } from '@/estilo/textos';
+import { META_IDIOMA } from '@/i18n/idiomas';
+import { ogDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import {
+  contarPalabras,
+  formatFecha,
+  isoFecha,
+  terminosPorClave,
+  terminoUrl,
+  tiempoLectura,
+  ultimaFecha,
+} from '@/lib/content';
+import { guiaEstiloUrl, HUB_ESTILO, type EntradaEstilo } from '@/lib/estilo';
+import {
+  abs,
+  autoraSchema,
+  breadcrumbSchema,
+  diccionarioId,
+  faqSchema,
+  graph,
+  IDS,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = { guia: EntradaEstilo; anterior?: EntradaEstilo; siguiente?: EntradaEstilo };
+const { guia, anterior, siguiente } = Astro.props;
+const { data } = guia;
+const { Content, headings } = await render(guia);
+
+const lang = 'es' as const;
+const t = ui(lang);
+const te = textosEstilo(lang);
+const path = guiaEstiloUrl(guia);
+const url = abs(path);
+const ogImage = ogDe(path);
+const terminos = await terminosPorClave(lang, data.terminos);
+const toc = headings.filter((h) => h.depth === 2);
+const modificado = ultimaFecha(data);
+const minutos = tiempoLectura(guia.body);
+
+const crumbs = [
+  { name: t.portada, path: ruta(lang, 'inicio') },
+  { name: te.seccion, path: HUB_ESTILO },
+  { name: data.title, path },
+];
+
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  autoraSchema(lang),
+  webPageSchema({
+    lang,
+    url,
+    title: data.seoTitle ?? data.title,
+    description: data.description,
+    image: abs(ogImage),
+    datePublished: data.pubDate.toISOString(),
+    dateModified: modificado.toISOString(),
+  }),
+  breadcrumbSchema(crumbs, url),
+  {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    isPartOf: [{ '@id': `${url}#webpage` }, { '@id': `${abs(HUB_ESTILO)}#webpage` }],
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    headline: data.title,
+    alternativeHeadline: data.seoTitle,
+    description: data.description,
+    abstract: data.resumen.join(' '),
+    image: { '@type': 'ImageObject', url: abs(ogImage), width: 1200, height: 630 },
+    datePublished: data.pubDate.toISOString(),
+    dateModified: modificado.toISOString(),
+    author: { '@id': IDS.autora },
+    publisher: { '@id': IDS.organization },
+    inLanguage: META_IDIOMA[lang].html,
+    articleSection: te.seccion,
+    keywords: [te.seccion, ...data.tags, ...terminos.map((x) => x.data.title)].join(', '),
+    wordCount: contarPalabras(guia.body),
+    timeRequired: `PT${minutos}M`,
+    about: terminos.map((x) => ({
+      '@type': 'DefinedTerm',
+      '@id': `${abs(terminoUrl(x))}#term`,
+      name: x.data.title,
+      url: abs(terminoUrl(x)),
+      inDefinedTermSet: { '@id': diccionarioId(lang) },
+    })),
+  },
+  data.faq.length > 0 && faqSchema(url, data.faq),
+);
+---
+
+<Base
+  lang={lang}
+  alternas={{ es: path }}
+  title={data.seoTitle ?? data.title}
+  description={data.description}
+  path={path}
+  ogImage={ogImage}
+  ogImageAlt={`${data.title} — ${SITE.name}`}
+  type="article"
+  publishedTime={data.pubDate}
+  modifiedTime={modificado}
+  section={te.seccion}
+  tags={data.tags}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
+
+    <header class="mt-8 grid items-end gap-10 md:grid-cols-12">
+      <div class="md:col-span-8">
+        <p class="eyebrow text-ciruela">
+          <a href={HUB_ESTILO} class="hover:underline">
+            {te.seccion}
+          </a>
+          <span aria-hidden="true" class="mx-2 text-azafran">
+            ✦
+          </span>
+          <span>{data.orden} / 5</span>
+        </p>
+        <h1
+          id="titulo-articulo"
+          class="mt-4 text-[2.6rem] leading-[1.02] font-medium tracking-tight md:text-[4.4rem]"
+        >
+          {data.title}
+        </h1>
+        <p class="mt-6 max-w-2xl text-xl text-indigo/80 md:text-[1.35rem]">{data.description}</p>
+        <p class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-indigo/70">
+          <span>
+            {t.por}{' '}
+            <a href={ruta(lang, 'autora')} rel="author" class="enlace font-semibold text-indigo">
+              {AUTORA.nombre}
+            </a>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {t.publicado}{' '}
+            <time datetime={isoFecha(data.pubDate)}>{formatFecha(lang, data.pubDate)}</time>
+          </span>
+          {data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {t.actualizado}{' '}
+                <time datetime={isoFecha(data.updatedDate)}>
+                  {formatFecha(lang, data.updatedDate)}
+                </time>
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <span>{t.minLectura(minutos)}</span>
+        </p>
+      </div>
+      <div class="md:col-span-4">
+        <Sello
+          seed={path}
+          paleta="ciruela"
+          title={t.selloArticulo(data.title)}
+          class="mx-auto aspect-square w-56 animar-estampado overflow-hidden rounded-full md:w-full"
+        />
+      </div>
+    </header>
+
+    <div class="mt-14 grid gap-12 lg:grid-cols-12">
+      <aside class="lg:col-span-3 lg:row-span-2" aria-label={t.enEsteArticulo}>
+        {toc.length > 2 && (
+          <nav class="lg:sticky lg:top-28" aria-labelledby="toc-titulo">
+            <p id="toc-titulo" class="eyebrow mb-4 text-ciruela">
+              {t.enEsteArticulo}
+            </p>
+            <ol class="space-y-2.5 border-l-2 border-azafran/60 pl-4 text-[0.95rem]">
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} class="text-indigo/80 hover:text-ciruela hover:underline">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </aside>
+
+      <div class="min-w-0 lg:col-span-8 lg:col-start-4">
+        <p class="rounded-2xl border border-azafran/50 bg-lienzo px-6 py-4 text-[0.95rem] text-indigo/80">
+          {te.nota}
+        </p>
+
+        <section
+          id="resumen"
+          aria-labelledby="resumen-titulo"
+          class="relative mt-8 rounded-[2rem] bg-indigo p-7 text-arena-claro md:p-9"
+        >
+          <h2 id="resumen-titulo" class="eyebrow text-azafran">
+            {t.enResumen}
+          </h2>
+          <ul class="mt-4 space-y-3 text-lg">
+            {data.resumen.map((frase) => (
+              <li class="flex gap-3">
+                <span aria-hidden="true" class="text-azafran">
+                  ✦
+                </span>
+                <span>{frase}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="prosa mt-12">
+          <Content />
+        </div>
+
+        <Faq lang={lang} faq={data.faq} />
+
+        {terminos.length > 0 && (
+          <section aria-labelledby="terminos-titulo" class="mt-16">
+            <h2 id="terminos-titulo" class="eyebrow text-ciruela">
+              {t.palabrasEnTexto}
+            </h2>
+            <ul class="mt-4 flex flex-wrap gap-2.5">
+              {terminos.map((x) => (
+                <li>
+                  <a
+                    href={terminoUrl(x)}
+                    title={x.data.definicion}
+                    class="inline-block rounded-full border border-indigo/25 px-4 py-1.5 font-display text-lg transition-colors hover:border-ciruela hover:bg-ciruela hover:text-arena-claro"
+                  >
+                    {x.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <nav
+          aria-label={te.seccion}
+          class="mt-16 grid gap-4 border-t border-indigo/15 pt-8 sm:grid-cols-2"
+        >
+          {anterior ? (
+            <a href={guiaEstiloUrl(anterior)} class="group block">
+              <span class="eyebrow text-ciruela">← {te.guiaAnterior}</span>
+              <span class="mt-1 block font-display text-xl group-hover:underline">
+                {anterior.data.title}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {siguiente && (
+            <a href={guiaEstiloUrl(siguiente)} class="group block sm:text-right">
+              <span class="eyebrow text-ciruela">{te.guiaSiguiente} →</span>
+              <span class="mt-1 block font-display text-xl group-hover:underline">
+                {siguiente.data.title}
+              </span>
+            </a>
+          )}
+          <a href={HUB_ESTILO} class="eyebrow enlace sm:col-span-2">
+            {te.volverAlApartado}
+          </a>
+        </nav>
+
+        <div class="mt-16">
+          <AuthorBox lang={lang} />
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

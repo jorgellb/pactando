@@ -4,6 +4,12 @@ import type { Idioma } from '../i18n/idiomas.ts';
 import type { SubtipoId } from './paletas.ts';
 
 const es = {
+  seccion: 'Estilo personal',
+  nota: 'Esta guía es de la revista: reúne las reglas clásicas del estilismo explicadas por una aficionada que se ha documentado. No sustituye a una asesora de imagen, y sus reglas son orientaciones, no normas: si algo te hace sentir bien, tu espejo tiene la última palabra.',
+  sinJs: 'Esta herramienta necesita JavaScript. La guía completa se lee igual sin él.',
+  guiaAnterior: 'Guía anterior',
+  guiaSiguiente: 'Siguiente guía',
+  volverAlApartado: 'Todas las guías de estilo personal',
   nombres: {
     'primavera-clara': 'Primavera clara',
     'primavera-calida': 'Primavera cálida',

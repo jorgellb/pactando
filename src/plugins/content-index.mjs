@@ -38,10 +38,13 @@ export const buildContentIndex = (root) => {
   const terminos = leer('diccionario').map((t) =>
     Object.assign(t, { path: `${ruta(t.lang, 'diccionario')}${t.slug}/` }),
   );
+  const guiasEstilo = leer('estilo').map((g) =>
+    Object.assign(g, { path: `${ruta(g.lang, 'estiloPersonal')}${g.slug}/` }),
+  );
 
   /** @type {Map<string, string>} ruta → fecha ISO de última modificación */
   const lastmod = new Map();
-  for (const { path, data } of [...articulos, ...terminos]) {
+  for (const { path, data } of [...articulos, ...terminos, ...guiasEstilo]) {
     lastmod.set(path, toIsoDate(data.updatedDate ?? data.pubDate));
   }
 
@@ -58,7 +61,7 @@ export const buildContentIndex = (root) => {
       ),
     );
   }
-  for (const entradas of [articulos, terminos]) {
+  for (const entradas of [articulos, terminos, guiasEstilo]) {
     const porClave = Map.groupBy(entradas, (e) => e.clave);
     for (const grupo of porClave.values()) {
       registrar(Object.fromEntries(grupo.map((e) => [e.lang, e.path])));

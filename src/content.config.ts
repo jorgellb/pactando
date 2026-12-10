@@ -50,4 +50,24 @@ const diccionario = defineCollection({
   }),
 });
 
-export const collections = { articulos, diccionario };
+// Guías de «Estilo personal» (MDX: llevan gráficos y herramientas dentro del texto).
+// Fase 1 solo en español; las traducciones irán en en/ y fr/ con `original`, como el resto.
+const estilo = defineCollection({
+  loader: glob({ base: './src/content/estilo', pattern: '**/[^_]*.mdx' }),
+  schema: z.object({
+    original: z.string().optional(),
+    title: z.string().max(90),
+    seoTitle: z.string().max(65).optional(),
+    description: z.string().min(110).max(170),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    orden: z.number().int().min(1).max(5),
+    tags: z.array(z.string()).default([]),
+    terminos: z.array(reference('diccionario')).default([]),
+    resumen: z.array(z.string()).min(2).max(6),
+    faq: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articulos, diccionario, estilo };

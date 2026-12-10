@@ -2,7 +2,8 @@
 import { SECCIONES, SITE } from '@/consts';
 import { temasDe } from '@/data/temas';
 import type { Idioma } from '@/i18n/idiomas';
-import { ruta, rutaRss } from '@/i18n/rutas';
+import { textosEstilo } from '@/estilo/textos';
+import { disponible, ruta, rutaRss } from '@/i18n/rutas';
 import { ui } from '@/i18n/ui';
 import { temaUrl } from '@/lib/content';
 
@@ -60,6 +61,13 @@ const year = new Date().getFullYear();
             </a>
           </li>
         ))}
+        {disponible(lang, 'estiloPersonal') && (
+          <li>
+            <a href={ruta(lang, 'estiloPersonal')} class="hover:text-azafran">
+              {textosEstilo(lang).seccion}
+            </a>
+          </li>
+        )}
         <li>
           <a href={ruta(lang, 'diccionario')} class="hover:text-azafran">
             {t.diccionarioBohemio}

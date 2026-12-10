@@ -2,16 +2,24 @@
 import Idiomas from '@/components/Idiomas.astro';
 import { SITE } from '@/consts';
 import type { Idioma } from '@/i18n/idiomas';
-import { ruta, type Alternas } from '@/i18n/rutas';
+import { textosEstilo } from '@/estilo/textos';
+import { disponible, ruta, type Alternas } from '@/i18n/rutas';
 import { ui } from '@/i18n/ui';
 
 type Props = { lang: Idioma; alternas: Alternas };
 const { lang, alternas } = Astro.props;
 const t = ui(lang);
-const nav = (['guias', 'diario', 'temas', 'diccionario', 'pacto'] as const).map((p) => ({
-  href: ruta(lang, p),
-  label: t.nav[p],
-}));
+const nav = [
+  ...(['guias', 'diario'] as const).map((p) => ({ href: ruta(lang, p), label: t.nav[p] })),
+  // Apartados que aún no existen en todos los idiomas solo aparecen donde existen.
+  ...(disponible(lang, 'estiloPersonal')
+    ? [{ href: ruta(lang, 'estiloPersonal'), label: textosEstilo(lang).seccion }]
+    : []),
+  ...(['temas', 'diccionario', 'pacto'] as const).map((p) => ({
+    href: ruta(lang, p),
+    label: t.nav[p],
+  })),
+];
 const current = Astro.url.pathname;
 const isActive = (href: string) => current.startsWith(href);
 ---
@@ -26,7 +34,7 @@ const isActive = (href: string) => current.startsWith(href);
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 md:px-8">
     <a
       href={ruta(lang, 'inicio')}
-      class="group flex items-baseline gap-1.5 leading-none"
+      class="group flex shrink-0 items-baseline gap-1.5 leading-none whitespace-nowrap"
       aria-label={t.portadaAria(SITE.name)}
       lang="es"
     >
@@ -45,7 +53,7 @@ const isActive = (href: string) => current.startsWith(href);
       ></span>
     </a>
 
-    <div class="hidden items-center gap-7 md:flex">
+    <div class="hidden items-center gap-7 xl:flex">
       <nav aria-label={t.navPrincipal}>
         <ul class="flex items-center gap-7">
           {nav.map((item) => (
@@ -53,7 +61,7 @@ const isActive = (href: string) => current.startsWith(href);
               <a
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                class="eyebrow py-2 transition-colors hover:text-ciruela aria-[current=page]:text-ciruela aria-[current=page]:underline aria-[current=page]:decoration-azafran aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+                class="eyebrow py-2 whitespace-nowrap transition-colors hover:text-ciruela aria-[current=page]:text-ciruela aria-[current=page]:underline aria-[current=page]:decoration-azafran aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
               >
                 {item.label}
               </a>
@@ -67,7 +75,7 @@ const isActive = (href: string) => current.startsWith(href);
     <button
       type="button"
       popovertarget="menu-movil"
-      class="eyebrow rounded-full border border-indigo/30 px-4 py-2 md:hidden"
+      class="eyebrow rounded-full border border-indigo/30 px-4 py-2 xl:hidden"
       aria-label={t.abrirMenu}
     >
       {t.menu}

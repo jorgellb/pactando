@@ -37,7 +37,7 @@ const buildMatchers = (glosario) =>
 const origen = (file) => {
   const path = String(file?.path ?? file?.history?.at(-1) ?? '');
   const match = path.match(
-    /content[\\/](articulos|diccionario)[\\/](?:(en|fr)[\\/])?([^\\/]+)\.mdx?$/,
+    /content[\\/](articulos|diccionario|estilo)[\\/](?:(en|fr)[\\/])?([^\\/]+)\.mdx?$/,
   );
   return { lang: match?.[2] ?? 'es', propio: match?.[1] === 'diccionario' ? match[3] : undefined };
 };

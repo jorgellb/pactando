@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getGuiasEstilo, type EntradaEstilo } from '@/lib/estilo';
+import GuiaEstilo from '@/vistas/GuiaEstilo.astro';
+
+export const getStaticPaths = (async () => {
+  const guias = await getGuiasEstilo();
+  return guias.map((guia, i) => ({
+    params: { slug: guia.id },
+    props: { guia, anterior: guias[i - 1], siguiente: guias[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = { guia: EntradaEstilo; anterior?: EntradaEstilo; siguiente?: EntradaEstilo };
+const { guia, anterior, siguiente } = Astro.props as Props;
+---
+
+<GuiaEstilo guia={guia} {...(anterior ? { anterior } : {})} {...(siguiente ? { siguiente } : {})} />
