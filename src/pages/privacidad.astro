@@ -1,14 +1,16 @@
 ---
 import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
 
 const dato = (valor: string) => valor || 'Pendiente de completar';
 ---
 
 <Pagina
+  lang="es"
   title="Política de privacidad"
   description="Política de privacidad de Pactando con la Moda: qué datos personales tratamos, para qué, durante cuánto tiempo y cómo ejercer tus derechos."
-  path="/privacidad/"
+  pagina="privacidad"
   noindex
 >
   <div class="prosa max-w-3xl">
@@ -40,7 +42,7 @@ const dato = (valor: string) => valor || 'Pendiente de completar';
     <p>
       Guardamos en tu propio navegador si aceptas o rechazas las cookies opcionales, con la fecha de
       tu elección, para no volver a preguntarte durante 24 meses. Ese dato no sale de tu
-      dispositivo. Más detalles en la <a href="/cookies/">política de cookies</a>.
+      dispositivo. Más detalles en la <a href={ruta('es', 'cookies')}>política de cookies</a>.
     </p>
     <h2>Destinatarios</h2>
     <p>No cedemos tus datos a terceros salvo obligación legal.</p>

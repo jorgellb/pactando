@@ -5,19 +5,25 @@ import '@/figuras/kit/iso.css';
 import '@/figuras/lamina.css';
 import { FIGURAS } from '@/figuras/index.mjs';
 import { lamina } from '@/figuras/lamina.mjs';
+import { ABREVIATURA } from '@/figuras/textos.mjs';
+import type { Idioma } from '@/i18n/idiomas';
 
 type Props = {
+  lang: Idioma;
   figura: string;
   datos?: Record<string, unknown>;
   leyenda?: boolean;
   class?: string;
 };
-const { figura, datos = {}, leyenda = true, class: clase } = Astro.props;
+const { lang, figura, datos = {}, leyenda = true, class: clase } = Astro.props;
 const entrada = FIGURAS[figura];
 if (!entrada) throw new Error(`No hay lámina para «${figura}»`);
 const { numero, dibujar } = entrada;
-const fig = dibujar(datos);
-const { html, css } = lamina(fig, { numero, acento: fig.acento ?? 'azafran' });
+const fig = dibujar({ ...datos, lang });
+const { html, css } = lamina(fig, {
+  numero: `${ABREVIATURA[lang]} ${numero}`,
+  acento: fig.acento ?? 'azafran',
+});
 ---
 
 <figure class:list={['iso lamina-figura', clase]} data-theme="light">

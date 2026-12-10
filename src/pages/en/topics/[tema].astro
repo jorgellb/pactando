@@ -1,0 +1,8 @@
+---
+import { rutasTemas } from '@/lib/paginas';
+import Tema from '@/vistas/Tema.astro';
+
+export const getStaticPaths = () => rutasTemas('en');
+---
+
+<Tema {...Astro.props} />

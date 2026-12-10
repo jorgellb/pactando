@@ -2,6 +2,7 @@
 // tramo del abecedario; el que más términos tiene se abre y enseña sus fichas.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 430;
@@ -27,7 +28,8 @@ const enTramo = (tramo, letra) => {
 };
 
 /** @param {{ terminos: string[] }} datos títulos de los términos publicados */
-export function fichero({ terminos }) {
+export function fichero({ terminos, lang = 'es' }) {
+  const T = textos('fichero', lang);
   const inicial = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').charAt(0).toUpperCase();
   const cuenta = TRAMOS.map((tramo) => terminos.filter((t) => enTramo(tramo, inicial(t))).length);
   // Se abre el cajón con más fichas (fila central si empata, para que se vea bien).
@@ -308,26 +310,26 @@ export function fichero({ terminos }) {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Fichero de madera con nueve cajones, uno por tramo del abecedario. El cajón ${TRAMOS[abierto]} se abre y enseña sus ${fichas} fichas, una por término del diccionario.`,
+    label: T.label(TRAMOS[abierto], fichas),
     body: [clip, zocalo, cuerpo, encima, hueco, ...frentes, cajonMovil].join(''),
   });
 
   return {
     slug: 'diccionario',
     svg,
-    titulo: 'Fichero',
-    pista: 'Pasa el cursor para detenerlo',
+    titulo: T.titulo,
+    pista: T.pista,
     lecturas: [
-      { desde: 0, hasta: 0.16, texto: `cajón ${TRAMOS[abierto]} · cerrado` },
+      { desde: 0, hasta: 0.16, texto: T.cerrado(TRAMOS[abierto]) },
       {
         desde: 0.16,
         hasta: 0.94,
-        texto: `cajón ${TRAMOS[abierto]} · ${fichas} ${fichas === 1 ? 'ficha' : 'fichas'}`,
+        texto: T.abierto(TRAMOS[abierto], fichas),
       },
-      { desde: 0.94, hasta: 1, texto: `cajón ${TRAMOS[abierto]} · cerrado` },
+      { desde: 0.94, hasta: 1, texto: T.cerrado(TRAMOS[abierto]) },
     ],
     duracion: 9,
     css: `@keyframes fx-cajon{0%,14%{transform:translate(0,0)}36%,76%{transform:translate(var(--dx),var(--dy))}96%,100%{transform:translate(0,0)}}.fx-cajon{animation:fx-cajon var(--ciclo) cubic-bezier(.45,0,.2,1) infinite}`,
-    leyenda: `Nueve cajones, uno por tramo del abecedario. Se abre el de ${TRAMOS[abierto]}, el que más fichas tiene: ${fichas}, una por término publicado.`,
+    leyenda: T.leyenda(TRAMOS[abierto], fichas),
   };
 }

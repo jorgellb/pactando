@@ -1,0 +1,34 @@
+---
+// Selector de idioma: enlaza a esta misma página en los otros idiomas (o a su portada
+// si un texto aún no está traducido). Cada enlace lleva su hreflang y su propio lang.
+import { IDIOMAS, META_IDIOMA, type Idioma } from '@/i18n/idiomas';
+import { ruta, type Alternas } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+
+type Props = { lang: Idioma; alternas: Alternas; class?: string; claro?: boolean };
+const { lang, alternas, class: clase = '', claro = false } = Astro.props;
+---
+
+<nav aria-label={ui(lang).idioma} class={clase}>
+  <ul class="flex items-center gap-1">
+    {IDIOMAS.map((l) => (
+      <li>
+        <a
+          href={alternas[l] ?? ruta(l, 'inicio')}
+          hreflang={META_IDIOMA[l].hreflang}
+          lang={META_IDIOMA[l].html}
+          aria-current={l === lang ? 'true' : undefined}
+          aria-label={ui(l).leerEn}
+          class:list={[
+            'eyebrow grid min-h-9 min-w-9 place-items-center rounded-full px-2 transition-colors',
+            claro
+              ? 'text-arena-claro/70 hover:text-azafran aria-[current=true]:bg-arena-claro aria-[current=true]:text-indigo'
+              : 'text-indigo/60 hover:text-ciruela aria-[current=true]:bg-indigo aria-[current=true]:text-arena-claro',
+          ]}
+        >
+          {META_IDIOMA[l].corto}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

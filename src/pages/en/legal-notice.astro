@@ -1,0 +1,68 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+
+const dato = (valor: string) => valor || 'To be completed';
+---
+
+<Pagina
+  lang="en"
+  title="Legal notice"
+  description="Legal notice of Pactando con la Moda: details of the website owner, terms of use and intellectual property of the content published on the site."
+  pagina="avisoLegal"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        This is a translation provided for convenience. In case of any discrepancy, the{' '}
+        <a href={ruta('es', 'avisoLegal')} hreflang="es" lang="es-ES">
+          Spanish version
+        </a>{' '}
+        prevails.
+      </em>
+    </p>
+    <h2>Website owner</h2>
+    <p>
+      In compliance with article 10 of Spanish Law 34/2002 on information society services and
+      electronic commerce (LSSI-CE), the details of the owner of {SITE.url} are as follows:
+    </p>
+    <ul>
+      <li>Owner: {dato(LEGAL.titular)}</li>
+      <li>Tax ID (NIF): {dato(LEGAL.nif)}</li>
+      {LEGAL.domicilio && <li>Address: {LEGAL.domicilio}</li>}
+      <li>Email: {dato(LEGAL.email)}</li>
+    </ul>
+    <h2>Purpose</h2>
+    <p>
+      {SITE.name} is a digital fashion magazine with freely accessible editorial content. It does
+      not sell products or provide services through the site.
+    </p>
+    <h2>Terms of use</h2>
+    <p>
+      Access to the site is free of charge and implies acceptance of these terms. Users undertake to
+      make appropriate use of the content and not to use it for unlawful activities.
+    </p>
+    <h2>Intellectual property</h2>
+    <p>
+      The texts, design and graphic elements of this site belong to its owner or are used with
+      permission. Short excerpts may be quoted with a link to the original source. Any other
+      reproduction requires express permission.
+    </p>
+    <h2>Links</h2>
+    <p>
+      Links to third-party sites are provided for information only. If a link is the result of a
+      commercial relationship, this will be stated in the text itself, as set out in{' '}
+      <a href={ruta('en', 'pacto')}>The Pact</a>.
+    </p>
+    <h2>Liability</h2>
+    <p>
+      The content is for information purposes. Garment care recommendations are general: always
+      check the manufacturer’s label.
+    </p>
+    <p>
+      <em>Last updated: {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

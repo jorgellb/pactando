@@ -1,6 +1,13 @@
 ---
-type Props = { faq: Array<{ pregunta: string; respuesta: string }>; titulo?: string };
-const { faq, titulo = 'Preguntas frecuentes' } = Astro.props;
+import type { Idioma } from '@/i18n/idiomas';
+import { ui } from '@/i18n/ui';
+
+type Props = {
+  lang: Idioma;
+  faq: Array<{ pregunta: string; respuesta: string }>;
+  titulo?: string;
+};
+const { lang, faq, titulo = ui(lang).faq } = Astro.props;
 ---
 
 {faq.length > 0 && (

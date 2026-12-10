@@ -1,0 +1,93 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Sello from '@/components/Sello.astro';
+import { temasDe } from '@/data/temas';
+import type { Idioma } from '@/i18n/idiomas';
+import { alternasDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import { getArticulos, temaUrl } from '@/lib/content';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = { lang: Idioma };
+const { lang } = Astro.props;
+const t = ui(lang);
+const temas = temasDe(lang);
+const articulos = await getArticulos(lang);
+const path = ruta(lang, 'temas');
+const url = abs(path);
+const title = t.temasTitulo;
+const description = t.temasDescripcion;
+const crumbs = [
+  { name: t.portada, path: ruta(lang, 'inicio') },
+  { name: t.temas, path },
+];
+
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  webPageSchema({
+    lang,
+    type: 'CollectionPage',
+    url,
+    title,
+    description,
+    extra: { mainEntity: { '@id': `${url}#itemlist` } },
+  }),
+  breadcrumbSchema(crumbs, url),
+  itemListSchema(
+    url,
+    temas.map((tm) => ({ name: tm.nombre, path: temaUrl(lang, tm.clave) })),
+  ),
+);
+---
+
+<Base
+  lang={lang}
+  alternas={alternasDe('temas')}
+  title={title}
+  description={description}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
+    <header class="mt-10 max-w-3xl">
+      <h1 class="text-mega font-medium tracking-tight" set:html={t.temasH1} />
+      <p class="mt-6 text-xl text-indigo/80">{description}</p>
+    </header>
+
+    <ul class="mt-16 divide-y divide-indigo/15 border-y border-indigo/15">
+      {temas.map((tema) => {
+        const total = articulos.filter((a) => a.data.tema === tema.clave).length;
+        return (
+          <li class="group relative grid items-center gap-6 py-8 md:grid-cols-12">
+            <Sello
+              seed={temaUrl('es', tema.clave)}
+              paleta={tema.paleta}
+              class="size-20 overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-45 md:col-span-1"
+            />
+            <h2 class="text-4xl font-medium md:col-span-5 md:text-5xl">
+              <a
+                href={temaUrl(lang, tema.clave)}
+                class="group-hover:text-ciruela after:absolute after:inset-0"
+              >
+                {tema.nombre}
+              </a>
+            </h2>
+            <p class="text-indigo/80 md:col-span-5">{tema.descripcion}</p>
+            <p class="eyebrow text-ciruela md:col-span-1 md:text-right">{t.textos(total)}</p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</Base>

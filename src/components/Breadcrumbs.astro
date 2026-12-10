@@ -1,11 +1,13 @@
 ---
+import type { Idioma } from '@/i18n/idiomas';
+import { ui } from '@/i18n/ui';
 import type { Crumb } from '@/lib/schema';
 
-type Props = { crumbs: Crumb[]; class?: string };
-const { crumbs, class: className = '' } = Astro.props;
+type Props = { lang: Idioma; crumbs: Crumb[]; class?: string };
+const { lang, crumbs, class: className = '' } = Astro.props;
 ---
 
-<nav aria-label="Miga de pan" class:list={['text-sm', className]}>
+<nav aria-label={ui(lang).miga} class:list={['text-sm', className]}>
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-indigo/70">
     {crumbs.map((crumb, i) => {
       const last = i === crumbs.length - 1;

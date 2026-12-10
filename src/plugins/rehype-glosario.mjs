@@ -33,25 +33,34 @@ const buildMatchers = (glosario) =>
       };
     });
 
-const ownSlug = (file) => {
+// content/<coleccion>/[en|fr/]<slug>.md → idioma del texto y, si es un término, su slug.
+const origen = (file) => {
   const path = String(file?.path ?? file?.history?.at(-1) ?? '');
-  const match = path.match(/content[\\/]diccionario[\\/]([^\\/]+)\.mdx?$/);
-  return match?.[1];
+  const match = path.match(
+    /content[\\/](articulos|diccionario)[\\/](?:(en|fr)[\\/])?([^\\/]+)\.mdx?$/,
+  );
+  return { lang: match?.[2] ?? 'es', propio: match?.[1] === 'diccionario' ? match[3] : undefined };
 };
 
-/** @param {{ glosario: Array<{slug:string, href:string, title:string, definicion:string, frases:string[], enlaceTras:string[]}>, maxLinks?: number }} options */
+/**
+ * @typedef {{slug:string, href:string, title:string, definicion:string, frases:string[], enlaceTras:string[]}} EntradaGlosario
+ * @param {{ glosario: Record<string, EntradaGlosario[]>, maxLinks?: number }} options
+ */
 export const rehypeGlosario = ({ glosario, maxLinks = 10 }) => {
-  const matchers = buildMatchers(glosario);
+  const matchers = Object.fromEntries(
+    Object.entries(glosario).map(([lang, terminos]) => [lang, buildMatchers(terminos)]),
+  );
 
   return (tree, file) => {
+    const { lang, propio } = origen(file);
     const linked = new Set();
-    const self = ownSlug(file);
-    if (self) linked.add(self);
+    if (propio) linked.add(propio);
+    const hrefs = new Map((glosario[lang] ?? []).map((t) => [t.href, t.slug]));
 
     // Respeta los enlaces que ya existan a mano hacia el diccionario.
     visit(tree, 'element', (node) => {
       const href = node.tagName === 'a' ? String(node.properties?.href ?? '') : '';
-      const slug = href.match(/^\/diccionario\/([^/]+)\/?$/)?.[1];
+      const slug = hrefs.get(href.endsWith('/') ? href : `${href}/`);
       if (slug) linked.add(slug);
     });
 
@@ -60,7 +69,7 @@ export const rehypeGlosario = ({ glosario, maxLinks = 10 }) => {
       if (count >= maxLinks || !parent || index === undefined) return;
       if (parent.type === 'element' && IGNORED_PARENTS.has(parent.tagName)) return;
 
-      for (const { termino, regex } of matchers) {
+      for (const { termino, regex } of matchers[lang] ?? []) {
         if (linked.has(termino.slug)) continue;
         const match = regex.exec(node.value);
         if (!match) continue;

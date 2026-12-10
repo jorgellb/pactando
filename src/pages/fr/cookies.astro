@@ -1,0 +1,105 @@
+---
+import { CONSENTIMIENTO, LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+---
+
+<Pagina
+  lang="fr"
+  title="Politique de cookies"
+  description="Politique de cookies de Pactando con la Moda : ce que nous enregistrons dans votre navigateur, pourquoi, et comment accepter, refuser ou modifier votre choix."
+  pagina="cookies"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        Traduction fournie à titre informatif. En cas de divergence, la{' '}
+        <a href={ruta('es', 'cookies')} hreflang="es" lang="es-ES">
+          version espagnole
+        </a>{' '}
+        fait foi.
+      </em>
+    </p>
+    <h2>Qui est responsable</h2>
+    <p>
+      {LEGAL.titular} (NIF {LEGAL.nif}), titulaire de {SITE.name}. Vous pouvez écrire à{' '}
+      <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> pour toute question sur cette politique.
+    </p>
+
+    <h2>Que sont les cookies</h2>
+    <p>
+      Ce sont de petits fichiers ou données qu’un site enregistre dans votre navigateur pour se
+      souvenir de quelque chose de votre visite. La loi (art. 22.2 de la LSSI-CE espagnole) nous
+      oblige à vous demander votre accord avant d’utiliser ceux qui ne sont pas strictement
+      nécessaires au fonctionnement du site.
+    </p>
+
+    <h2>Ce que nous utilisons aujourd’hui</h2>
+    <p>
+      {SITE.name} n’installe aucun cookie de mesure d’audience, de publicité ni de réseaux sociaux,
+      et les polices sont servies depuis notre propre domaine. Nous n’enregistrons que votre choix
+      concernant les cookies, pour ne pas vous poser la question sur chaque page :
+    </p>
+    <div class="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Type</th>
+            <th scope="col">Finalité</th>
+            <th scope="col">Émetteur</th>
+            <th scope="col">Durée</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>pcm-consentimiento</code>
+            </td>
+            <td>Nécessaire (stockage local)</td>
+            <td>Mémoriser si vous acceptez, refusez ou quelles catégories vous choisissez</td>
+            <td>Propre au site</td>
+            <td>{CONSENTIMIENTO.meses} mois ; ensuite, nous vous reposons la question</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Catégories facultatives</h2>
+    <p>
+      Le bandeau de cookies vous permet d’accepter ou de refuser ces catégories. Toutes deux sont
+      désactivées au départ et aucun outil n’y est associé aujourd’hui :
+    </p>
+    <ul>
+      <li>
+        <strong>Mesure d’audience :</strong> mesurer de façon agrégée les articles les plus lus.
+      </li>
+      <li>
+        <strong>Publicité :</strong> afficher des annonces adaptées à vos centres d’intérêt.
+      </li>
+    </ul>
+    <p>
+      Si nous ajoutons un jour un outil de ce type, nous l’inscrirons dans le tableau avec son nom,
+      son émetteur et sa durée, et nous vous redemanderons votre consentement avant de l’activer.
+    </p>
+
+    <h2>Comment modifier votre choix</h2>
+    <p>
+      Vous pouvez le modifier quand vous voulez :{' '}
+      <button type="button" data-cookies="configurar" class="enlace font-semibold">
+        paramétrer les cookies
+      </button>
+      . Le même lien se trouve toujours en bas de page.
+    </p>
+    <p>
+      Vous pouvez aussi effacer les données enregistrées depuis votre navigateur : dans Chrome,
+      Firefox, Safari ou Edge, dans la rubrique confidentialité ou données de sites de leurs
+      paramètres.
+    </p>
+
+    <p>
+      <em>Dernière mise à jour : {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

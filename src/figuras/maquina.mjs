@@ -2,6 +2,7 @@
 // el carro un espacio a la izquierda y la línea crece en el papel; al final, retorno de carro.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 430;
@@ -13,7 +14,8 @@ const RODILLO = { y: -27, z: 45, r: 7 };
 const PAPEL = { x: -34, w: 68, alto: 54 };
 const MARGEN = 28; // el carro en reposo deja el margen izquierdo del papel en el punto de impresión
 
-export function maquina() {
+export function maquina({ lang = 'es' } = {}) {
+  const T = textos('maquina', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -340,7 +342,7 @@ export function maquina() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Máquina de escribir portátil. Cada pulsación hace avanzar el carro un espacio a la izquierda y la línea crece en el papel; tras ${PULSACIONES} pulsaciones, retorno de carro.`,
+    label: T.label(PULSACIONES),
     body: [
       fondo.join(''),
       cuerpo.join(''),
@@ -358,15 +360,15 @@ export function maquina() {
   return {
     slug: 'diario',
     svg,
-    titulo: 'Máquina de escribir',
-    pista: 'Pasa el cursor para detenerla',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 10,
     lecturas: [
-      { desde: 0, hasta: FIN_ESCRITURA, texto: 'escribiendo · un espacio por tecla' },
-      { desde: FIN_ESCRITURA, hasta: 0.8, texto: `fin de línea · ${PULSACIONES} espacios` },
-      { desde: 0.8, hasta: 1, texto: 'retorno de carro' },
+      { desde: 0, hasta: FIN_ESCRITURA, texto: T.escribiendo },
+      { desde: FIN_ESCRITURA, hasta: 0.8, texto: T.finLinea(PULSACIONES) },
+      { desde: 0.8, hasta: 1, texto: T.retorno },
     ],
     css: css.join(''),
-    leyenda: `Cada tecla avanza el carro un espacio; la línea del papel crece con él. Tras ${PULSACIONES} pulsaciones, el carro vuelve al margen.`,
+    leyenda: T.leyenda(PULSACIONES),
   };
 }

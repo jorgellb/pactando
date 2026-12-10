@@ -2,6 +2,7 @@
 // retales; el plato gira y cada pareja se detiene bajo la aguja del brazo selector.
 import * as G from './kit/lathe.mjs';
 import { escena } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 430;
@@ -14,12 +15,12 @@ const R_RETAL = 32.5;
 
 // Seis parejas: un retal de fondo y otro encima. Las texturas se dibujan con líneas.
 export const PAREJAS = [
-  { fondo: 'trama', encima: 'sarga', texto: 'lino crudo + denim índigo' },
-  { fondo: 'rayas', encima: 'liso', texto: 'algodón a rayas + ante camel' },
-  { fondo: 'lunares', encima: 'punto', texto: 'gasa de lunares + punto beige' },
-  { fondo: 'batik', encima: 'trama', texto: 'batik + lino blanco' },
-  { fondo: 'vichy', encima: 'sarga', texto: 'cuadros vichy + vaquero' },
-  { fondo: 'crochet', encima: 'liso', texto: 'crochet + seda cruda' },
+  { fondo: 'trama', encima: 'sarga' },
+  { fondo: 'rayas', encima: 'liso' },
+  { fondo: 'lunares', encima: 'punto' },
+  { fondo: 'batik', encima: 'trama' },
+  { fondo: 'vichy', encima: 'sarga' },
+  { fondo: 'crochet', encima: 'liso' },
 ];
 
 const f = (n) => n.toFixed(2);
@@ -112,7 +113,8 @@ function retal(tipo, l, tono) {
   ].join('');
 }
 
-export function muestrario() {
+export function muestrario({ lang = 'es' } = {}) {
+  const T = textos('muestrario', lang);
   cuenta = 0;
   const E = escena({
     ancho: ANCHO,
@@ -279,7 +281,7 @@ export function muestrario() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Muestrario giratorio con ${n} parejas de retales. El plato gira y cada pareja se detiene bajo la aguja del brazo selector.`,
+    label: T.label(n),
     body: [pie.join(''), plato.join(''), caraPlato, buje.join(''), selector.join('')].join(''),
   });
 
@@ -287,15 +289,15 @@ export function muestrario() {
     slug: 'como-combinar',
     acento: 'indigo',
     svg,
-    titulo: 'Muestrario giratorio',
-    pista: 'Pasa el cursor para detenerlo',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 18,
-    lecturas: PAREJAS.map((p, i) => ({
+    lecturas: PAREJAS.map((_, i) => ({
       desde: (i - 0.28) / n < 0 ? 0 : (i - 0.28) / n,
       hasta: (i + 0.72) / n,
-      texto: p.texto,
-    })).concat([{ desde: (n - 0.28) / n, hasta: 1, texto: PAREJAS[0].texto }]),
+      texto: T.parejas[i],
+    })).concat([{ desde: (n - 0.28) / n, hasta: 1, texto: T.parejas[0] }]),
     css: `@keyframes fx-giro{${marcos.join('')}}.lamina .fx-giro{animation:fx-giro var(--ciclo) cubic-bezier(.55,0,.25,1) infinite}`,
-    leyenda: `Seis parejas de tejidos sobre un plato giratorio: cada una se detiene bajo la aguja para verla junta antes de pasar a la siguiente.`,
+    leyenda: T.leyenda,
   };
 }

@@ -1,18 +1,21 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { TEMA_SLUGS } from '@/data/temas';
+import { TEMA_CLAVES } from '@/data/temas';
 
 const articulos = defineCollection({
   loader: glob({ base: './src/content/articulos', pattern: '**/[^_]*.{md,mdx}' }),
+  // Originales en la raíz; traducciones en en/ y fr/, con `original` = clave del español.
+  // `tema`, `terminos` y `relacionados` usan siempre las claves del español.
   schema: z.object({
+    original: z.string().optional(),
     title: z.string().max(90),
     seoTitle: z.string().max(65).optional(),
     description: z.string().min(110).max(170),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     seccion: z.enum(['guias', 'diario']),
-    tema: z.enum(TEMA_SLUGS),
+    tema: z.enum(TEMA_CLAVES),
     tags: z.array(z.string()).default([]),
     terminos: z.array(reference('diccionario')).default([]),
     resumen: z.array(z.string()).min(2).max(6),
@@ -25,6 +28,7 @@ const articulos = defineCollection({
 const diccionario = defineCollection({
   loader: glob({ base: './src/content/diccionario', pattern: '**/[^_]*.{md,mdx}' }),
   schema: z.object({
+    original: z.string().optional(),
     title: z.string(),
     sinonimos: z.array(z.string()).default([]),
     /** Solo enlaza el término si va tras una de estas palabras ("de ante", no "ante todo"). */

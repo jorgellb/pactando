@@ -1,0 +1,160 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Lamina from '@/components/Lamina.astro';
+import { SECCIONES, type SeccionSlug } from '@/consts';
+import { temasDe } from '@/data/temas';
+import type { Idioma } from '@/i18n/idiomas';
+import { alternasDe, ogDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import { articuloUrl, getArticulos, temaUrl } from '@/lib/content';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+const c = (texto: string) => `<span class="italica-wonk text-ciruela">${texto}</span>`;
+
+// Titular, título SEO y entradilla de cada sección en cada idioma.
+const CABECERAS: Record<SeccionSlug, Record<Idioma, { seo: string; h1: string; intro: string }>> = {
+  guias: {
+    es: {
+      seo: 'Guías de estilo boho chic',
+      h1: `Guías de ${c('estilo')}`,
+      intro:
+        'Guías de moda boho chic con criterio: qué prendas elegir, cómo combinarlas con tacones o botas y cómo cuidarlas para que duren. Paso a paso y sin postureo.',
+    },
+    en: {
+      seo: 'Boho chic style guides',
+      h1: `Style ${c('guides')}`,
+      intro:
+        'Boho chic fashion guides with good judgment: which pieces to choose, how to pair them with heels or boots and how to care for them so they last. Step by step, no posing.',
+    },
+    fr: {
+      seo: 'Guides de style bohème chic',
+      h1: `Guides de ${c('style')}`,
+      intro:
+        'Des guides de mode bohème chic avec discernement : quelles pièces choisir, comment les associer à des talons ou des bottes et comment les entretenir pour qu’elles durent. Pas à pas et sans chichis.',
+    },
+  },
+  diario: {
+    es: {
+      seo: 'Diario de moda: opinión y tendencias boho',
+      h1: `El ${c('diario')}`,
+      intro:
+        'Textos más personales de Ana Belén: opinión sobre moda, tendencias que vuelven y reflexiones sobre cómo y por qué nos vestimos.',
+    },
+    en: {
+      seo: 'Fashion journal: boho opinion and trends',
+      h1: `The ${c('journal')}`,
+      intro:
+        'Ana Belén’s more personal texts: opinion on fashion, trends that come back and reflections on how and why we dress the way we do.',
+    },
+    fr: {
+      seo: 'Journal de mode : chroniques et tendances bohèmes',
+      h1: `Le ${c('journal')}`,
+      intro:
+        'Les textes plus personnels d’Ana Belén : des avis sur la mode, des tendances qui reviennent et des réflexions sur notre façon de nous habiller, et pourquoi.',
+    },
+  },
+};
+
+type Props = { lang: Idioma; seccion: SeccionSlug };
+const { lang, seccion: seccionSlug } = Astro.props;
+const t = ui(lang);
+const seccion = SECCIONES[seccionSlug][lang];
+const { seo: seoTitle, h1: titulo, intro } = CABECERAS[seccionSlug][lang];
+const articulos = await getArticulos(lang, seccionSlug);
+const path = ruta(lang, seccionSlug);
+const url = abs(path);
+const ogImage = ogDe(path);
+const crumbs = [
+  { name: t.portada, path: ruta(lang, 'inicio') },
+  { name: seccion.nombre, path },
+];
+const [primero, ...resto] = articulos;
+const temasConArticulos = temasDe(lang).filter((tm) =>
+  articulos.some((a) => a.data.tema === tm.clave),
+);
+
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  webPageSchema({
+    lang,
+    type: 'CollectionPage',
+    url,
+    title: seoTitle,
+    description: seccion.descripcion,
+    image: abs(ogImage),
+    extra: { mainEntity: { '@id': `${url}#itemlist` } },
+  }),
+  breadcrumbSchema(crumbs, url),
+  itemListSchema(
+    url,
+    articulos.map((a) => ({ name: a.data.title, path: articuloUrl(a) })),
+  ),
+);
+---
+
+<Base
+  lang={lang}
+  alternas={alternasDe(seccionSlug)}
+  title={seoTitle}
+  description={seccion.descripcion}
+  path={path}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
+    <header class="mt-10 grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <h1 class="text-mega font-medium tracking-tight">
+          <Fragment set:html={titulo} />
+        </h1>
+        <p class="mt-6 max-w-2xl text-xl text-indigo/80">{intro}</p>
+      </div>
+      <Lamina lang={lang} figura={seccionSlug} class="lg:col-span-6" />
+    </header>
+
+    {temasConArticulos.length > 0 && (
+      <nav aria-label={t.filtrarTema} class="mt-10">
+        <ul class="flex flex-wrap gap-2.5">
+          {temasConArticulos.map((tm) => (
+            <li>
+              <a
+                href={temaUrl(lang, tm.clave)}
+                class="eyebrow inline-block rounded-full border border-indigo/25 px-4 py-2 hover:bg-indigo hover:text-arena-claro"
+              >
+                {tm.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {primero && (
+      <div class="mt-16 border-t border-indigo/15 pt-12">
+        <ArticleCard articulo={primero} variant="grande" headingLevel="h2" />
+      </div>
+    )}
+
+    {resto.length > 0 && (
+      <div class="mt-20 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {resto.map((a) => (
+          <ArticleCard articulo={a} headingLevel="h2" />
+        ))}
+      </div>
+    )}
+
+    {articulos.length === 0 && <p class="mt-16 text-xl">{t.prontoTextos}</p>}
+  </div>
+</Base>

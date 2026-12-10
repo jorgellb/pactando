@@ -1,14 +1,16 @@
 ---
 import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
 
 const dato = (valor: string) => valor || 'Pendiente de completar';
 ---
 
 <Pagina
+  lang="es"
   title="Aviso legal"
   description="Aviso legal de Pactando con la Moda: datos del titular del sitio web, condiciones de uso y propiedad intelectual de los contenidos."
-  path="/aviso-legal/"
+  pagina="avisoLegal"
   noindex
 >
   <div class="prosa max-w-3xl">
@@ -45,7 +47,7 @@ const dato = (valor: string) => valor || 'Pendiente de completar';
     <p>
       Los enlaces a sitios de terceros se ofrecen a título informativo. Si un enlace responde a una
       relación comercial, se indicará en el propio texto, tal y como establece{' '}
-      <a href="/el-pacto/">El Pacto</a>.
+      <a href={ruta('es', 'pacto')}>El Pacto</a>.
     </p>
     <h2>Responsabilidad</h2>
     <p>

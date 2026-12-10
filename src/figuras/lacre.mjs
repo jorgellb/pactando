@@ -2,6 +2,7 @@
 // uno por cláusula. El sello baja, marca el lacre y vuelve a subir.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 420;
@@ -19,7 +20,8 @@ const Z_CASQ1 = 62;
 const CARRERA = 13;
 const R_DADO = 7;
 
-export function lacre({ clausulas = 7 } = {}) {
+export function lacre({ clausulas = 7, lang = 'es' } = {}) {
+  const T = textos('lacre', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -443,7 +445,7 @@ export function lacre({ clausulas = 7 } = {}) {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Prensa de lacre sobre un documento de ${clausulas} renglones, uno por cláusula de El Pacto. El sello baja, marca una estrella en el lacre y vuelve a subir.`,
+    label: T.label(clausulas),
     body: [
       clip,
       mesa,
@@ -467,15 +469,15 @@ export function lacre({ clausulas = 7 } = {}) {
     slug: 'el-pacto',
     acento: 'ciruela',
     svg,
-    titulo: 'Prensa de lacre',
-    pista: 'Pasa el cursor para detenerla',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 8,
     lecturas: [
-      { desde: 0, hasta: 0.34, texto: `${clausulas} cláusulas · sin sellar` },
-      { desde: 0.34, hasta: 0.94, texto: `${clausulas} cláusulas · selladas` },
-      { desde: 0.94, hasta: 1, texto: `${clausulas} cláusulas · sin sellar` },
+      { desde: 0, hasta: 0.34, texto: T.sinSellar(clausulas) },
+      { desde: 0.34, hasta: 0.94, texto: T.selladas(clausulas) },
+      { desde: 0.94, hasta: 1, texto: T.sinSellar(clausulas) },
     ],
     css: `@keyframes fx-sello{0%,14%{transform:translate(0,0)}32%,48%{transform:translate(var(--dx),var(--dy))}66%,100%{transform:translate(0,0)}}.fx-sello{animation:fx-sello var(--ciclo) cubic-bezier(.5,0,.2,1) infinite}@keyframes fx-marca{0%,33%{opacity:0}36%,92%{opacity:1}97%,100%{opacity:0}}.fx-marca{animation:fx-marca var(--ciclo) linear infinite}@keyframes fx-llama{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.92,1.08) skewX(4deg)}60%{transform:scale(1.04,.94) skewX(-3deg)}}.lamina .fx-llama{transform-box:fill-box;transform-origin:50% 100%;animation:fx-llama 1.8s ease-in-out infinite}`,
-    leyenda: `${clausulas} renglones, uno por cláusula. El sello baja hasta el lacre, deja su estrella y vuelve a subir.`,
+    leyenda: T.leyenda(clausulas),
   };
 }

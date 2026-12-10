@@ -1,0 +1,70 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+
+const dato = (valor: string) => valor || 'À compléter';
+---
+
+<Pagina
+  lang="fr"
+  title="Mentions légales"
+  description="Mentions légales de Pactando con la Moda : identité du titulaire du site, conditions d’utilisation et propriété intellectuelle des contenus publiés."
+  pagina="avisoLegal"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        Traduction fournie à titre informatif. En cas de divergence, la{' '}
+        <a href={ruta('es', 'avisoLegal')} hreflang="es" lang="es-ES">
+          version espagnole
+        </a>{' '}
+        fait foi.
+      </em>
+    </p>
+    <h2>Titulaire du site</h2>
+    <p>
+      Conformément à l’article 10 de la loi espagnole 34/2002 sur les services de la société de
+      l’information et le commerce électronique (LSSI-CE), voici les informations relatives au
+      titulaire de {SITE.url} :
+    </p>
+    <ul>
+      <li>Titulaire : {dato(LEGAL.titular)}</li>
+      <li>NIF (identifiant fiscal espagnol) : {dato(LEGAL.nif)}</li>
+      {LEGAL.domicilio && <li>Adresse : {LEGAL.domicilio}</li>}
+      <li>E-mail : {dato(LEGAL.email)}</li>
+    </ul>
+    <h2>Objet</h2>
+    <p>
+      {SITE.name} est un magazine de mode numérique dont les contenus éditoriaux sont en libre
+      accès. Il ne vend aucun produit et ne fournit aucun service par l’intermédiaire du site.
+    </p>
+    <h2>Conditions d’utilisation</h2>
+    <p>
+      L’accès au site est gratuit et implique l’acceptation des présentes conditions. L’utilisateur
+      ou l’utilisatrice s’engage à faire un usage approprié des contenus et à ne pas les employer à
+      des fins illicites.
+    </p>
+    <h2>Propriété intellectuelle</h2>
+    <p>
+      Les textes, le design et les éléments graphiques de ce site appartiennent à son titulaire ou
+      sont utilisés avec autorisation. Il est permis de citer de courts extraits en renvoyant à la
+      source originale. Toute autre reproduction nécessite une autorisation expresse.
+    </p>
+    <h2>Liens</h2>
+    <p>
+      Les liens vers des sites tiers sont fournis à titre informatif. Si un lien relève d’une
+      relation commerciale, cela sera indiqué dans le texte même, comme le prévoit{' '}
+      <a href={ruta('fr', 'pacto')}>Le Pacte</a>.
+    </p>
+    <h2>Responsabilité</h2>
+    <p>
+      Les contenus ont un caractère informatif. Les conseils d’entretien des vêtements sont
+      généraux : consultez toujours l’étiquette du fabricant.
+    </p>
+    <p>
+      <em>Dernière mise à jour : {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

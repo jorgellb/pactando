@@ -5,8 +5,8 @@ export const GET: APIRoute = () =>
   Response.json({
     name: SITE.name,
     short_name: SITE.shortName,
-    description: SITE.description,
-    lang: SITE.lang,
+    description: SITE.textos.es.description,
+    lang: 'es-ES',
     start_url: '/',
     display: 'browser',
     background_color: '#F7EAE2',

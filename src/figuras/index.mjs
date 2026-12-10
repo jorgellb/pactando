@@ -1,4 +1,5 @@
-// Catálogo de láminas: cada apartado de la revista tiene su figura y su número fijo.
+// Catálogo de láminas: cada apartado de la revista tiene su figura y su número fijo
+// (en romanos; la abreviatura «Lám.», «Pl.»… la pone cada idioma, ver textos.mjs).
 import { burra } from './burra.mjs';
 import { fichero } from './fichero.mjs';
 import { horma } from './horma.mjs';
@@ -12,14 +13,14 @@ import { telar } from './telar.mjs';
 
 /** @type {Record<string, { numero: string, dibujar: (datos: any) => any }>} */
 export const FIGURAS = {
-  portada: { numero: 'Lám. I', dibujar: prensa },
-  guias: { numero: 'Lám. II', dibujar: maniqui },
-  diario: { numero: 'Lám. III', dibujar: maquina },
-  'boho-chic': { numero: 'Lám. IV', dibujar: telar },
-  'tacones-y-calzado': { numero: 'Lám. V', dibujar: horma },
-  'como-combinar': { numero: 'Lám. VI', dibujar: muestrario },
-  'tejidos-y-cuidados': { numero: 'Lám. VII', dibujar: plancha },
-  'armario-consciente': { numero: 'Lám. VIII', dibujar: burra },
-  diccionario: { numero: 'Lám. IX', dibujar: fichero },
-  'el-pacto': { numero: 'Lám. X', dibujar: lacre },
+  portada: { numero: 'I', dibujar: prensa },
+  guias: { numero: 'II', dibujar: maniqui },
+  diario: { numero: 'III', dibujar: maquina },
+  'boho-chic': { numero: 'IV', dibujar: telar },
+  'tacones-y-calzado': { numero: 'V', dibujar: horma },
+  'como-combinar': { numero: 'VI', dibujar: muestrario },
+  'tejidos-y-cuidados': { numero: 'VII', dibujar: plancha },
+  'armario-consciente': { numero: 'VIII', dibujar: burra },
+  diccionario: { numero: 'IX', dibujar: fichero },
+  'el-pacto': { numero: 'X', dibujar: lacre },
 };

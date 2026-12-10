@@ -2,7 +2,16 @@
 import Sello from '@/components/Sello.astro';
 import { SECCIONES } from '@/consts';
 import { getTema } from '@/data/temas';
-import { articuloUrl, formatFecha, isoFecha, tiempoLectura, type Articulo } from '@/lib/content';
+import { ui } from '@/i18n/ui';
+import {
+  articuloUrl,
+  claveDe,
+  formatFecha,
+  idiomaDe,
+  isoFecha,
+  tiempoLectura,
+  type Articulo,
+} from '@/lib/content';
 
 type Props = {
   articulo: Articulo;
@@ -12,8 +21,11 @@ type Props = {
 
 const { articulo, variant = 'default', headingLevel = 'h3' } = Astro.props;
 const { data } = articulo;
-const tema = getTema(data.tema);
+const lang = idiomaDe(articulo);
+const tema = getTema(lang, data.tema);
 const url = articuloUrl(articulo);
+// El sello sale de la clave común: el mismo dibujo en los tres idiomas.
+const semilla = `/${data.seccion}/${claveDe(articulo)}/`;
 const Heading = headingLevel;
 const minutos = tiempoLectura(articulo.body);
 ---
@@ -33,7 +45,7 @@ const minutos = tiempoLectura(articulo.body);
     ]}
   >
     <Sello
-      seed={url}
+      seed={semilla}
       paleta={tema.paleta}
       class:list={[
         'absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-110',
@@ -43,7 +55,7 @@ const minutos = tiempoLectura(articulo.body);
   </div>
   <div class="min-w-0">
     <p class="eyebrow flex flex-wrap gap-x-3 text-ciruela">
-      <span>{SECCIONES[data.seccion].singular}</span>
+      <span>{SECCIONES[data.seccion][lang].singular}</span>
       <span aria-hidden="true" class="text-azafran">
         ✦
       </span>
@@ -66,8 +78,8 @@ const minutos = tiempoLectura(articulo.body);
     </Heading>
     {variant !== 'compacta' && <p class="mt-3 line-clamp-3 text-indigo/80">{data.description}</p>}
     <p class="mt-3 text-sm text-indigo/60">
-      <time datetime={isoFecha(data.pubDate)}>{formatFecha(data.pubDate)}</time> · {minutos} min de
-      lectura
+      <time datetime={isoFecha(data.pubDate)}>{formatFecha(lang, data.pubDate)}</time> ·{' '}
+      {ui(lang).minLectura(minutos)}
     </p>
   </div>
 </article>

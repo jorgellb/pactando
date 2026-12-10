@@ -7,13 +7,20 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { buildContentIndex } from './src/plugins/content-index.mjs';
 import { rehypeGlosario } from './src/plugins/rehype-glosario.mjs';
+import { META_IDIOMA } from './src/i18n/idiomas.ts';
+import { alternasDe } from './src/i18n/rutas.ts';
 
 const SITE = 'https://pactandoconlamoda.com';
 const root = fileURLToPath(new URL('.', import.meta.url));
-const { lastmod, glosario } = buildContentIndex(root);
+const { lastmod, alternas, glosario } = buildContentIndex(root);
 
 /** Páginas que no aportan nada a Google: fuera del sitemap (y con noindex en la página). */
-const NO_SITEMAP = ['/aviso-legal/', '/privacidad/', '/cookies/', '/404/'];
+const NO_SITEMAP = new Set([
+  '/404/',
+  .../** @type {const} */ (['avisoLegal', 'privacidad', 'cookies']).flatMap((p) =>
+    Object.values(alternasDe(p)),
+  ),
+]);
 
 export default defineConfig({
   site: SITE,
@@ -31,11 +38,19 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !NO_SITEMAP.some((path) => page.endsWith(path)),
+      filter: (page) => !NO_SITEMAP.has(new URL(page).pathname),
+      // hreflang en el sitemap: cada URL lista sus versiones en los otros idiomas.
       serialize(item) {
         const path = new URL(item.url).pathname;
         const date = lastmod.get(path);
-        return date ? { ...item, lastmod: date } : item;
+        const grupo = alternas.get(path);
+        const links = grupo
+          ? Object.entries(grupo).map(([lang, ruta]) => ({
+              lang: META_IDIOMA[/** @type {keyof typeof META_IDIOMA} */ (lang)].hreflang,
+              url: new URL(ruta, SITE).href,
+            }))
+          : undefined;
+        return { ...item, ...(date ? { lastmod: date } : {}), ...(links ? { links } : {}) };
       },
     }),
   ],

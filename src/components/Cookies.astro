@@ -7,29 +7,18 @@
 //   <script type="text/plain" data-consentimiento="analitica" src="..."></script>
 // Solo se activa cuando la lectora acepta esa categoría.
 import { CONSENTIMIENTO } from '@/consts';
+import type { Idioma } from '@/i18n/idiomas';
+import { ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+
+type Props = { lang: Idioma };
+const { lang } = Astro.props;
+const t = ui(lang).ck;
 
 const categorias = [
-  {
-    id: 'necesarias',
-    nombre: 'Necesarias',
-    texto:
-      'Guardan tu elección sobre las cookies en tu navegador. Sin ellas te lo preguntaríamos en cada página. No se pueden desactivar.',
-    fija: true,
-  },
-  {
-    id: 'analitica',
-    nombre: 'Analítica',
-    texto:
-      'Medirían de forma agregada qué artículos se leen más. Hoy no usamos ninguna herramienta de analítica.',
-    fija: false,
-  },
-  {
-    id: 'publicidad',
-    nombre: 'Publicidad',
-    texto:
-      'Permitirían mostrar anuncios adaptados a tus intereses. Hoy no hay publicidad en la revista.',
-    fija: false,
-  },
+  { id: 'necesarias', nombre: t.necesarias[0], texto: t.necesarias[1], fija: true },
+  { id: 'analitica', nombre: t.analitica[0], texto: t.analitica[1], fija: false },
+  { id: 'publicidad', nombre: t.publicidad[0], texto: t.publicidad[1], fija: false },
 ] as const;
 ---
 
@@ -42,24 +31,23 @@ const categorias = [
   hidden
 >
   <h2 id="cookies-titulo" class="font-display text-2xl font-medium">
-    Tus cookies, tu decisión
+    {t.titulo}
   </h2>
   <p class="mt-3 text-base leading-relaxed text-indigo/85">
-    En Pactando con la Moda solo usaríamos cookies de analítica o publicidad si las aceptas. Puedes
-    cambiar de opinión cuando quieras en «Configurar cookies», al pie de la página.
-    <a href="/cookies/" class="enlace">
-      Política de cookies
+    {t.texto}
+    <a href={ruta(lang, 'cookies')} class="enlace">
+      {t.politica}
     </a>
   </p>
   <div class="mt-5 flex flex-wrap items-center gap-3">
     <button type="button" class="cookies-boton" data-cookies="rechazar">
-      Rechazar
+      {t.rechazar}
     </button>
     <button type="button" class="cookies-boton" data-cookies="aceptar">
-      Aceptar
+      {t.aceptar}
     </button>
     <button type="button" class="cookies-enlace" data-cookies="configurar">
-      Configurar
+      {t.configurar}
     </button>
   </div>
 </section>
@@ -71,11 +59,9 @@ const categorias = [
 >
   <form method="dialog" class="p-6 md:p-8">
     <h2 id="cookies-panel-titulo" class="font-display text-2xl font-medium">
-      Configurar cookies
+      {t.panelTitulo}
     </h2>
-    <p class="mt-2 text-base text-indigo/80">
-      Activa solo lo que quieras. Las categorías opcionales empiezan desactivadas.
-    </p>
+    <p class="mt-2 text-base text-indigo/80">{t.panelTexto}</p>
     <ul class="mt-6 divide-y divide-indigo/15 border-y border-indigo/15">
       {categorias.map((c) => (
         <li class="flex items-start justify-between gap-6 py-4">
@@ -102,13 +88,13 @@ const categorias = [
     </ul>
     <div class="mt-6 flex flex-wrap gap-3">
       <button type="button" class="cookies-boton" data-cookies="rechazar">
-        Rechazar todas
+        {t.rechazarTodas}
       </button>
       <button type="button" class="cookies-boton" data-cookies="aceptar">
-        Aceptar todas
+        {t.aceptarTodas}
       </button>
       <button type="button" class="cookies-enlace" data-cookies="guardar">
-        Guardar mi elección
+        {t.guardar}
       </button>
     </div>
   </form>

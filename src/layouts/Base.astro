@@ -4,24 +4,24 @@ import Cookies from '@/components/Cookies.astro';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import Seo, { type SeoProps } from '@/components/Seo.astro';
-import { SITE } from '@/consts';
+import { META_IDIOMA } from '@/i18n/idiomas';
 
 type Props = SeoProps & { bodyClass?: string };
 const { bodyClass = '', ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={SITE.lang} dir="ltr">
+<html lang={META_IDIOMA[seo.lang].html} dir="ltr">
   <head>
     <Seo {...seo} />
     <slot name="head" />
   </head>
   <body class:list={['flex min-h-dvh flex-col', bodyClass]}>
-    <Header />
+    <Header lang={seo.lang} alternas={seo.alternas} />
     <main id="contenido" class="flex-1">
       <slot />
     </main>
-    <Footer />
-    <Cookies />
+    <Footer lang={seo.lang} />
+    <Cookies lang={seo.lang} />
   </body>
 </html>

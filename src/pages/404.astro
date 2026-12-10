@@ -1,12 +1,26 @@
 ---
+// Una sola página 404 para todo el sitio: el alojamiento la sirve para cualquier ruta que
+// no exista, así que habla los tres idiomas y ofrece la portada de cada uno.
 import Sello from '@/components/Sello.astro';
+import { IDIOMAS, META_IDIOMA } from '@/i18n/idiomas';
+import { ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
 import Base from '@/layouts/Base.astro';
+
+const AVISO = {
+  es: 'La página que buscas no existe o ha cambiado de dirección.',
+  en: 'The page you are looking for does not exist or has moved.',
+  fr: 'La page que vous cherchez n’existe pas ou a changé d’adresse.',
+} as const;
 ---
 
 <Base
+  lang="es"
+  alternas={{}}
   title="Página no encontrada"
   description="Esta página no existe o ha cambiado de dirección. Vuelve a la portada o explora las guías y el diccionario bohemio."
   path="/404/"
+  canonica={false}
   noindex
 >
   <div class="mx-auto grid max-w-5xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:px-8">
@@ -20,31 +34,26 @@ import Base from '@/layouts/Base.astro';
       <h1 class="mt-3 text-6xl font-medium md:text-7xl">
         Este hilo se ha <span class="italica-wonk text-ciruela">soltado</span>
       </h1>
-      <p class="mt-6 text-xl text-indigo/80">
-        La página que buscas no existe o ha cambiado de dirección. Puedes volver a la portada o
-        seguir por aquí:
-      </p>
-      <ul class="mt-8 space-y-3 text-lg">
-        <li>
-          <a href="/" class="enlace">
-            Portada
-          </a>
-        </li>
-        <li>
-          <a href="/guias/" class="enlace">
-            Guías de estilo
-          </a>
-        </li>
-        <li>
-          <a href="/diccionario/" class="enlace">
-            Diccionario bohemio
-          </a>
-        </li>
-        <li>
-          <a href="/temas/" class="enlace">
-            Todos los temas
-          </a>
-        </li>
+      <ul class="mt-8 space-y-6">
+        {IDIOMAS.map((l) => {
+          const t = ui(l);
+          return (
+            <li lang={META_IDIOMA[l].html} class="border-t border-indigo/15 pt-4">
+              <p class="text-lg text-indigo/80">{AVISO[l]}</p>
+              <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+                <a href={ruta(l, 'inicio')} class="enlace">
+                  {t.portada}
+                </a>
+                <a href={ruta(l, 'guias')} class="enlace">
+                  {t.nav.guias}
+                </a>
+                <a href={ruta(l, 'diccionario')} class="enlace">
+                  {t.diccionarioBohemio}
+                </a>
+              </p>
+            </li>
+          );
+        })}
       </ul>
     </div>
   </div>

@@ -1,0 +1,8 @@
+---
+import { rutasTerminos } from '@/lib/paginas';
+import Termino from '@/vistas/Termino.astro';
+
+export const getStaticPaths = () => rutasTerminos('fr');
+---
+
+<Termino {...Astro.props} />

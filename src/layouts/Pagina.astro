@@ -1,5 +1,8 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import type { Idioma } from '@/i18n/idiomas';
+import { alternasDe, ruta, type Pagina as ClavePagina } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
 import Base from '@/layouts/Base.astro';
 import {
   abs,
@@ -11,11 +14,13 @@ import {
 } from '@/lib/schema';
 
 type Props = {
+  lang: Idioma;
+  /** Página fija de la tabla de rutas: da la ruta y sus versiones en otros idiomas. */
+  pagina: ClavePagina;
   title: string;
   /** H1 en HTML (permite la cursiva de la marca). Por defecto, el title. */
   h1?: string;
   description: string;
-  path: string;
   schemaType?: string;
   ogImage?: string;
   noindex?: boolean;
@@ -24,25 +29,28 @@ type Props = {
 };
 
 const {
+  lang,
+  pagina,
   title,
   h1,
   description,
-  path,
   schemaType = 'WebPage',
   ogImage,
   noindex = false,
   extraSchema = [],
   type = 'website',
 } = Astro.props;
+const path = ruta(lang, pagina);
 const url = abs(path);
 const crumbs = [
-  { name: 'Portada', path: '/' },
+  { name: ui(lang).portada, path: ruta(lang, 'inicio') },
   { name: title, path },
 ];
 const jsonLd = graph(
-  organizationSchema(),
-  websiteSchema(),
+  organizationSchema(lang),
+  websiteSchema(lang),
   webPageSchema({
+    lang,
     type: schemaType,
     url,
     title,
@@ -55,6 +63,8 @@ const jsonLd = graph(
 ---
 
 <Base
+  lang={lang}
+  alternas={alternasDe(pagina)}
   title={title}
   description={description}
   path={path}
@@ -64,7 +74,7 @@ const jsonLd = graph(
   jsonLd={jsonLd}
 >
   <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
-    <Breadcrumbs crumbs={crumbs} />
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
     <header class="mt-10 max-w-4xl">
       <h1 class="text-mega font-medium tracking-tight">
         <Fragment set:html={h1 ?? title} />

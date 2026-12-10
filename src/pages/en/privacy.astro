@@ -1,0 +1,68 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+
+const dato = (valor: string) => valor || 'To be completed';
+---
+
+<Pagina
+  lang="en"
+  title="Privacy policy"
+  description="Privacy policy of Pactando con la Moda: which personal data we process, why, for how long and how to exercise your rights under the GDPR at any time."
+  pagina="privacidad"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        This is a translation provided for convenience. In case of any discrepancy, the{' '}
+        <a href={ruta('es', 'privacidad')} hreflang="es" lang="es-ES">
+          Spanish version
+        </a>{' '}
+        prevails.
+      </em>
+    </p>
+    <h2>Data controller</h2>
+    <p>
+      {dato(LEGAL.titular)} · Tax ID (NIF) {dato(LEGAL.nif)} · {dato(LEGAL.email)}
+    </p>
+    <h2>What data we process</h2>
+    <p>
+      {SITE.name} has no forms, user registration or analytics tools. We only process the data you
+      choose to send us by email (your name, your email address and whatever you tell us).
+    </p>
+    <p>
+      The hosting provider may record technical access data (such as the IP address) in its server
+      logs for security reasons, under its own policy.
+    </p>
+    <h2>Purpose and legal basis</h2>
+    <p>
+      We use the data in your email only to reply to you. The legal basis is the consent you give by
+      writing to us (art. 6.1.a GDPR).
+    </p>
+    <h2>Retention</h2>
+    <p>
+      We keep correspondence for as long as needed to deal with your enquiry and, after that, for
+      the applicable legal periods.
+    </p>
+    <h2>Your cookie choice</h2>
+    <p>
+      We store in your own browser whether you accept or reject optional cookies, with the date of
+      your choice, so we do not ask you again for 24 months. That data never leaves your device.
+      More details in the <a href={ruta('en', 'cookies')}>cookie policy</a>.
+    </p>
+    <h2>Recipients</h2>
+    <p>We do not share your data with third parties unless required by law.</p>
+    <h2>Your rights</h2>
+    <p>
+      You can exercise your rights of access, rectification, erasure, objection, restriction and
+      portability by writing to {dato(LEGAL.email)}. If you feel they have not been respected, you
+      can lodge a complaint with the Spanish Data Protection Agency (aepd.es) or with the data
+      protection authority of the country where you live.
+    </p>
+    <p>
+      <em>Last updated: {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

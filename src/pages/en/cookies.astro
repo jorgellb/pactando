@@ -1,0 +1,103 @@
+---
+import { CONSENTIMIENTO, LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+---
+
+<Pagina
+  lang="en"
+  title="Cookie policy"
+  description="Cookie policy of Pactando con la Moda: what we store in your browser, why, and how to accept, reject or change your choice at any time from any page."
+  pagina="cookies"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        This is a translation provided for convenience. In case of any discrepancy, the{' '}
+        <a href={ruta('es', 'cookies')} hreflang="es" lang="es-ES">
+          Spanish version
+        </a>{' '}
+        prevails.
+      </em>
+    </p>
+    <h2>Who is responsible</h2>
+    <p>
+      {LEGAL.titular} (Tax ID {LEGAL.nif}), owner of {SITE.name}. You can write to{' '}
+      <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with any question about this policy.
+    </p>
+
+    <h2>What cookies are</h2>
+    <p>
+      They are small files or pieces of data that a website stores in your browser to remember
+      something about your visit. The law (art. 22.2 of Spanish LSSI-CE) requires us to ask your
+      permission before using any that are not strictly necessary for the site to work.
+    </p>
+
+    <h2>What we use today</h2>
+    <p>
+      {SITE.name} does not install analytics, advertising or social media cookies, and fonts are
+      served from our own domain. The only thing we store is your cookie choice, so we do not ask
+      you on every page:
+    </p>
+    <div class="overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>pcm-consentimiento</code>
+            </td>
+            <td>Necessary (local storage)</td>
+            <td>Remember whether you accept, reject or which categories you choose</td>
+            <td>First party</td>
+            <td>{CONSENTIMIENTO.meses} months; after that we ask you again</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Optional categories</h2>
+    <p>
+      The cookie banner lets you accept or reject these categories. Both start switched off and
+      today no tool is linked to them:
+    </p>
+    <ul>
+      <li>
+        <strong>Analytics:</strong> measuring, in aggregate, which articles are read most.
+      </li>
+      <li>
+        <strong>Advertising:</strong> showing ads tailored to your interests.
+      </li>
+    </ul>
+    <p>
+      If we ever add a tool of this kind, we will add it to the table with its name, owner and
+      duration, and ask for your consent again before switching it on.
+    </p>
+
+    <h2>How to change your choice</h2>
+    <p>
+      You can change it whenever you like:{' '}
+      <button type="button" data-cookies="configurar" class="enlace font-semibold">
+        cookie settings
+      </button>
+      . The same link is always in the footer.
+    </p>
+    <p>
+      You can also delete the stored data from your browser: in Chrome, Firefox, Safari or Edge,
+      under the privacy or site data section of their settings.
+    </p>
+
+    <p>
+      <em>Last updated: {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

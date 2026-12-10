@@ -2,6 +2,7 @@
 // perchero, las perchas se apartan para dejar sola, una a una, la prenda que se mira.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 470;
@@ -14,11 +15,11 @@ const HUECO = 18; // lo que se apartan las demás
 const CAIDA = 9; // de la barra al hombro de la percha
 
 export const PRENDAS = [
-  { tipo: 'blusa', nombre: 'blusa de lino' },
-  { tipo: 'vestido', nombre: 'vestido midi' },
-  { tipo: 'chaqueta', nombre: 'chaqueta de punto' },
-  { tipo: 'falda', nombre: 'falda de vuelo' },
-  { tipo: 'kimono', nombre: 'kimono de algodón' },
+  { tipo: 'blusa' },
+  { tipo: 'vestido' },
+  { tipo: 'chaqueta' },
+  { tipo: 'falda' },
+  { tipo: 'kimono' },
 ];
 
 const f = (n) => n.toFixed(2);
@@ -52,7 +53,8 @@ const SILUETAS = {
   },
 };
 
-export function burra() {
+export function burra({ lang = 'es' } = {}) {
+  const T = textos('burra', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -307,7 +309,7 @@ export function burra() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Burra con ruedas y ${n} prendas colgadas. Las perchas se apartan para dejar sola, una a una, cada prenda; debajo, una balda con unas bailarinas y una pila de ropa doblada.`,
+    label: T.label(n),
     body: [
       ...[lejos, cerca].map((x) => pie(x)),
       travesanos.join(''),
@@ -327,15 +329,15 @@ export function burra() {
     slug: 'armario-consciente',
     acento: 'salvia',
     svg,
-    titulo: 'Burra con pocas prendas',
-    pista: 'Pasa el cursor para detenerla',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 16,
-    lecturas: PRENDAS.map((p, i) => ({
+    lecturas: PRENDAS.map((_, i) => ({
       desde: Math.max(0, (i - 0.3) / n),
       hasta: (i + 0.7) / n,
-      texto: `${n} prendas · ${p.nombre}`,
-    })).concat([{ desde: (n - 0.3) / n, hasta: 1, texto: `${n} prendas · ${PRENDAS[0].nombre}` }]),
+      texto: T.lectura(n, T.prendas[i]),
+    })).concat([{ desde: (n - 0.3) / n, hasta: 1, texto: T.lectura(n, T.prendas[0]) }]),
     css: css.join(''),
-    leyenda: `Cinco prendas en la barra: las perchas se apartan para mirar cada una por separado.`,
+    leyenda: T.leyenda,
   };
 }

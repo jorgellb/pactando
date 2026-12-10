@@ -1,0 +1,8 @@
+---
+import { rutasArticulos } from '@/lib/paginas';
+import Articulo from '@/vistas/Articulo.astro';
+
+export const getStaticPaths = () => rutasArticulos('en');
+---
+
+<Articulo {...Astro.props} />

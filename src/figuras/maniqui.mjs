@@ -2,6 +2,7 @@
 // La columna sube y baja; la cinta métrica sigue marcando la cintura.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 460;
@@ -31,7 +32,8 @@ const TORSO = [
   [64, 4.6],
 ];
 
-export function maniqui() {
+export function maniqui({ lang = 'es' } = {}) {
+  const T = textos('maniqui', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -324,7 +326,7 @@ export function maniqui() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Maniquí de costura sobre un trípode con columna telescópica. La columna sube ${SUBIDA} cm y vuelve a bajar; una cinta métrica rodea la cintura.`,
+    label: T.label(SUBIDA),
     body: [
       clip,
       suelo.join(''),
@@ -342,17 +344,17 @@ export function maniqui() {
   return {
     slug: 'guias',
     svg,
-    titulo: 'Maniquí de costura',
-    pista: 'Pasa el cursor para detenerlo',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 9,
     lecturas: [
-      { desde: 0, hasta: 0.2, texto: `altura ${nuca} cm` },
-      { desde: 0.2, hasta: 0.36, texto: 'subiendo la columna' },
-      { desde: 0.36, hasta: 0.7, texto: `altura ${nuca + SUBIDA} cm` },
-      { desde: 0.7, hasta: 0.86, texto: 'bajando la columna' },
-      { desde: 0.86, hasta: 1, texto: `altura ${nuca} cm` },
+      { desde: 0, hasta: 0.2, texto: T.altura(nuca) },
+      { desde: 0.2, hasta: 0.36, texto: T.subiendo },
+      { desde: 0.36, hasta: 0.7, texto: T.altura(nuca + SUBIDA) },
+      { desde: 0.7, hasta: 0.86, texto: T.bajando },
+      { desde: 0.86, hasta: 1, texto: T.altura(nuca) },
     ],
     css: `@keyframes fx-sube{0%,20%{transform:translate(0,0)}36%,70%{transform:translate(var(--dx),var(--dy))}86%,100%{transform:translate(0,0)}}.fx-sube{animation:fx-sube var(--ciclo) cubic-bezier(.45,0,.25,1) infinite}`,
-    leyenda: `La columna telescópica sube el torso ${SUBIDA} cm para ajustar el bajo a la altura de quien cose; la cinta marca la cintura.`,
+    leyenda: T.leyenda(SUBIDA),
   };
 }

@@ -1,6 +1,17 @@
 ---
-import { NAV, SITE } from '@/consts';
+import Idiomas from '@/components/Idiomas.astro';
+import { SITE } from '@/consts';
+import type { Idioma } from '@/i18n/idiomas';
+import { ruta, type Alternas } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
 
+type Props = { lang: Idioma; alternas: Alternas };
+const { lang, alternas } = Astro.props;
+const t = ui(lang);
+const nav = (['guias', 'diario', 'temas', 'diccionario', 'pacto'] as const).map((p) => ({
+  href: ruta(lang, p),
+  label: t.nav[p],
+}));
 const current = Astro.url.pathname;
 const isActive = (href: string) => current.startsWith(href);
 ---
@@ -10,13 +21,14 @@ const isActive = (href: string) => current.startsWith(href);
     href="#contenido"
     class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-indigo focus:px-4 focus:py-2 focus:text-arena-claro"
   >
-    Saltar al contenido
+    {t.saltar}
   </a>
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 md:px-8">
     <a
-      href="/"
+      href={ruta(lang, 'inicio')}
       class="group flex items-baseline gap-1.5 leading-none"
-      aria-label={`${SITE.name}, portada`}
+      aria-label={t.portadaAria(SITE.name)}
+      lang="es"
     >
       <span class="font-display text-[1.55rem] font-semibold tracking-tight md:text-[1.8rem]">
         Pactando
@@ -33,53 +45,59 @@ const isActive = (href: string) => current.startsWith(href);
       ></span>
     </a>
 
-    <nav aria-label="Principal" class="hidden md:block">
-      <ul class="flex items-center gap-7">
-        {NAV.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-              class="eyebrow py-2 transition-colors hover:text-ciruela aria-[current=page]:text-ciruela aria-[current=page]:underline aria-[current=page]:decoration-azafran aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div class="hidden items-center gap-7 md:flex">
+      <nav aria-label={t.navPrincipal}>
+        <ul class="flex items-center gap-7">
+          {nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class="eyebrow py-2 transition-colors hover:text-ciruela aria-[current=page]:text-ciruela aria-[current=page]:underline aria-[current=page]:decoration-azafran aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Idiomas lang={lang} alternas={alternas} class="border-l border-indigo/15 pl-5" />
+    </div>
 
     <button
       type="button"
       popovertarget="menu-movil"
       class="eyebrow rounded-full border border-indigo/30 px-4 py-2 md:hidden"
-      aria-label="Abrir menú"
+      aria-label={t.abrirMenu}
     >
-      Menú
+      {t.menu}
     </button>
   </div>
 
   <nav
     id="menu-movil"
     popover
-    aria-label="Menú móvil"
+    aria-label={t.menuMovil}
     class="m-0 ml-auto h-dvh w-[min(22rem,88vw)] bg-indigo p-8 text-arena-claro backdrop:bg-indigo/40 backdrop:backdrop-blur-sm"
   >
-    <button
-      type="button"
-      popovertarget="menu-movil"
-      popovertargetaction="hide"
-      class="eyebrow mb-10 rounded-full border border-arena-claro/40 px-4 py-2"
-    >
-      Cerrar
-    </button>
+    <div class="mb-10 flex items-center justify-between gap-4">
+      <button
+        type="button"
+        popovertarget="menu-movil"
+        popovertargetaction="hide"
+        class="eyebrow rounded-full border border-arena-claro/40 px-4 py-2"
+      >
+        {t.cerrar}
+      </button>
+      <Idiomas lang={lang} alternas={alternas} claro />
+    </div>
     <ul class="space-y-5">
       <li>
-        <a href="/" class="font-display text-4xl">
-          Portada
+        <a href={ruta(lang, 'inicio')} class="font-display text-4xl">
+          {t.portada}
         </a>
       </li>
-      {NAV.map((item) => (
+      {nav.map((item) => (
         <li>
           <a href={item.href} class="font-display text-4xl hover:text-azafran">
             {item.label}
@@ -87,7 +105,7 @@ const isActive = (href: string) => current.startsWith(href);
         </li>
       ))}
       <li>
-        <a href="/ana-belen/" class="font-display text-4xl hover:text-azafran">
+        <a href={ruta(lang, 'autora')} class="font-display text-4xl hover:text-azafran">
           Ana Belén
         </a>
       </li>

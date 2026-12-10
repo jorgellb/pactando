@@ -1,7 +1,14 @@
 ---
 import { SECCIONES, SITE } from '@/consts';
-import { TEMAS } from '@/data/temas';
+import { temasDe } from '@/data/temas';
+import type { Idioma } from '@/i18n/idiomas';
+import { ruta, rutaRss } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import { temaUrl } from '@/lib/content';
 
+type Props = { lang: Idioma };
+const { lang } = Astro.props;
+const t = ui(lang);
 const year = new Date().getFullYear();
 ---
 
@@ -16,24 +23,26 @@ const year = new Date().getFullYear();
   ></div>
   <div class="mx-auto grid max-w-7xl gap-12 px-5 pt-10 pb-16 md:grid-cols-12 md:px-8">
     <div class="md:col-span-5">
-      <p class="font-display text-4xl leading-tight md:text-5xl">
+      <p class="font-display text-4xl leading-tight md:text-5xl" lang="es">
         Pactando <span class="italica-wonk text-azafran">con la</span> Moda
       </p>
       <p class="mt-4 max-w-sm text-arena-claro/80">
-        {SITE.tagline}. Escrita por Ana Belén para quien se viste con intención: boho chic, tacones
-        y un armario que dura.
+        {SITE.textos[lang].tagline}. {t.pieIntro}
       </p>
-      <a href="/el-pacto/" class="eyebrow mt-6 inline-block text-azafran hover:text-arena-claro">
-        Lee El Pacto →
+      <a
+        href={ruta(lang, 'pacto')}
+        class="eyebrow mt-6 inline-block text-azafran hover:text-arena-claro"
+      >
+        {t.leePacto}
       </a>
     </div>
 
-    <nav aria-label="Temas" class="md:col-span-3">
-      <p class="eyebrow mb-4 text-arena-claro/60">Temas</p>
+    <nav aria-label={t.temas} class="md:col-span-3">
+      <p class="eyebrow mb-4 text-arena-claro/60">{t.temas}</p>
       <ul class="space-y-2">
-        {TEMAS.map((tema) => (
+        {temasDe(lang).map((tema) => (
           <li>
-            <a href={`/temas/${tema.slug}/`} class="hover:text-azafran">
+            <a href={temaUrl(lang, tema.clave)} class="hover:text-azafran">
               {tema.nombre}
             </a>
           </li>
@@ -41,60 +50,60 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
 
-    <nav aria-label="Secciones" class="md:col-span-2">
-      <p class="eyebrow mb-4 text-arena-claro/60">Revista</p>
+    <nav aria-label={t.revista} class="md:col-span-2">
+      <p class="eyebrow mb-4 text-arena-claro/60">{t.revista}</p>
       <ul class="space-y-2">
-        {Object.values(SECCIONES).map((s) => (
+        {(['guias', 'diario'] as const).map((s) => (
           <li>
-            <a href={`/${s.slug}/`} class="hover:text-azafran">
-              {s.nombre}
+            <a href={ruta(lang, s)} class="hover:text-azafran">
+              {SECCIONES[s][lang].nombre}
             </a>
           </li>
         ))}
         <li>
-          <a href="/diccionario/" class="hover:text-azafran">
-            Diccionario bohemio
+          <a href={ruta(lang, 'diccionario')} class="hover:text-azafran">
+            {t.diccionarioBohemio}
           </a>
         </li>
         <li>
-          <a href="/ana-belen/" class="hover:text-azafran">
+          <a href={ruta(lang, 'autora')} class="hover:text-azafran">
             Ana Belén
           </a>
         </li>
         <li>
-          <a href="/rss.xml" class="hover:text-azafran">
+          <a href={rutaRss(lang)} class="hover:text-azafran">
             RSS
           </a>
         </li>
       </ul>
     </nav>
 
-    <nav aria-label="Información" class="md:col-span-2">
-      <p class="eyebrow mb-4 text-arena-claro/60">Información</p>
+    <nav aria-label={t.informacion} class="md:col-span-2">
+      <p class="eyebrow mb-4 text-arena-claro/60">{t.informacion}</p>
       <ul class="space-y-2">
         <li>
-          <a href="/contacto/" class="hover:text-azafran">
-            Contacto
+          <a href={ruta(lang, 'contacto')} class="hover:text-azafran">
+            {t.contacto}
           </a>
         </li>
         <li>
-          <a href="/aviso-legal/" class="hover:text-azafran">
-            Aviso legal
+          <a href={ruta(lang, 'avisoLegal')} class="hover:text-azafran">
+            {t.avisoLegal}
           </a>
         </li>
         <li>
-          <a href="/privacidad/" class="hover:text-azafran">
-            Privacidad
+          <a href={ruta(lang, 'privacidad')} class="hover:text-azafran">
+            {t.privacidad}
           </a>
         </li>
         <li>
-          <a href="/cookies/" class="hover:text-azafran">
-            Cookies
+          <a href={ruta(lang, 'cookies')} class="hover:text-azafran">
+            {t.cookies}
           </a>
         </li>
         <li>
           <button type="button" data-cookies="configurar" class="hover:text-azafran">
-            Configurar cookies
+            {t.configurarCookies}
           </button>
         </li>
       </ul>
@@ -102,7 +111,7 @@ const year = new Date().getFullYear();
   </div>
   <div class="border-t border-arena-claro/15">
     <p class="mx-auto max-w-7xl px-5 py-6 text-sm text-arena-claro/60 md:px-8">
-      © {year} {SITE.name}. Textos de Ana Belén.
+      © {year} {SITE.name}. {t.creditos}
     </p>
   </div>
 </footer>

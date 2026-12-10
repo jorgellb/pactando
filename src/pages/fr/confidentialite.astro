@@ -1,0 +1,71 @@
+---
+import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
+import Pagina from '@/layouts/Pagina.astro';
+
+const dato = (valor: string) => valor || 'À compléter';
+---
+
+<Pagina
+  lang="fr"
+  title="Politique de confidentialité"
+  description="Politique de confidentialité de Pactando con la Moda : quelles données personnelles nous traitons, pourquoi, combien de temps et comment exercer vos droits."
+  pagina="privacidad"
+  noindex
+>
+  <div class="prosa max-w-3xl">
+    <p>
+      <em>
+        Traduction fournie à titre informatif. En cas de divergence, la{' '}
+        <a href={ruta('es', 'privacidad')} hreflang="es" lang="es-ES">
+          version espagnole
+        </a>{' '}
+        fait foi.
+      </em>
+    </p>
+    <h2>Responsable du traitement</h2>
+    <p>
+      {dato(LEGAL.titular)} · NIF {dato(LEGAL.nif)} · {dato(LEGAL.email)}
+    </p>
+    <h2>Quelles données nous traitons</h2>
+    <p>
+      {SITE.name} n’a ni formulaire, ni inscription, ni outil de mesure d’audience. Nous ne traitons
+      que les données que vous nous envoyez volontairement par e-mail (votre nom, votre adresse
+      e-mail et ce que vous nous racontez).
+    </p>
+    <p>
+      L’hébergeur peut enregistrer des données techniques de connexion (comme l’adresse IP) dans ses
+      journaux de serveur pour des raisons de sécurité, selon sa propre politique.
+    </p>
+    <h2>Finalité et base légale</h2>
+    <p>
+      Nous utilisons les données de votre e-mail uniquement pour vous répondre. La base légale est
+      le consentement que vous donnez en nous écrivant (art. 6.1.a du RGPD).
+    </p>
+    <h2>Conservation</h2>
+    <p>
+      Nous conservons la correspondance le temps nécessaire pour traiter votre demande puis pendant
+      les durées légales applicables.
+    </p>
+    <h2>Votre choix sur les cookies</h2>
+    <p>
+      Nous enregistrons dans votre propre navigateur si vous acceptez ou refusez les cookies
+      facultatifs, avec la date de votre choix, pour ne pas vous reposer la question pendant
+      24 mois. Cette donnée ne quitte pas votre appareil. Plus de détails dans la{' '}
+      <a href={ruta('fr', 'cookies')}>politique de cookies</a>.
+    </p>
+    <h2>Destinataires</h2>
+    <p>Nous ne communiquons pas vos données à des tiers, sauf obligation légale.</p>
+    <h2>Vos droits</h2>
+    <p>
+      Vous pouvez exercer vos droits d’accès, de rectification, d’effacement, d’opposition, de
+      limitation et de portabilité en écrivant à {dato(LEGAL.email)}. Si vous estimez qu’ils n’ont
+      pas été respectés, vous pouvez introduire une réclamation auprès de l’Agence espagnole de
+      protection des données (aepd.es) ou de l’autorité de protection des données de votre pays de
+      résidence, comme la CNIL en France.
+    </p>
+    <p>
+      <em>Dernière mise à jour : {LEGAL.actualizado}.</em>
+    </p>
+  </div>
+</Pagina>

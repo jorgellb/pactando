@@ -2,6 +2,7 @@
 // puntos del símbolo de planchado (ISO 3758: 110, 150 y 200 °C) y la plancha pasa sobre la tela.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 420;
@@ -9,9 +10,9 @@ const Z_TABLA = 44;
 const GROSOR = 3;
 const RECORRIDO = 30;
 export const AJUSTES = [
-  { puntos: 1, grados: 110, tejido: 'seda y sintéticos' },
-  { puntos: 2, grados: 150, tejido: 'lana y seda gruesa' },
-  { puntos: 3, grados: 200, tejido: 'algodón y lino' },
+  { puntos: 1, grados: 110 },
+  { puntos: 2, grados: 150 },
+  { puntos: 3, grados: 200 },
 ];
 
 // Tabla: rectángulo con la punta redondeada hacia +x.
@@ -43,7 +44,8 @@ function contornoSuela(esc = 1, dx = 0) {
   return pts;
 }
 
-export function plancha() {
+export function plancha({ lang = 'es' } = {}) {
+  const T = textos('plancha', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -273,8 +275,7 @@ export function plancha() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label:
-      'Plancha inalámbrica sobre su tabla, con la base de carga en la cola. El dial pasa por uno, dos y tres puntos (110, 150 y 200 °C, como en la etiqueta de cuidados) y la plancha recorre un paño de lino en cada ajuste.',
+    label: T.label,
     body: [
       clipTabla,
       estructura.join(''),
@@ -291,16 +292,15 @@ export function plancha() {
     slug: 'tejidos-y-cuidados',
     acento: 'salvia',
     svg,
-    titulo: 'Plancha y etiqueta',
-    pista: 'Pasa el cursor para detenerla',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 12,
     lecturas: AJUSTES.map((a, i) => ({
       desde: i / 3,
       hasta: (i + 1) / 3,
-      texto: `${'•'.repeat(a.puntos)} ${a.grados} °C · ${a.tejido}`,
+      texto: `${'•'.repeat(a.puntos)} ${a.grados} °C · ${T.tejidos[i]}`,
     })),
     css: `@keyframes fx-plancha{${pasada.join('')}100%{transform:translate(0,0)}}.fx-plancha{animation:fx-plancha var(--ciclo) cubic-bezier(.45,0,.3,1) infinite}@keyframes fx-dial{${dialMarcos}100%{transform:rotate(-50deg)}}.lamina .fx-dial{animation:fx-dial var(--ciclo) cubic-bezier(.5,0,.2,1) infinite}@keyframes fx-vapor{0%,100%{opacity:0;transform:translate(0,0)}20%{opacity:.9}60%{opacity:0;transform:translate(3px,-8px)}}.lamina .fx-vapor{animation:fx-vapor 2.4s ease-out infinite}.lamina .fx-vapor-1{animation-delay:.8s}.lamina .fx-vapor-2{animation-delay:1.6s}${etq}`,
-    leyenda:
-      'Los puntos del símbolo de planchado marcan la temperatura máxima: uno, 110 °C; dos, 150 °C; tres, 200 °C (norma ISO 3758).',
+    leyenda: T.leyenda,
   };
 }

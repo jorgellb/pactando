@@ -2,6 +2,7 @@
 // de nudo rya. La lanzadera cruza la urdimbre de ida y de vuelta; cada cruce es una pasada.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 460;
@@ -22,7 +23,8 @@ const VIAJE = 42; // la lanzadera va de -VIAJE a +VIAJE
 
 const zPasada = (i) => Z_TEJ + ALTO_PASADA / 2 + i * ALTO_PASADA;
 
-export function telar() {
+export function telar({ lang = 'es' } = {}) {
+  const T = textos('telar', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -325,7 +327,7 @@ export function telar() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Telar de bastidor con ${HILOS} hilos de urdimbre y un tapiz de ${HECHAS} pasadas con una fila de flecos de nudo rya. La lanzadera cruza la urdimbre de ida y de vuelta y deja dos pasadas nuevas.`,
+    label: T.label(HILOS, HECHAS),
     body: [
       zocalo.join(''),
       D(tornillos, { size: 0.5 }),
@@ -353,27 +355,27 @@ export function telar() {
     slug: 'boho-chic',
     acento: 'azafran',
     svg,
-    titulo: 'Telar de bastidor',
-    pista: 'Pasa el cursor para detenerlo',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 10,
     lecturas: [
       {
         desde: 0,
         hasta: 0.48,
-        texto: `pasada ${HECHAS + 1} de ${PASADAS} · urdimbre de ${HILOS} hilos`,
+        texto: T.lectura(HECHAS + 1, PASADAS, HILOS),
       },
       {
         desde: 0.48,
         hasta: 0.96,
-        texto: `pasada ${HECHAS + 2} de ${PASADAS} · urdimbre de ${HILOS} hilos`,
+        texto: T.lectura(HECHAS + 2, PASADAS, HILOS),
       },
       {
         desde: 0.96,
         hasta: 1,
-        texto: `pasada ${HECHAS + 1} de ${PASADAS} · urdimbre de ${HILOS} hilos`,
+        texto: T.lectura(HECHAS + 1, PASADAS, HILOS),
       },
     ],
     css,
-    leyenda: `La trama pasa por encima de un hilo de urdimbre y por debajo del siguiente (tafetán); en la pasada siguiente se alterna. Los flecos son nudos rya anudados sobre la cuarta pasada.`,
+    leyenda: T.leyenda,
   };
 }

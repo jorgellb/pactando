@@ -2,15 +2,12 @@
 // un medidor de altura que recorre tres tacones de 3, 5 y 7 cm y baja su palpador sobre cada uno.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 420;
 const CM = 4; // unidades del dibujo por centímetro
-export const TACONES = [
-  { cm: 3, tipo: 'bajo' },
-  { cm: 5, tipo: 'medio' },
-  { cm: 7, tipo: 'alto' },
-];
+export const TACONES = [{ cm: 3 }, { cm: 5 }, { cm: 7 }];
 const SEP = 36; // separación entre tacones
 const X_TAC = [-62, -62 + SEP, -62 + SEP * 2];
 const Y_TAC = 14;
@@ -70,7 +67,8 @@ function plantaHorma(x0, y0, largo) {
   return [...exterior, ...interior.toReversed().slice(1, -1)];
 }
 
-export function horma() {
+export function horma({ lang = 'es' } = {}) {
+  const T = textos('horma', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -358,8 +356,7 @@ export function horma() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label:
-      'Horma de zapatero boca abajo sobre su pie de hierro y, delante, un medidor de altura que pasa por tres tacones de 3, 5 y 7 centímetros y baja el palpador sobre cada uno.',
+    label: T.label,
     body: [fondo.join(''), lata, hormaSvg.join(''), medidor, ...tacones, delante].join(''),
   });
 
@@ -367,16 +364,15 @@ export function horma() {
     slug: 'tacones-y-calzado',
     acento: 'ciruela',
     svg,
-    titulo: 'Horma y medidor',
-    pista: 'Pasa el cursor para detenerlo',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 12,
     lecturas: [
-      { desde: 0, hasta: 0.38, texto: `tacón ${TACONES[0].cm} cm · ${TACONES[0].tipo}` },
-      { desde: 0.38, hasta: 0.71, texto: `tacón ${TACONES[1].cm} cm · ${TACONES[1].tipo}` },
-      { desde: 0.71, hasta: 1, texto: `tacón ${TACONES[2].cm} cm · ${TACONES[2].tipo}` },
+      { desde: 0, hasta: 0.38, texto: T.lectura(TACONES[0].cm, T.tipos[0]) },
+      { desde: 0.38, hasta: 0.71, texto: T.lectura(TACONES[1].cm, T.tipos[1]) },
+      { desde: 0.71, hasta: 1, texto: T.lectura(TACONES[2].cm, T.tipos[2]) },
     ],
     css,
-    leyenda:
-      'El palpador baja hasta apoyar en el asiento de cada tacón; el borde inferior del carro marca su altura en la escala, a 3, 5 y 7 cm. Cada costura del tacón separa un centímetro de tapas.',
+    leyenda: T.leyenda,
   };
 }

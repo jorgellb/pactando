@@ -1,0 +1,268 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Lamina from '@/components/Lamina.astro';
+import Sello from '@/components/Sello.astro';
+import { SITE } from '@/consts';
+import { AUTORA, autoraDe } from '@/data/autora';
+import { CLAUSULAS, ordinal } from '@/data/pacto';
+import { temasDe } from '@/data/temas';
+import type { Idioma } from '@/i18n/idiomas';
+import { alternasDe, ogDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
+import {
+  abs,
+  autoraSchema,
+  graph,
+  IDS,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = { lang: Idioma };
+const { lang } = Astro.props;
+const t = ui(lang);
+const articulos = await getArticulos(lang);
+const terminos = await getTerminos(lang);
+const destacados = articulos.filter((a) => a.data.destacado).slice(0, 3);
+const idsDestacados = new Set(destacados.map((a) => a.id));
+const ultimos = articulos.filter((a) => !idsDestacados.has(a.id)).slice(0, 6);
+const [principal, ...secundarios] = destacados;
+
+const title = t.inicioTitulo(SITE.name);
+const description = t.inicioDescripcion;
+const path = ruta(lang, 'inicio');
+const url = abs(path);
+const ogImage = ogDe(path);
+
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  autoraSchema(lang),
+  webPageSchema({
+    lang,
+    type: ['WebPage', 'CollectionPage'],
+    url,
+    title,
+    description,
+    image: abs(ogImage),
+    hasBreadcrumb: false,
+    extra: {
+      about: { '@id': IDS.organization },
+      mainEntity: { '@id': `${url}#itemlist` },
+    },
+  }),
+  itemListSchema(
+    url,
+    articulos.map((a) => ({ name: a.data.title, path: articuloUrl(a) })),
+  ),
+);
+
+// Tamaños del muro de palabras: alterna para dar ritmo tipográfico.
+const TAMANOS = ['text-4xl', 'text-6xl', 'text-3xl', 'text-5xl', 'text-7xl', 'text-4xl'];
+const ESTILOS = ['', 'italica-wonk text-ciruela', '', 'text-salvia-oscuro', 'italica-wonk', ''];
+---
+
+<Base
+  lang={lang}
+  alternas={alternasDe('inicio')}
+  title={title}
+  description={description}
+  path={path}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+>
+  <!-- Hero: la tesis de la revista -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-12 pb-20 md:grid-cols-12 md:px-8 md:pt-20">
+      <div class="relative z-10 md:col-span-7">
+        <p class="eyebrow text-ciruela">{t.heroEyebrow}</p>
+        <h1 class="mt-5 text-mega font-medium tracking-tight">
+          <Fragment set:html={t.heroAntes} />
+          <span class="relative inline-block">
+            {t.heroSubrayado}
+            <svg
+              class="absolute -bottom-3 left-0 w-full text-azafran"
+              viewBox="0 0 300 20"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 14 C 60 2, 120 20, 180 8 S 270 6, 298 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+          </span>
+        </h1>
+        <p
+          class="mt-10 max-w-xl text-xl text-indigo/85 md:text-[1.4rem] md:leading-relaxed"
+          set:html={t.heroTexto}
+        />
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a
+            href={ruta(lang, 'guias')}
+            class="rounded-full bg-indigo px-7 py-3.5 font-semibold text-arena-claro transition-colors hover:bg-ciruela"
+          >
+            {t.leerGuias}
+          </a>
+          <a
+            href={ruta(lang, 'pacto')}
+            class="rounded-full border-2 border-indigo px-7 py-3 font-semibold hover:bg-indigo/5"
+          >
+            {t.quePacto}
+          </a>
+        </div>
+      </div>
+
+      <div class="relative md:col-span-5">
+        <Lamina lang={lang} figura="portada" class="mx-auto w-full max-w-xl" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Destacados -->
+  {principal && (
+    <section aria-labelledby="destacados" class="mx-auto max-w-7xl px-5 md:px-8">
+      <h2 id="destacados" class="eyebrow border-b border-indigo/15 pb-4 text-ciruela">
+        {t.paraEmpezar}
+      </h2>
+      <div class="mt-10 grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <ArticleCard articulo={principal} variant="grande" />
+        </div>
+        <div class="flex flex-col gap-12 lg:col-span-5">
+          {secundarios.map((a) => (
+            <ArticleCard articulo={a} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- El Pacto -->
+  <section aria-labelledby="pacto" class="mt-32 bg-ciruela text-arena-claro">
+    <div class="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-28">
+      <div class="grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <p class="eyebrow text-azafran">{t.lineaEditorial}</p>
+          <h2 id="pacto" class="mt-4 text-6xl font-medium md:text-7xl" set:html={t.pactoH2} />
+          <p class="mt-6 text-lg text-arena-claro/80">{t.pactoResumen}</p>
+          <a
+            href={ruta(lang, 'pacto')}
+            class="eyebrow mt-8 inline-block text-azafran underline underline-offset-8 hover:text-arena-claro"
+          >
+            {t.leerPacto}
+          </a>
+        </div>
+        <ol class="grid gap-x-10 gap-y-10 sm:grid-cols-2 md:col-span-8">
+          {CLAUSULAS[lang].slice(0, 4).map((c, i) => (
+            <li class="border-t border-arena-claro/25 pt-5">
+              <p class="eyebrow text-azafran">{ordinal(lang, i)}</p>
+              <h3 class="mt-2 text-3xl font-medium">{c.titulo}</h3>
+              <p class="mt-3 text-arena-claro/80">{c.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Temas -->
+  <section aria-labelledby="temas" class="mx-auto mt-28 max-w-7xl px-5 md:px-8">
+    <div class="flex items-end justify-between gap-6 border-b border-indigo/15 pb-5">
+      <h2 id="temas" class="text-4xl font-medium md:text-5xl" set:html={t.leePorTemas} />
+      <a href={ruta(lang, 'temas')} class="eyebrow enlace shrink-0">
+        {t.todosTemas}
+      </a>
+    </div>
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      {temasDe(lang).map((tema) => (
+        <li class="group relative flex flex-col items-start gap-5 rounded-[2rem] border border-indigo/15 bg-lienzo p-6 transition-colors hover:border-indigo">
+          <Sello
+            seed={temaUrl('es', tema.clave)}
+            paleta={tema.paleta}
+            class="size-16 overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-90"
+          />
+          <h3 class="text-2xl leading-tight font-medium">
+            <a href={temaUrl(lang, tema.clave)} class="after:absolute after:inset-0">
+              {tema.nombre}
+            </a>
+          </h3>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Muro del diccionario -->
+  {terminos.length > 0 && (
+    <section aria-labelledby="diccionario" class="mx-auto mt-32 max-w-7xl px-5 md:px-8">
+      <div class="grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <p class="eyebrow text-ciruela">{t.palabras(terminos.length)}</p>
+          <h2 id="diccionario" class="mt-3 text-5xl font-medium md:text-6xl" set:html={t.diccH1} />
+          <p class="mt-5 text-lg text-indigo/80">{t.diccTexto}</p>
+          <a href={ruta(lang, 'diccionario')} class="eyebrow enlace mt-6 inline-block">
+            {t.abrirDiccionario}
+          </a>
+        </div>
+        <ul
+          class="flex flex-wrap items-baseline gap-x-6 gap-y-3 md:col-span-8"
+          aria-label={t.terminosAria}
+        >
+          {terminos.map((t, i) => (
+            <li>
+              <a
+                href={terminoUrl(t)}
+                title={t.data.definicion}
+                class:list={[
+                  'font-display leading-none font-medium transition-colors hover:text-azafran-oscuro',
+                  TAMANOS[i % TAMANOS.length],
+                  ESTILOS[i % ESTILOS.length],
+                ]}
+              >
+                {t.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Últimos textos -->
+  {ultimos.length > 0 && (
+    <section aria-labelledby="ultimos" class="mx-auto mt-32 max-w-7xl px-5 md:px-8">
+      <div class="flex items-end justify-between gap-6 border-b border-indigo/15 pb-5">
+        <h2 id="ultimos" class="text-4xl font-medium md:text-5xl" set:html={t.loUltimo} />
+        <a href={ruta(lang, 'diario')} class="eyebrow enlace shrink-0">
+          {t.irDiario}
+        </a>
+      </div>
+      <div class="mt-10 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {ultimos.map((a) => (
+          <ArticleCard articulo={a} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Autora -->
+  <section aria-labelledby="autora" class="mx-auto mt-32 max-w-4xl px-5 text-center md:px-8">
+    <Sello seed="ana-belen" paleta="ciruela" class="mx-auto size-28 overflow-hidden rounded-full" />
+    <h2
+      id="autora"
+      class="mt-6 text-5xl font-medium md:text-6xl"
+      set:html={t.detras(AUTORA.nombre)}
+    />
+    <p class="mx-auto mt-6 max-w-2xl text-xl text-indigo/85">{autoraDe(lang).bioCorta}</p>
+    <a href={ruta(lang, 'autora')} class="eyebrow enlace mt-8 inline-block">
+      {t.conoceAutora}
+    </a>
+  </section>
+</Base>

@@ -1,20 +1,27 @@
 ---
-import { AUTORA } from '@/data/autora';
 import Sello from '@/components/Sello.astro';
+import { AUTORA, autoraDe } from '@/data/autora';
+import type { Idioma } from '@/i18n/idiomas';
+import { ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+
+type Props = { lang: Idioma };
+const { lang } = Astro.props;
+const t = ui(lang);
 ---
 
 <aside
   class="flex flex-col gap-6 rounded-[2rem] border border-indigo/15 bg-lienzo p-7 sm:flex-row sm:items-center"
-  aria-label="Sobre la autora"
+  aria-label={t.sobreAutora}
 >
   <Sello seed="ana-belen" paleta="ciruela" class="size-24 shrink-0 overflow-hidden rounded-full" />
   <div>
-    <p class="eyebrow text-ciruela">Escrito por</p>
+    <p class="eyebrow text-ciruela">{t.escritoPor}</p>
     <p class="mt-1 font-display text-2xl">
-      <a href={AUTORA.url} rel="author" class="enlace">
+      <a href={ruta(lang, 'autora')} rel="author" class="enlace">
         {AUTORA.nombre}
       </a>
     </p>
-    <p class="mt-2 text-indigo/80">{AUTORA.bioCorta}</p>
+    <p class="mt-2 text-indigo/80">{autoraDe(lang).bioCorta}</p>
   </div>
 </aside>

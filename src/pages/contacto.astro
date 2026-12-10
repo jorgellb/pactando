@@ -1,15 +1,17 @@
 ---
 import { LEGAL, SITE } from '@/consts';
+import { ruta } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
 
 const email = SITE.email || LEGAL.email;
 ---
 
 <Pagina
+  lang="es"
   title="Contacto"
   h1={'<span class="italica-wonk text-ciruela">Escríbenos</span>'}
   description="Contacta con Pactando con la Moda: propuestas de temas, dudas sobre estilo boho, correcciones o colaboraciones. Te leemos y respondemos."
-  path="/contacto/"
+  pagina="contacto"
   schemaType="ContactPage"
 >
   <div class="prosa max-w-2xl">
@@ -26,7 +28,7 @@ const email = SITE.email || LEGAL.email;
     )}
     <p>
       Si nos propones una colaboración comercial, ten en cuenta que siempre la identificaremos como
-      tal, tal y como explica <a href="/el-pacto/">El Pacto</a>.
+      tal, tal y como explica <a href={ruta('es', 'pacto')}>El Pacto</a>.
     </p>
   </div>
 </Pagina>

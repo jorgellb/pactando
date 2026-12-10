@@ -1,0 +1,311 @@
+---
+import { render } from 'astro:content';
+import ArticleCard from '@/components/ArticleCard.astro';
+import AuthorBox from '@/components/AuthorBox.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Faq from '@/components/Faq.astro';
+import Sello from '@/components/Sello.astro';
+import { SECCIONES, SITE } from '@/consts';
+import { AUTORA } from '@/data/autora';
+import { getTema } from '@/data/temas';
+import { IDIOMA_ORIGINAL, META_IDIOMA } from '@/i18n/idiomas';
+import { ogDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import {
+  alternasDe,
+  articuloUrl,
+  claveDe,
+  contarPalabras,
+  formatFecha,
+  getRelacionados,
+  idiomaDe,
+  isoFecha,
+  temaUrl,
+  terminosPorClave,
+  terminoUrl,
+  tiempoLectura,
+  ultimaFecha,
+  type Articulo,
+} from '@/lib/content';
+import {
+  abs,
+  autoraSchema,
+  breadcrumbSchema,
+  faqSchema,
+  diccionarioId,
+  graph,
+  IDS,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+// Las páginas de src/pages/[en|fr]/<seccion>/[slug].astro solo eligen los artículos de su idioma.
+type Props = { articulo: Articulo; todos: Articulo[] };
+const { articulo, todos } = Astro.props;
+const { data } = articulo;
+const { Content, headings } = await render(articulo);
+
+const lang = idiomaDe(articulo);
+const t = ui(lang);
+const seccion = SECCIONES[data.seccion][lang];
+const tema = getTema(lang, data.tema);
+const path = articuloUrl(articulo);
+const url = abs(path);
+const ogImage = ogDe(path);
+const alternas = await alternasDe(articulo);
+const original = lang === IDIOMA_ORIGINAL ? undefined : alternas[IDIOMA_ORIGINAL];
+const terminos = await terminosPorClave(lang, data.terminos);
+const relacionados = getRelacionados(articulo, todos);
+const toc = headings.filter((h) => h.depth === 2);
+const modificado = ultimaFecha(data);
+const minutos = tiempoLectura(articulo.body);
+
+const crumbs = [
+  { name: t.portada, path: ruta(lang, 'inicio') },
+  { name: seccion.nombre, path: ruta(lang, data.seccion) },
+  { name: tema.nombre, path: temaUrl(lang, tema.clave) },
+  { name: data.title, path },
+];
+
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  autoraSchema(lang),
+  webPageSchema({
+    lang,
+    url,
+    title: data.seoTitle ?? data.title,
+    description: data.description,
+    image: abs(ogImage),
+    datePublished: data.pubDate.toISOString(),
+    dateModified: modificado.toISOString(),
+  }),
+  breadcrumbSchema(crumbs, url),
+  {
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    isPartOf: { '@id': `${url}#webpage` },
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    headline: data.title,
+    alternativeHeadline: data.seoTitle,
+    description: data.description,
+    abstract: data.resumen.join(' '),
+    image: {
+      '@type': 'ImageObject',
+      url: abs(ogImage),
+      width: 1200,
+      height: 630,
+    },
+    datePublished: data.pubDate.toISOString(),
+    dateModified: modificado.toISOString(),
+    author: { '@id': IDS.autora },
+    publisher: { '@id': IDS.organization },
+    inLanguage: META_IDIOMA[lang].html,
+    ...(original
+      ? {
+          translationOfWork: { '@id': `${abs(original)}#article` },
+          translator: { '@id': IDS.organization },
+        }
+      : {}),
+    articleSection: tema.nombre,
+    genre: seccion.nombre,
+    keywords: [tema.nombre, ...data.tags, ...terminos.map((x) => x.data.title)].join(', '),
+    wordCount: contarPalabras(articulo.body),
+    timeRequired: `PT${minutos}M`,
+    about: terminos.map((x) => ({
+      '@type': 'DefinedTerm',
+      '@id': `${abs(terminoUrl(x))}#term`,
+      name: x.data.title,
+      url: abs(terminoUrl(x)),
+      inDefinedTermSet: { '@id': diccionarioId(lang) },
+    })),
+    ...(relacionados.length ? { relatedLink: relacionados.map((r) => abs(articuloUrl(r))) } : {}),
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['#titulo-articulo', '#resumen'],
+    },
+  },
+  data.faq.length > 0 && faqSchema(url, data.faq),
+);
+---
+
+<Base
+  lang={lang}
+  alternas={alternas}
+  title={data.seoTitle ?? data.title}
+  description={data.description}
+  path={path}
+  ogImage={ogImage}
+  ogImageAlt={`${data.title} — ${SITE.name}`}
+  type="article"
+  publishedTime={data.pubDate}
+  modifiedTime={modificado}
+  section={tema.nombre}
+  tags={data.tags}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
+
+    <header class="mt-8 grid items-end gap-10 md:grid-cols-12">
+      <div class="md:col-span-8">
+        <p class="eyebrow flex flex-wrap gap-x-3 text-ciruela">
+          <a href={ruta(lang, data.seccion)} class="hover:underline">
+            {seccion.singular}
+          </a>
+          <span aria-hidden="true" class="text-azafran">
+            ✦
+          </span>
+          <a href={temaUrl(lang, tema.clave)} class="hover:underline">
+            {tema.nombre}
+          </a>
+        </p>
+        <h1
+          id="titulo-articulo"
+          class="mt-4 text-[2.6rem] leading-[1.02] font-medium tracking-tight md:text-[4.4rem]"
+        >
+          {data.title}
+        </h1>
+        <p class="mt-6 max-w-2xl text-xl text-indigo/80 md:text-[1.35rem]">{data.description}</p>
+        <p class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-indigo/70">
+          <span>
+            {t.por}{' '}
+            <a href={ruta(lang, 'autora')} rel="author" class="enlace font-semibold text-indigo">
+              {AUTORA.nombre}
+            </a>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {t.publicado}{' '}
+            <time datetime={isoFecha(data.pubDate)}>{formatFecha(lang, data.pubDate)}</time>
+          </span>
+          {data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {t.actualizado}{' '}
+                <time datetime={isoFecha(data.updatedDate)}>
+                  {formatFecha(lang, data.updatedDate)}
+                </time>
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <span>{t.minLectura(minutos)}</span>
+        </p>
+        {original && (
+          <p class="mt-3 text-sm text-indigo/70">
+            {t.traducido}{' '}
+            <a href={original} hreflang="es" lang="es-ES" class="enlace">
+              {t.leerOriginal}
+            </a>
+          </p>
+        )}
+      </div>
+      <div class="md:col-span-4">
+        <Sello
+          seed={`/${data.seccion}/${claveDe(articulo)}/`}
+          paleta={tema.paleta}
+          title={t.selloArticulo(data.title)}
+          class="mx-auto aspect-square w-56 animar-estampado overflow-hidden rounded-full md:w-full"
+        />
+      </div>
+    </header>
+
+    <div class="mt-14 grid gap-12 lg:grid-cols-12">
+      <aside class="lg:col-span-3 lg:row-span-2" aria-label={t.enEsteArticulo}>
+        {toc.length > 2 && (
+          <nav class="lg:sticky lg:top-28" aria-labelledby="toc-titulo">
+            <p id="toc-titulo" class="eyebrow mb-4 text-ciruela">
+              {t.enEsteArticulo}
+            </p>
+            <ol class="space-y-2.5 border-l-2 border-azafran/60 pl-4 text-[0.95rem]">
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} class="text-indigo/80 hover:text-ciruela hover:underline">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </aside>
+
+      <div class="min-w-0 lg:col-span-8 lg:col-start-4">
+        <section
+          id="resumen"
+          aria-labelledby="resumen-titulo"
+          class="relative rounded-[2rem] bg-indigo p-7 text-arena-claro md:p-9"
+        >
+          <h2 id="resumen-titulo" class="eyebrow text-azafran">
+            {t.enResumen}
+          </h2>
+          <ul class="mt-4 space-y-3 text-lg">
+            {data.resumen.map((frase) => (
+              <li class="flex gap-3">
+                <span aria-hidden="true" class="text-azafran">
+                  ✦
+                </span>
+                <span>{frase}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="prosa mt-12">
+          <Content />
+        </div>
+
+        <Faq lang={lang} faq={data.faq} />
+
+        {terminos.length > 0 && (
+          <section aria-labelledby="terminos-titulo" class="mt-16">
+            <h2 id="terminos-titulo" class="eyebrow text-ciruela">
+              {t.palabrasEnTexto}
+            </h2>
+            <ul class="mt-4 flex flex-wrap gap-2.5">
+              {terminos.map((t) => (
+                <li>
+                  <a
+                    href={terminoUrl(t)}
+                    title={t.data.definicion}
+                    class="inline-block rounded-full border border-indigo/25 px-4 py-1.5 font-display text-lg transition-colors hover:border-ciruela hover:bg-ciruela hover:text-arena-claro"
+                  >
+                    {t.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div class="mt-16">
+          <AuthorBox lang={lang} />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {relacionados.length > 0 && (
+    <section aria-labelledby="relacionados-titulo" class="mx-auto mt-28 max-w-7xl px-5 md:px-8">
+      <div class="flex items-end justify-between gap-6 border-b border-indigo/15 pb-5">
+        <h2
+          id="relacionados-titulo"
+          class="text-4xl font-medium md:text-5xl"
+          set:html={t.sigueLeyendo}
+        />
+        <a href={temaUrl(lang, tema.clave)} class="eyebrow enlace shrink-0">
+          {t.masDe(tema.nombre)}
+        </a>
+      </div>
+      <div class="mt-10 grid gap-12 md:grid-cols-3">
+        {relacionados.map((r) => (
+          <ArticleCard articulo={r} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

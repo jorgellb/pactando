@@ -2,6 +2,7 @@
 // El bloque baja y estampa el motivo; luego la tela avanza exactamente una repetición.
 import * as G from './kit/lathe.mjs';
 import { escena, animado } from './comun.mjs';
+import { textos } from './textos.mjs';
 
 const ANCHO = 600;
 const ALTO = 420;
@@ -29,7 +30,8 @@ function motivo(clase = '') {
   return `<g class="prensa-motivo ${clase}">${petalos}<circle r="1.5"/>${puntos}</g>`;
 }
 
-export function prensa() {
+export function prensa({ lang = 'es' } = {}) {
+  const T = textos('prensa', lang);
   const E = escena({
     ancho: ANCHO,
     alto: ALTO,
@@ -288,7 +290,7 @@ export function prensa() {
   const svg = k.figureSvg({
     width: ANCHO,
     height: ALTO,
-    label: `Mesa de estampación con bloque de madera. El bloque baja y estampa una flor de ${PETALOS} pétalos; después la tela avanza una repetición hacia la izquierda y el bloque vuelve a esperar.`,
+    label: T.label(PETALOS),
     body: [
       clip,
       mesa.join(''),
@@ -309,17 +311,16 @@ export function prensa() {
   return {
     slug: 'portada',
     svg,
-    titulo: 'Estampación con bloque',
-    pista: 'Pasa el cursor para detenerla',
+    titulo: T.titulo,
+    pista: T.pista,
     duracion: 7,
     lecturas: [
-      { desde: 0, hasta: 0.18, texto: 'bloque entintado' },
-      { desde: 0.18, hasta: 0.44, texto: `estampa · flor de ${PETALOS} pétalos` },
-      { desde: 0.44, hasta: 0.9, texto: 'la tela avanza una repetición' },
-      { desde: 0.9, hasta: 1, texto: 'bloque entintado' },
+      { desde: 0, hasta: 0.18, texto: T.entintado },
+      { desde: 0.18, hasta: 0.44, texto: T.estampa(PETALOS) },
+      { desde: 0.44, hasta: 0.9, texto: T.avanza },
+      { desde: 0.9, hasta: 1, texto: T.entintado },
     ],
     css: `.lamina .prensa-motivo{fill:var(--anatomy-lit);fill-opacity:.55;stroke:var(--anatomy-lit);stroke-width:.5px;vector-effect:non-scaling-stroke}@keyframes fx-bloque{0%,8%{transform:translate(0,0)}22%,30%{transform:translate(var(--dx),var(--dy))}44%,100%{transform:translate(0,0)}}.fx-bloque{animation:fx-bloque var(--ciclo) cubic-bezier(.55,0,.25,1) infinite}@keyframes fx-sombra{0%,8%,44%,100%{opacity:.08}22%,30%{opacity:.5}}.lamina .fx-sombra{animation:fx-sombra var(--ciclo) cubic-bezier(.55,0,.25,1) infinite}@keyframes fx-nuevo{0%,21.9%{opacity:0}22%,99.9%{opacity:1}100%{opacity:0}}.lamina .fx-nuevo{animation:fx-nuevo var(--ciclo) linear infinite}@keyframes fx-tela{0%,46%{transform:translate(0,0)}88%{transform:translate(var(--dx),var(--dy))}99.99%{transform:translate(var(--dx),var(--dy))}100%{transform:translate(0,0)}}.fx-tela{animation:fx-tela var(--ciclo) cubic-bezier(.45,0,.3,1) infinite}`,
-    leyenda:
-      'Cada golpe del bloque deja una flor; la tela avanza justo una repetición para que el siguiente motivo case con el anterior.',
+    leyenda: T.leyenda,
   };
 }
