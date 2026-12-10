@@ -1,4 +1,4 @@
-// Utilidades de color compartidas por paletas, tests, simulador y armonías.
+// Utilidades de color compartidas por paletas, tests, probador y armonías.
 // Módulo puro (sin alias `@/`) para que `node --test` lo ejecute tal cual.
 
 /** Color en `#rrggbb`, minúsculas. */

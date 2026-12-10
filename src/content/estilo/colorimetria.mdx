@@ -1,7 +1,7 @@
 ---
 title: 'Colorimetría: descubre qué colores te favorecen'
 seoTitle: 'Colorimetría: qué colores te favorecen y test de paleta'
-description: 'Guía de colorimetría: subtono, claridad, intensidad y contraste, las 12 paletas por estaciones, un test para descubrir la tuya y un simulador de telas.'
+description: 'Guía de colorimetría: subtono, claridad, intensidad y contraste, las 12 paletas por estaciones, un test para descubrir la tuya y un probador para comparar telas.'
 pubDate: 2026-12-10
 orden: 1
 tags: ['colorimetria', 'color', 'paletas']
@@ -10,7 +10,7 @@ resumen:
   - 'La colorimetría busca los colores que armonizan con tu piel, tu pelo y tus ojos: es una orientación, no una norma.'
   - 'Se basa en cuatro rasgos: subtono (cálido, frío, neutro u oliva), claridad, intensidad y contraste.'
   - 'Con ellos se forman cuatro estaciones y doce paletas, y en todas caben pieles muy claras y muy oscuras.'
-  - 'El test y el simulador de esta guía te dan una paleta probable; la prueba definitiva es la tela junto a la cara con luz natural.'
+  - 'El test y el probador de esta guía te dan una paleta probable; la prueba definitiva es la tela junto a la cara con luz natural.'
   - 'Tu paleta manda cerca de la cara; lejos de ella puedes llevar lo que quieras.'
 faq:
   - pregunta: '¿La colorimetría es una ciencia exacta?'
@@ -35,7 +35,8 @@ import EscalaPiel from '@/components/estilo/EscalaPiel.astro';
 import Metales from '@/components/estilo/Metales.astro';
 import PaletasEstacion from '@/components/estilo/PaletasEstacion.astro';
 import RuedaTemperatura from '@/components/estilo/RuedaTemperatura.astro';
-import SimuladorTelas from '@/components/estilo/SimuladorTelas.astro';
+import FlorEstaciones from '@/components/estilo/FlorEstaciones.astro';
+import Probador from '@/components/estilo/Probador.astro';
 import TelaAnimada from '@/components/estilo/TelaAnimada.astro';
 import TestColor from '@/components/estilo/TestColor.astro';
 
@@ -116,9 +117,9 @@ Con un color que te favorece, la piel se ve más uniforme, las ojeras se suaviza
 
 Puedes hacerlo en casa con ropa, pañuelos o incluso toallas de colores. Hazlo de día, junto a una ventana, sin maquillaje y con el pelo recogido o tapado. Compara siempre de dos en dos: es mucho más fácil decidir entre dos telas que juzgar una sola.
 
-Mientras tanto, el simulador te deja jugar con la idea: elige un tono de piel, su subtono y una tela de cualquiera de las doce paletas.
+Mientras tanto, el probador te deja jugar con la idea: elige piel, subtono, ojos y pelo, viste el retrato con una tela de cualquiera de las doce paletas y compárala con otra moviendo el divisor. Por defecto enfrenta un color de la paleta con uno de los que suelen ir mejor lejos de la cara.
 
-<SimuladorTelas />
+<Probador id="probador-color" modo="color" />
 
 ## Test: descubre tu paleta probable
 
@@ -134,9 +135,13 @@ El sistema de estaciones agrupa los coloridos por sus rasgos dominantes. **Prima
 
 Cada estación se divide en tres subtipos según el rasgo que más pesa. Así salen las doce paletas: primavera clara, cálida y brillante; verano claro, frío y suave; otoño suave, cálido y profundo; invierno profundo, frío y brillante. Las paletas vecinas se tocan: una primavera clara está muy cerca de un verano claro, y un otoño profundo, de un invierno profundo.
 
+La flor las ordena así: cada pétalo es una paleta, rayado con sus colores, y toca a sus vecinas. Elige uno para ver sus colores, sus neutros, sus metales y los que van mejor lejos de la cara.
+
+<FlorEstaciones id="flor-color" />
+
 Los colores concretos de cada paleta varían según quién las proponga. Las de esta guía siguen la convención más extendida de doce estaciones, y cada una incluye sus colores, sus neutros, sus metales y tres colores que suelen ir mejor lejos de la cara.
 
-Una idea importante antes de verlas: todas las estaciones incluyen pieles de todos los tonos. Esta es la escala de piel que usa el simulador, con sus cuatro subtonos.
+Una idea importante antes de verlas: todas las estaciones incluyen pieles de todos los tonos. Esta es la escala de piel que usa el probador, con sus cuatro subtonos.
 
 <EscalaPiel />
 
@@ -194,7 +199,7 @@ Durante mucho tiempo, los ejemplos de colorimetría se hicieron casi siempre con
 
 En pieles profundas, algunas pistas funcionan peor: las venas se ven menos y la piel rara vez se quema con el sol. Por eso conviene apoyarse más en el metal, en el blanco y, sobre todo, en la prueba de la tela. También ayuda fijarse en el matiz de la piel en zonas sin sol, como el interior del brazo.
 
-En el test, la pregunta del sol tiene una respuesta pensada para las pieles que casi nunca se queman, y no empuja hacia ningún lado. En el simulador, la escala llega hasta los tonos más profundos, con sus cuatro subtonos, para que puedas probar cualquier paleta sobre una piel parecida a la tuya.
+En el test, la pregunta del sol tiene una respuesta pensada para las pieles que casi nunca se queman, y no empuja hacia ningún lado. En el probador, la escala llega hasta los tonos más profundos, con sus cuatro subtonos, para que puedas probar cualquier paleta sobre una piel parecida a la tuya.
 
 ## Oro, plata u oro rosa: los metales
 

@@ -1,0 +1,1094 @@
+---
+// El probador: un retrato grande frente a un espejo de ratán donde la lectora elige piel,
+// ojos, pelo, corte, forma de cara y tela, y lo ve cambiar al momento. Puede comparar dos
+// telas con un divisor que se arrastra y, en la portada, pasa solo por retratos de toda la
+// escala de piel hasta que alguien lo toca. Sin JavaScript queda el primer retrato, quieto.
+import { contornoCara } from '@/estilo/figurin/cabeza';
+import { peinadoSvg } from '@/estilo/figurin/peinados';
+import { PALETAS, type SubtipoId } from '@/estilo/paletas';
+import { CORTE_IDS, CORTES } from '@/estilo/pelo';
+import { VARIABLES_RETRATO, estiloRetrato } from '@/estilo/retrato/colores';
+import {
+  conPaleta,
+  describir,
+  ESTADO_INICIAL,
+  OJOS,
+  PELOS,
+  variablesDe,
+  type EstadoProbador,
+} from '@/estilo/retrato/probador';
+import { retratoSvg } from '@/estilo/retrato/retrato';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import { SUBTONOS, TONOS_PIEL } from '@/estilo/tonos-piel';
+
+type Pestana = 'piel' | 'pelo' | 'cara' | 'tela';
+type Props = {
+  id: string;
+  /** Qué se enseña primero: «color» abre la tela y compara dos telas. */
+  modo?: 'completo' | 'color' | 'pelo' | 'cara';
+  /** Pasar solo por varios retratos mientras nadie lo toca (portada). */
+  recorrido?: boolean;
+  paleta?: SubtipoId;
+  class?: string;
+};
+const {
+  id,
+  modo = 'completo',
+  recorrido = false,
+  paleta: paletaInicial,
+  class: clase,
+} = Astro.props;
+
+const te = textosEstilo('es');
+const tp = te.probador;
+const estado: EstadoProbador = paletaInicial
+  ? conPaleta(ESTADO_INICIAL, paletaInicial)
+  : ESTADO_INICIAL;
+const comparar = modo === 'color';
+const { a, b } = variablesDe(estado);
+const soloTela = (c: typeof b) =>
+  `--tela-luz: ${c['--tela-luz']}; --tela: ${c['--tela']}; --tela-sombra: ${c['--tela-sombra']}`;
+const primera: Pestana =
+  modo === 'color' ? 'tela' : modo === 'pelo' ? 'pelo' : modo === 'cara' ? 'cara' : 'piel';
+const pestanas: Pestana[] = ['piel', 'pelo', 'cara', 'tela'];
+const svg = (sufijo: string) =>
+  retratoSvg({
+    forma: estado.forma,
+    corte: estado.corte,
+    id: `${id}-${sufijo}`,
+    titulo: tp.retrato,
+  });
+const nombreHex = (hex: string) =>
+  PALETAS.flatMap((p) => [...p.colores, ...p.neutros, ...p.evitar]).find((c) => c.hex === hex)
+    ?.nombre ?? '';
+
+// Las variables de color se registran para que el navegador anime el paso de un color a otro.
+const propiedades = VARIABLES_RETRATO.map(
+  (v) => `@property ${v} { syntax: '<color>'; inherits: true; initial-value: #808080; }`,
+).join('\n');
+const transicion = VARIABLES_RETRATO.map((v) => `${v} 0.8s ease`).join(', ');
+const cssGlobal = `${propiedades}
+.probador [data-lienzo], .probador .capa-b { transition: ${transicion}; }
+@media (prefers-reduced-motion: reduce) { .probador [data-lienzo], .probador .capa-b { transition: none; } }`;
+
+const enArco = (ang: number) =>
+  `${(22 + 21 * Math.cos(ang)).toFixed(1)} ${(23 + 21 * Math.sin(ang)).toFixed(1)}`;
+/** Abanico de los cinco primeros colores de una paleta, para su botón. */
+const abanico = (colores: { hex: string }[]) => {
+  const k = 5;
+  return `<svg viewBox="0 0 44 24" aria-hidden="true">${colores
+    .slice(0, k)
+    .map((c, i) => {
+      const a0 = Math.PI + (i * Math.PI) / k;
+      const a1 = Math.PI + ((i + 1) * Math.PI) / k;
+      const p = enArco;
+      return `<path d="M22 23L${p(a0)}A21 21 0 0 1 ${p(a1)}Z" fill="${c.hex}" stroke="#fbf4ef" stroke-width=".8"/>`;
+    })
+    .join('')}</svg>`;
+};
+const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((e) => ({
+  id: e,
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e),
+}));
+---
+
+<style is:global set:html={cssGlobal}></style>
+
+<section
+  id={id}
+  class:list={['probador not-prose', clase]}
+  data-probador
+  data-modo={modo}
+  data-recorrido={recorrido ? '' : undefined}
+  data-estado={JSON.stringify(estado)}
+  data-comparar={comparar ? '' : undefined}
+  aria-label={tp.titulo}
+>
+  <div class="rejilla-probador">
+    <div class="espejo-col">
+      <div class="lienzo" data-lienzo style={`${estiloRetrato(a)}; --corte: 50%`}>
+        <div class="juego" data-juego>
+          <div class="capa capa-a" set:html={svg('a0')} />
+          <div class="capa capa-b" style={soloTela(b)} hidden={!comparar} set:html={svg('b0')} />
+        </div>
+        <div class="comparador" data-comparador hidden={!comparar}>
+          <span class="raya" aria-hidden="true">
+            <span class="tirador"></span>
+          </span>
+          <input type="range" min="8" max="92" value="50" data-divisor aria-label={tp.divisor} />
+          <span class="etiqueta izq" data-nombre-a>
+            {nombreHex(estado.tela)}
+          </span>
+          <span class="etiqueta der" data-nombre-b>
+            {nombreHex(estado.telaB)}
+          </span>
+        </div>
+      </div>
+      <div class="pie">
+        <p data-pie aria-live="polite">
+          {describir(estado)}
+        </p>
+        <button type="button" class="pausa" data-pausa hidden aria-label={tp.recorridoAria}>
+          <span data-pausa-texto>{tp.pausar}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mandos" data-mandos>
+      <div class="pestanas" role="tablist" aria-label={tp.titulo}>
+        {pestanas.map((p) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-pestana-${p}`}
+            aria-controls={`${id}-panel-${p}`}
+            aria-selected={p === primera ? 'true' : 'false'}
+            tabindex={p === primera ? 0 : -1}
+            data-pestana={p}
+          >
+            {tp.pestanas[p]}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`${id}-panel-piel`}
+        aria-labelledby={`${id}-pestana-piel`}
+        data-panel="piel"
+        hidden={primera !== 'piel'}
+      >
+        <fieldset>
+          <legend>{tp.tono}</legend>
+          <div class="fila">
+            {TONOS_PIEL.map((t) => (
+              <label class="muestra" title={t.nombre}>
+                <input
+                  type="radio"
+                  name={`${id}-tono`}
+                  data-campo="tono"
+                  value={t.id}
+                  checked={t.id === estado.tono}
+                />
+                <span style={`--c: ${t.base}`}>
+                  <span class="sr-only">{t.nombre}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{tp.subtono}</legend>
+          <div class="fila">
+            {SUBTONOS.map((s) => (
+              <label class="pastilla">
+                <input
+                  type="radio"
+                  name={`${id}-subtono`}
+                  data-campo="subtono"
+                  value={s}
+                  checked={s === estado.subtono}
+                />
+                <span>{te.subtonos[s]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{tp.ojos}</legend>
+          <div class="fila">
+            {OJOS.map((o) => (
+              <label class="muestra ojo" title={o.nombre}>
+                <input
+                  type="radio"
+                  name={`${id}-ojos`}
+                  data-campo="ojos"
+                  value={o.hex}
+                  checked={o.hex === estado.ojos}
+                />
+                <span style={`--c: ${o.hex}`}>
+                  <span class="sr-only">{o.nombre}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`${id}-panel-pelo`}
+        aria-labelledby={`${id}-pestana-pelo`}
+        data-panel="pelo"
+        hidden={primera !== 'pelo'}
+      >
+        <fieldset>
+          <legend>{tp.colorPelo}</legend>
+          <div class="fila">
+            {PELOS.map((p) => (
+              <label class="muestra" title={p.nombre}>
+                <input
+                  type="radio"
+                  name={`${id}-pelo`}
+                  data-campo="pelo"
+                  value={p.hex}
+                  checked={p.hex === estado.pelo}
+                />
+                <span style={`--c: ${p.hex}`}>
+                  <span class="sr-only">{p.nombre}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{tp.corte}</legend>
+          <div
+            class="rejilla iconos"
+            style={`--piel: ${a['--piel']}; --pelo: ${a['--pelo']}`}
+            data-iconos
+          >
+            {CORTE_IDS.map((c) => (
+              <label class="icono" title={CORTES[c].nombre}>
+                <input
+                  type="radio"
+                  name={`${id}-corte`}
+                  data-campo="corte"
+                  value={c}
+                  checked={c === estado.corte}
+                />
+                <span>
+                  <Fragment set:html={peinadoSvg(c, CORTES[c].nombre)} />
+                  <small>{CORTES[c].nombre}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`${id}-panel-cara`}
+        aria-labelledby={`${id}-pestana-cara`}
+        data-panel="cara"
+        hidden={primera !== 'cara'}
+      >
+        <fieldset>
+          <legend>{tp.forma}</legend>
+          <div class="rejilla iconos" style={`--piel: ${a['--piel']}`} data-iconos>
+            {FORMAS_CARA.map((f) => (
+              <label class="icono">
+                <input
+                  type="radio"
+                  name={`${id}-forma`}
+                  data-campo="forma"
+                  value={f}
+                  checked={f === estado.forma}
+                />
+                <span>
+                  <svg viewBox="-4 -4 108 138" aria-hidden="true">
+                    <path
+                      d={contornoCara(f)}
+                      style="fill: var(--piel)"
+                      stroke="#232b5e"
+                      stroke-width="2.5"
+                    />
+                  </svg>
+                  <small>{te.cara.nombres[f]}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`${id}-panel-tela`}
+        aria-labelledby={`${id}-pestana-tela`}
+        data-panel="tela"
+        hidden={primera !== 'tela'}
+      >
+        <fieldset>
+          <legend>{tp.paleta}</legend>
+          <div class="estaciones">
+            {estaciones.map((e) => (
+              <div class="estacion">
+                <span class="eyebrow">{e.nombre}</span>
+                {e.paletas.map((p) => (
+                  <label class="paleta">
+                    <input
+                      type="radio"
+                      name={`${id}-paleta`}
+                      data-campo="paleta"
+                      value={p.id}
+                      checked={p.id === estado.paleta}
+                    />
+                    <span>
+                      <Fragment set:html={abanico(p.colores)} />
+                      {p.nombre.replace(`${e.nombre} `, '')}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{tp.color}</legend>
+          {PALETAS.map((p) => (
+            <div class="colores" data-colores={p.id} hidden={p.id !== estado.paleta}>
+              <div class="fila">
+                {[...p.colores, ...p.neutros].map((c) => (
+                  <label class="muestra" title={c.nombre}>
+                    <input
+                      type="radio"
+                      name={`${id}-tela`}
+                      data-campo="tela"
+                      value={c.hex}
+                      checked={p.id === estado.paleta && c.hex === estado.tela}
+                    />
+                    <span style={`--c: ${c.hex}`}>
+                      <span class="sr-only">{c.nombre}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p class="lejos-titulo">{tp.lejos}</p>
+              <div class="fila">
+                {p.evitar.map((c) => (
+                  <label class="muestra lejos" title={c.nombre}>
+                    <input type="radio" name={`${id}-tela`} data-campo="tela" value={c.hex} />
+                    <span style={`--c: ${c.hex}`}>
+                      <span class="sr-only">{c.nombre}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </fieldset>
+        <label class="interruptor">
+          <input type="checkbox" data-campo="comparar" checked={comparar} />
+          <span>{tp.comparar}</span>
+        </label>
+        <fieldset class="lado" data-lado hidden={!comparar}>
+          <legend>{tp.lado}</legend>
+          <div class="fila">
+            <label class="pastilla">
+              <input type="radio" name={`${id}-lado`} data-campo="lado" value="a" checked />
+              <span>{tp.izquierda}</span>
+            </label>
+            <label class="pastilla">
+              <input type="radio" name={`${id}-lado`} data-campo="lado" value="b" />
+              <span>{tp.derecha}</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
+  import { esSubtipo } from '@/estilo/paletas';
+  import { esCorte } from '@/estilo/pelo';
+  import {
+    aplicarFicha,
+    conPaleta,
+    describir,
+    nombreDe,
+    RECORRIDO,
+    variablesDe,
+    type EstadoProbador,
+  } from '@/estilo/retrato/probador';
+  import { retratoSvg } from '@/estilo/retrato/retrato';
+  import { esFormaCara } from '@/estilo/test-cara';
+  import { textosEstilo } from '@/estilo/textos';
+  import { SUBTONOS, type Subtono } from '@/estilo/tonos-piel';
+
+  const tp = textosEstilo('es').probador;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const PASO_MS = 4200;
+  const FUNDIDO_MS = 650;
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-probador]')) {
+    const id = raiz.id;
+    const lienzo = raiz.querySelector<HTMLElement>('[data-lienzo]');
+    const pie = raiz.querySelector<HTMLElement>('[data-pie]');
+    const mandos = raiz.querySelector<HTMLElement>('[data-mandos]');
+    if (!lienzo || !pie || !mandos) continue;
+    let estado = JSON.parse(raiz.dataset.estado ?? '{}') as EstadoProbador;
+    let comparar = raiz.hasAttribute('data-comparar');
+    let lado: 'a' | 'b' = 'a';
+    let n = 0;
+
+    const campos = (nombre: string) =>
+      raiz.querySelectorAll<HTMLInputElement>(`input[data-campo="${nombre}"]`);
+
+    const nuevoJuego = (e: EstadoProbador) => {
+      n += 1;
+      const juego = document.createElement('div');
+      juego.className = 'juego entrando';
+      juego.dataset.juego = '';
+      const capa = (k: string) => {
+        const d = document.createElement('div');
+        d.className = `capa capa-${k}`;
+        d.innerHTML = retratoSvg({
+          forma: e.forma,
+          corte: e.corte,
+          id: `${id}-${k}${n}`,
+          titulo: tp.retrato,
+        });
+        return d;
+      };
+      const b = capa('b');
+      b.hidden = !comparar;
+      juego.append(capa('a'), b);
+      return juego;
+    };
+
+    const pintar = (e: EstadoProbador) => {
+      const { a, b } = variablesDe(e);
+      for (const [k, v] of Object.entries(a)) lienzo.style.setProperty(k, v);
+      for (const capaB of lienzo.querySelectorAll<HTMLElement>('.capa-b')) {
+        for (const k of ['--tela-luz', '--tela', '--tela-sombra'] as const)
+          capaB.style.setProperty(k, b[k]);
+        capaB.hidden = !comparar;
+      }
+      for (const iconos of raiz.querySelectorAll<HTMLElement>('[data-iconos]')) {
+        iconos.style.setProperty('--piel', a['--piel']);
+        iconos.style.setProperty('--pelo', a['--pelo']);
+      }
+      const nombreA = raiz.querySelector('[data-nombre-a]');
+      const nombreB = raiz.querySelector('[data-nombre-b]');
+      if (nombreA) nombreA.textContent = nombreDe(e, e.tela);
+      if (nombreB) nombreB.textContent = nombreDe(e, e.telaB);
+      raiz.querySelector<HTMLElement>('[data-comparador]')?.toggleAttribute('hidden', !comparar);
+      raiz.querySelector<HTMLElement>('[data-lado]')?.toggleAttribute('hidden', !comparar);
+    };
+
+    /** Deja marcadas las opciones que corresponden al estado (tras el recorrido o la ficha). */
+    const sincronizar = (e: EstadoProbador) => {
+      const valores: Record<string, string> = {
+        tono: e.tono,
+        subtono: e.subtono,
+        ojos: e.ojos,
+        pelo: e.pelo,
+        corte: e.corte,
+        forma: e.forma,
+        paleta: e.paleta,
+      };
+      for (const [campo, valor] of Object.entries(valores)) {
+        for (const i of campos(campo)) i.checked = i.value === valor;
+      }
+      for (const g of raiz.querySelectorAll<HTMLElement>('[data-colores]')) {
+        g.hidden = g.dataset.colores !== e.paleta;
+      }
+      const activa = lado === 'b' && comparar ? e.telaB : e.tela;
+      for (const i of campos('tela')) {
+        i.checked = !i.closest<HTMLElement>('[data-colores]')?.hidden && i.value === activa;
+      }
+    };
+
+    const aplicar = (nuevo: EstadoProbador, { anunciar = true } = {}) => {
+      const cambiaForma = nuevo.forma !== estado.forma || nuevo.corte !== estado.corte;
+      if (cambiaForma) {
+        const viejo = lienzo.querySelector<HTMLElement>('[data-juego]:not(.saliendo)');
+        const juego = nuevoJuego(nuevo);
+        lienzo.insertBefore(juego, lienzo.querySelector('[data-comparador]'));
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => juego.classList.remove('entrando')),
+        );
+        if (viejo) {
+          viejo.classList.add('saliendo');
+          setTimeout(() => viejo.remove(), quieto.matches ? 0 : FUNDIDO_MS);
+        }
+      }
+      estado = nuevo;
+      pintar(nuevo);
+      sincronizar(nuevo);
+      if (anunciar) pie.textContent = describir(nuevo);
+    };
+
+    // Pestañas: clic o flechas.
+    const pestanas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-pestana]')];
+    const elegirPestana = (b: HTMLButtonElement, foco = false) => {
+      for (const p of pestanas) {
+        const si = p === b;
+        p.setAttribute('aria-selected', String(si));
+        p.tabIndex = si ? 0 : -1;
+        const panel = raiz.querySelector<HTMLElement>(`[data-panel="${p.dataset.pestana}"]`);
+        if (panel) panel.hidden = !si;
+      }
+      if (foco) b.focus();
+    };
+    for (const b of pestanas) {
+      b.addEventListener('click', () => elegirPestana(b));
+      b.addEventListener('keydown', (ev) => {
+        const i = pestanas.indexOf(b);
+        const paso = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        const siguiente = pestanas[(i + paso + pestanas.length) % pestanas.length];
+        if (paso && siguiente) {
+          ev.preventDefault();
+          elegirPestana(siguiente, true);
+        }
+      });
+    }
+
+    // Cambios de la lectora.
+    mandos.addEventListener('change', (ev) => {
+      const i = ev.target;
+      if (!(i instanceof HTMLInputElement)) return;
+      const v = i.value;
+      switch (i.dataset.campo) {
+        case 'tono':
+          return aplicar({ ...estado, tono: v });
+        case 'subtono':
+          return (
+            (SUBTONOS as readonly string[]).includes(v) &&
+            aplicar({ ...estado, subtono: v as Subtono })
+          );
+        case 'ojos':
+          return aplicar({ ...estado, ojos: v });
+        case 'pelo':
+          return aplicar({ ...estado, pelo: v });
+        case 'corte':
+          return esCorte(v) && aplicar({ ...estado, corte: v });
+        case 'forma':
+          return esFormaCara(v) && aplicar({ ...estado, forma: v });
+        case 'paleta':
+          return esSubtipo(v) && aplicar(conPaleta(estado, v));
+        case 'tela':
+          return aplicar(
+            lado === 'b' && comparar ? { ...estado, telaB: v } : { ...estado, tela: v },
+          );
+        case 'comparar':
+          comparar = i.checked;
+          if (!comparar) lado = 'a';
+          return aplicar(estado);
+        case 'lado':
+          lado = v === 'b' ? 'b' : 'a';
+          return sincronizar(estado);
+      }
+    });
+
+    // La flor de las estaciones (u otra herramienta) puede vestir el retrato con una paleta.
+    document.addEventListener('pcm:paleta', (ev) => {
+      const v = ev instanceof CustomEvent ? ev.detail : undefined;
+      if (esSubtipo(v)) {
+        raiz.dispatchEvent(new Event('pcm:tocado'));
+        aplicar(conPaleta(estado, v));
+      }
+    });
+
+    // Divisor del comparador.
+    const divisor = raiz.querySelector<HTMLInputElement>('[data-divisor]');
+    divisor?.addEventListener('input', () =>
+      lienzo.style.setProperty('--corte', `${divisor.value}%`),
+    );
+
+    // Lo guardado en la ficha manda; si no hay ficha, la portada pasa sola por varios retratos.
+    const ficha = fichaGuardada();
+    if (ficha && (ficha.subtipo || ficha.forma)) {
+      aplicar(aplicarFicha(estado, ficha));
+    } else if (raiz.hasAttribute('data-recorrido') && !quieto.matches) {
+      const boton = raiz.querySelector<HTMLButtonElement>('[data-pausa]');
+      const texto = raiz.querySelector<HTMLElement>('[data-pausa-texto]');
+      let k = 0;
+      let reloj: number | undefined;
+      let visible = true;
+      let pausado = false;
+      let terminado = false;
+      const parar = () => {
+        clearInterval(reloj);
+        reloj = undefined;
+      };
+      const seguir = () => {
+        if (reloj || pausado || terminado || !visible) return;
+        reloj = window.setInterval(() => {
+          k = (k + 1) % RECORRIDO.length;
+          const r = RECORRIDO[k];
+          if (r) aplicar(r, { anunciar: false });
+          pie.textContent = describir(estado);
+        }, PASO_MS);
+      };
+      const terminar = () => {
+        terminado = true;
+        parar();
+        if (boton) boton.hidden = true;
+      };
+      if (boton) {
+        boton.hidden = false;
+        boton.addEventListener('click', () => {
+          pausado = !pausado;
+          if (texto) texto.textContent = pausado ? tp.seguir : tp.pausar;
+          if (pausado) parar();
+          else seguir();
+        });
+      }
+      raiz.addEventListener('pcm:tocado', terminar, { once: true });
+      for (const tipo of ['pointerdown', 'keydown'] as const) {
+        mandos.addEventListener(tipo, terminar, { once: true });
+      }
+      divisor?.addEventListener('pointerdown', terminar, { once: true });
+      new IntersectionObserver(([entrada]) => {
+        visible = Boolean(entrada?.isIntersecting);
+        raiz.toggleAttribute('data-fuera', !visible);
+        if (visible) seguir();
+        else parar();
+      }).observe(raiz);
+    }
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .probador {
+    container-type: inline-size;
+    margin-block: 3rem;
+  }
+  .rejilla-probador {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  @container (min-width: 46rem) {
+    .rejilla-probador {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+    .espejo-col {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .lienzo {
+    position: relative;
+    aspect-ratio: 276 / 408;
+    max-height: 78vh;
+    margin-inline: auto;
+    filter: drop-shadow(0 24px 30px color-mix(in oklab, var(--color-ciruela) 18%, transparent));
+  }
+  .juego,
+  .capa {
+    position: absolute;
+    inset: 0;
+  }
+  .juego {
+    transition:
+      opacity 0.65s ease,
+      transform 0.65s ease;
+  }
+  .juego.entrando {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  .juego.saliendo {
+    opacity: 0;
+  }
+  .capa :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .capa-b {
+    clip-path: inset(0 0 0 var(--corte));
+  }
+  .comparador {
+    position: absolute;
+    inset: 0;
+  }
+  .comparador input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .raya {
+    position: absolute;
+    top: 9%;
+    bottom: 0;
+    left: var(--corte);
+    width: 2px;
+    translate: -1px 0;
+    background: var(--color-lienzo);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-indigo) 35%, transparent);
+    pointer-events: none;
+  }
+  .tirador {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.6rem;
+    height: 2.6rem;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: var(--color-lienzo);
+    border: 2px solid var(--color-indigo);
+    box-shadow: 0 6px 16px color-mix(in oklab, var(--color-indigo) 30%, transparent);
+  }
+  .tirador::before,
+  .tirador::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-block: 6px solid transparent;
+    translate: 0 -50%;
+  }
+  .tirador::before {
+    left: 0.45rem;
+    border-right: 7px solid var(--color-indigo);
+  }
+  .tirador::after {
+    right: 0.45rem;
+    border-left: 7px solid var(--color-indigo);
+  }
+  .comparador:focus-within .tirador {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .etiqueta {
+    position: absolute;
+    bottom: 4%;
+    max-width: 42%;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-lienzo) 88%, transparent);
+    color: var(--color-indigo);
+    font-size: 0.8rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .etiqueta.izq {
+    left: 9%;
+  }
+  .etiqueta.der {
+    right: 9%;
+  }
+  .pie {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1rem;
+    text-align: center;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+    font-size: 0.95rem;
+  }
+  .pausa {
+    flex: none;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 30%, transparent);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .pausa:hover {
+    border-color: var(--color-indigo);
+  }
+
+  .mandos {
+    border-radius: 2rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 18%, transparent);
+    padding: clamp(1rem, 3vw, 1.75rem);
+  }
+  .probador:not([data-listo]) .mandos {
+    display: none;
+  }
+  .pestanas {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: var(--color-arena-claro);
+    margin-bottom: 1.25rem;
+  }
+  .pestanas button {
+    flex: 1;
+    padding: 0.55rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .pestanas button[aria-selected='true'] {
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .pestanas button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  fieldset + fieldset,
+  fieldset + .interruptor,
+  .interruptor + fieldset {
+    margin-top: 1.25rem;
+  }
+  legend {
+    margin-bottom: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  input[type='radio'],
+  input[type='checkbox'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .muestra span {
+    display: block;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    background: var(--c);
+    box-shadow:
+      inset 0 -6px 10px rgb(0 0 0 / 0.14),
+      inset 0 4px 8px rgb(255 255 255 / 0.25),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 18%, transparent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .muestra:hover span {
+    transform: scale(1.1);
+  }
+  .muestra.ojo span {
+    background: radial-gradient(circle at 50% 50%, #120a08 0 22%, var(--c) 24% 62%, #fbf5ef 64%);
+  }
+  .muestra.lejos span {
+    position: relative;
+    opacity: 0.85;
+  }
+  .muestra.lejos span::after {
+    content: '';
+    position: absolute;
+    inset: 45% -8%;
+    background: var(--color-lienzo);
+    rotate: -40deg;
+    height: 2px;
+    opacity: 0.85;
+  }
+  .lejos-titulo {
+    margin: 0.9rem 0 0.45rem;
+    font-size: 0.8rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  :checked + span {
+    outline: 2.5px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  :focus-visible + span {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .pastilla span,
+  .paleta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .pastilla :checked + span,
+  .paleta :checked + span {
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    border-color: var(--color-indigo);
+    outline: none;
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+    gap: 0.5rem;
+  }
+  .icono span {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.35rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 14%, transparent);
+    background: var(--color-arena-claro);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+    transition: transform 0.15s;
+  }
+  .icono:hover span {
+    transform: translateY(-2px);
+  }
+  .icono :global(svg) {
+    width: 3.2rem;
+    height: 3.6rem;
+  }
+  .icono small {
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .icono :checked + span {
+    background: var(--color-lienzo);
+    border-color: var(--color-indigo);
+  }
+  .estaciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .estacion {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+  .estacion .eyebrow {
+    font-size: 0.72rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .paleta span {
+    width: 100%;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    font-size: 0.82rem;
+  }
+  .paleta :global(svg) {
+    width: 2.2rem;
+    flex: none;
+  }
+  .interruptor {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .interruptor span::before {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    width: 2.6rem;
+    height: 1.5rem;
+    margin-right: 0.6rem;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 0.75rem 50%, var(--color-lienzo) 0.5rem, transparent 0.55rem),
+      color-mix(in oklab, var(--color-indigo) 30%, transparent);
+    transition: background 0.2s;
+  }
+  .interruptor :checked + span::before {
+    background:
+      radial-gradient(circle at 1.85rem 50%, var(--color-lienzo) 0.5rem, transparent 0.55rem),
+      var(--color-indigo);
+  }
+  .interruptor :checked + span {
+    outline: none;
+  }
+</style>
+
+<style is:global>
+  .probador .r-pampa {
+    animation: r-mecer 7s ease-in-out infinite alternate;
+    animation-delay: var(--retraso, 0s);
+  }
+  .probador .r-pendiente {
+    animation: r-pendulo 3.2s ease-in-out infinite alternate;
+    animation-delay: var(--retraso, 0s);
+  }
+  .probador .r-sol {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: r-girar 40s linear infinite;
+  }
+  .probador .r-rayos {
+    animation: r-luz 11s ease-in-out infinite alternate;
+  }
+  .probador .r-cristal {
+    animation: r-brillo 9s ease-in-out infinite;
+  }
+  .probador .r-tela {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: r-respirar 5.5s ease-in-out infinite alternate;
+  }
+  .probador[data-fuera] svg * {
+    animation-play-state: paused;
+  }
+  @keyframes r-mecer {
+    from {
+      rotate: -2.5deg;
+    }
+    to {
+      rotate: 2.5deg;
+    }
+  }
+  @keyframes r-pendulo {
+    from {
+      rotate: -7deg;
+    }
+    to {
+      rotate: 7deg;
+    }
+  }
+  @keyframes r-girar {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes r-luz {
+    from {
+      opacity: 0.6;
+      translate: -8px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 8px 0;
+    }
+  }
+  @keyframes r-brillo {
+    0%,
+    55% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    65% {
+      opacity: 1;
+    }
+    100% {
+      translate: 320px 0;
+      opacity: 0;
+    }
+  }
+  @keyframes r-respirar {
+    from {
+      scale: 1 1;
+    }
+    to {
+      scale: 1.006 1.012;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .probador svg * {
+      animation: none !important;
+    }
+  }
+</style>

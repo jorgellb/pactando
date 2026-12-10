@@ -1,6 +1,6 @@
 // Las 12 paletas de la colorimetría por estaciones, en su versión más extendida.
 // Es una convención de estilismo, no una ciencia: los colores concretos son una selección de
-// la revista. Una sola fuente de verdad para guía, test, simulador, rueda de armonías y ficha.
+// la revista. Una sola fuente de verdad para guía, test, probador, rueda de armonías y ficha.
 import type { Hex } from './color.ts';
 
 export type Estacion = 'primavera' | 'verano' | 'otono' | 'invierno';

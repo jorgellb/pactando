@@ -1,5 +1,5 @@
 // Gráficos de la guía de colorimetría, como cadenas SVG generadas en build a partir de los
-// mismos datos que usan el test y el simulador (paletas, escala de piel, metales).
+// mismos datos que usan el test y el probador (paletas, escala de piel, metales).
 import { aOklab, deOklab, rotarTono, type Hex } from '../color.ts';
 import { colorDe, DEGRADADO_METAL, type Metal } from '../paletas.ts';
 import { textosEstilo } from '../textos.ts';

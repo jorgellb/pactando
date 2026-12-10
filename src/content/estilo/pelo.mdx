@@ -31,6 +31,7 @@ draft: false
 import CortesPorCara from '@/components/estilo/CortesPorCara.astro';
 import FichaCorte from '@/components/estilo/FichaCorte.astro';
 import FlequilloVolumen from '@/components/estilo/FlequilloVolumen.astro';
+import Probador from '@/components/estilo/Probador.astro';
 import RecomendadorPelo from '@/components/estilo/RecomendadorPelo.astro';
 import TonosPelo from '@/components/estilo/TonosPelo.astro';
 
@@ -89,6 +90,10 @@ El corte de pelo sigue la misma lógica que los escotes, los pendientes y las ga
 Estos son tres cortes que suelen favorecer a cada forma de cara, dibujados sobre ella, y los que suelen favorecerle menos.
 
 <CortesPorCara />
+
+Y si quieres verlo con color, piel y forma de cara a la vez, pruébalo en el espejo: cambia el corte, el color de pelo y la forma de la cara, y mira cómo cambia el conjunto.
+
+<Probador id="probador-pelo" modo="pelo" />
 
 ## Qué hace cada largo
 

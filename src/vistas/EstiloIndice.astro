@@ -2,6 +2,9 @@
 // Portada de «Estilo personal»: la lámina del tocador, la ficha de estilo de la lectora y las
 // cinco guías en su orden de lectura.
 import FichaEstilo from '@/components/estilo/FichaEstilo.astro';
+import FlorEstaciones from '@/components/estilo/FlorEstaciones.astro';
+import Probador from '@/components/estilo/Probador.astro';
+import VinetaGuia from '@/components/estilo/VinetaGuia.astro';
 import Lamina from '@/components/Lamina.astro';
 import { ogDe } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
@@ -26,19 +29,44 @@ const guias = await getGuiasEstilo();
     llevarte una ficha de estilo que es solo tuya.
   </p>
   <Lamina slot="figura" lang="es" figura="estilo-personal" class="lg:col-span-6" />
+  <section class="mt-6 mb-20" aria-labelledby="probador-titulo">
+    <p class="eyebrow text-ciruela">{te.probador.titulo}</p>
+    <h2
+      id="probador-titulo"
+      class="mt-2 max-w-3xl font-display text-4xl leading-tight font-medium md:text-5xl"
+    >
+      Pruébate <span class="italica-wonk text-ciruela">colores, cortes</span> y formas antes de leer
+      nada
+    </h2>
+    <p class="mt-4 max-w-2xl text-lg text-indigo/80">{te.probador.entradilla}</p>
+    <Probador id="probador-portada" recorrido class="mt-10" />
+  </section>
+  <section class="mb-24" aria-labelledby="flor-titulo">
+    <p class="eyebrow text-ciruela">Colorimetría</p>
+    <h2
+      id="flor-titulo"
+      class="mt-2 max-w-3xl font-display text-4xl leading-tight font-medium md:text-5xl"
+    >
+      Doce paletas, <span class="italica-wonk text-ciruela">una flor</span>
+    </h2>
+    <FlorEstaciones id="flor-portada" guia={guiaEstiloUrl('colorimetria')} class="mt-10" />
+  </section>
   <FichaEstilo />
   <ol class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
     {guias.map((g) => (
       <li>
         <a
           href={guiaEstiloUrl(g)}
-          class="group block h-full rounded-[2rem] border border-indigo/15 bg-lienzo p-7 transition-colors hover:border-ciruela"
+          class="group block h-full rounded-[2rem] border border-indigo/15 bg-lienzo p-4 pb-7 transition-colors hover:border-ciruela"
         >
-          <span class="eyebrow text-ciruela">
+          <VinetaGuia guia={g.id} />
+          <span class="eyebrow mt-6 block px-3 text-ciruela">
             {te.seccion} · {g.data.orden} / 5
           </span>
-          <span class="mt-3 block font-display text-2xl group-hover:underline">{g.data.title}</span>
-          <span class="mt-3 block text-indigo/75">{g.data.description}</span>
+          <span class="mt-3 block px-3 font-display text-2xl group-hover:underline">
+            {g.data.title}
+          </span>
+          <span class="mt-3 block px-3 text-indigo/75">{g.data.description}</span>
         </a>
       </li>
     ))}

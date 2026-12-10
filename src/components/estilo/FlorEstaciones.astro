@@ -1,0 +1,405 @@
+---
+// La flor de las estaciones: doce pétalos, uno por paleta, que se abren al entrar en pantalla.
+// Al elegir uno se despliega su paleta en cintas de tela y, si hay un probador en la página,
+// se puede vestir el retrato con ella.
+import { DEGRADADO_METAL, PALETAS, type SubtipoId } from '@/estilo/paletas';
+import { florSvg, ORDEN_FLOR } from '@/estilo/retrato/flor';
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { id: string; elegida?: SubtipoId; guia?: string; class?: string };
+const { id, elegida = 'otono-calido', guia, class: clase } = Astro.props;
+const te = textosEstilo('es');
+const tf = te.flor;
+const porId = new Map(PALETAS.map((p) => [p.id, p]));
+---
+
+<section id={id} class:list={['flor-caja not-prose', clase]} data-flor aria-label={tf.titulo}>
+  <div class="flor-estaciones">
+    <div class="flor-lienzo" data-lienzo-flor>
+      <Fragment set:html={florSvg({ id, titulo: tf.titulo, elegida })} />
+    </div>
+
+    <div class="detalle">
+      {ORDEN_FLOR.map((pid) => {
+        const p = porId.get(pid);
+        if (!p) return null;
+        return (
+          <article
+            class="ficha-paleta"
+            data-detalle={pid}
+            hidden={pid !== elegida}
+            aria-live="polite"
+          >
+            <p class="eyebrow text-ciruela">{te.estaciones[p.estacion]}</p>
+            <h3 class="mt-2 font-display text-4xl leading-tight font-medium">{p.nombre}</h3>
+            <p class="mt-3 text-lg text-indigo/80">{te.descripciones[pid]}</p>
+            <ul class="cintas" aria-label={te.paleta.colores}>
+              {p.colores.map((c, i) => (
+                <li
+                  style={`--c: ${c.hex}; --i: ${i}; --largo: ${78 + ((i * 37) % 5) * 9}%`}
+                  title={c.nombre}
+                >
+                  <span class="sr-only">{c.nombre}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="pie-paleta">
+              <div>
+                <p class="mini">{te.paleta.neutros}</p>
+                <ul class="botones">
+                  {p.neutros.map((c) => (
+                    <li style={`--c: ${c.hex}`} title={c.nombre}>
+                      <span class="sr-only">{c.nombre}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p class="mini">{te.paleta.metales}</p>
+                <ul class="botones">
+                  {p.metales.map((m) => (
+                    <li
+                      class="metal"
+                      style={`--a: ${DEGRADADO_METAL[m][1]}; --b: ${DEGRADADO_METAL[m][0]}`}
+                      title={te.metales[m]}
+                    >
+                      <span class="sr-only">{te.metales[m]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p class="mini">{te.paleta.evitar}</p>
+                <ul class="botones lejos">
+                  {p.evitar.map((c) => (
+                    <li style={`--c: ${c.hex}`} title={c.nombre}>
+                      <span class="sr-only">{c.nombre}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+      <p class="ayuda">{tf.ayuda}</p>
+      <div class="acciones">
+        <button type="button" class="boton-principal" data-probar hidden>
+          {tf.probar}
+        </button>
+        {guia && (
+          <a class="enlace" href={guia}>
+            {tf.guia} →
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-flor]')) {
+    const petalos = [...raiz.querySelectorAll<SVGGElement>('.petalo')];
+    let elegida =
+      petalos.find((p) => p.getAttribute('aria-checked') === 'true')?.dataset.paleta ?? '';
+
+    const elegir = (p: SVGGElement, foco = false) => {
+      elegida = p.dataset.paleta ?? '';
+      for (const q of petalos) {
+        const si = q === p;
+        q.setAttribute('aria-checked', String(si));
+        q.setAttribute('tabindex', si ? '0' : '-1');
+      }
+      for (const d of raiz.querySelectorAll<HTMLElement>('[data-detalle]')) {
+        d.hidden = d.dataset.detalle !== elegida;
+      }
+      if (foco) p.focus();
+    };
+
+    for (const p of petalos) {
+      p.addEventListener('click', () => elegir(p));
+      p.addEventListener('keydown', (ev) => {
+        const i = petalos.indexOf(p);
+        const paso = ['ArrowRight', 'ArrowDown'].includes(ev.key)
+          ? 1
+          : ['ArrowLeft', 'ArrowUp'].includes(ev.key)
+            ? -1
+            : 0;
+        if (paso) {
+          ev.preventDefault();
+          const q = petalos[(i + paso + petalos.length) % petalos.length];
+          if (q) elegir(q, true);
+        } else if (ev.key === ' ' || ev.key === 'Enter') {
+          ev.preventDefault();
+          elegir(p);
+        }
+      });
+    }
+
+    // «Probarla en el espejo» solo si hay un probador en la página.
+    const probador = document.querySelector<HTMLElement>('[data-probador]');
+    const probar = raiz.querySelector<HTMLButtonElement>('[data-probar]');
+    if (probador && probar) {
+      probar.hidden = false;
+      probar.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('pcm:paleta', { detail: elegida }));
+        probador.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+
+    // La flor se abre cuando entra en pantalla.
+    const lienzo = raiz.querySelector<HTMLElement>('[data-lienzo-flor]');
+    if (lienzo && !quieto.matches) {
+      lienzo.classList.add('cerrada');
+      new IntersectionObserver(
+        ([e], obs) => {
+          if (!e?.isIntersecting) return;
+          lienzo.classList.remove('cerrada');
+          lienzo.classList.add('abriendo');
+          obs.disconnect();
+        },
+        { threshold: 0.3 },
+      ).observe(lienzo);
+    }
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .flor-caja {
+    container-type: inline-size;
+    margin-block: 3rem;
+  }
+  .flor-estaciones {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+  @container (min-width: 52rem) {
+    .flor-estaciones {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+  .flor-lienzo {
+    max-width: 44rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .flor-lienzo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+  .flor-lienzo :global(.anillo) {
+    stroke: color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    stroke-width: 1.2;
+    stroke-dasharray: 2 7;
+  }
+  .flor-lienzo :global(.estacion) {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    fill: var(--color-ciruela);
+  }
+  .flor-lienzo :global(.nombre) {
+    font-size: 17px;
+    font-weight: 600;
+    fill: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+    transition: fill 0.2s;
+  }
+  .flor-lienzo :global(.petalo) {
+    cursor: pointer;
+    outline: none;
+  }
+  .flor-lienzo :global(.forma) {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.3s;
+  }
+  .flor-lienzo :global(.borde) {
+    stroke: var(--color-lienzo);
+    stroke-width: 3;
+  }
+  .flor-lienzo :global(.petalo:hover .forma),
+  .flor-lienzo :global(.petalo:focus-visible .forma) {
+    transform: translateX(8px);
+  }
+  .flor-lienzo :global(.petalo[aria-checked='true'] .forma) {
+    transform: translateX(14px) scale(1.02);
+  }
+  .flor-lienzo :global(.petalo[aria-checked='true'] .borde) {
+    stroke: var(--color-indigo);
+    stroke-width: 3.5;
+  }
+  .flor-lienzo :global(.petalo:focus-visible .borde) {
+    stroke: var(--color-azafran);
+    stroke-width: 5;
+  }
+  .flor-lienzo :global(.petalo[aria-checked='true'] .nombre) {
+    fill: var(--color-indigo);
+    font-weight: 800;
+  }
+  .flor-lienzo :global(.disco) {
+    fill: var(--color-lienzo);
+    stroke: var(--color-indigo);
+    stroke-width: 2;
+  }
+  .flor-lienzo :global(.mandala) {
+    fill: var(--color-azafran);
+    opacity: 0.9;
+    animation: girar-flor 60s linear infinite;
+  }
+  .flor-lienzo :global(.boton) {
+    fill: var(--color-ciruela);
+  }
+  /* Apertura: los pétalos crecen desde el centro, uno tras otro. */
+  .flor-lienzo.cerrada :global(.forma) {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  .flor-lienzo.abriendo :global(.forma) {
+    animation: abrir-petalo 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+    animation-delay: calc(var(--i) * 75ms);
+  }
+  @keyframes abrir-petalo {
+    from {
+      transform: scale(0.1) rotate(-25deg);
+      opacity: 0;
+    }
+  }
+  @keyframes girar-flor {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .ficha-paleta[hidden] {
+    display: none;
+  }
+  .ficha-paleta {
+    animation: aparecer 0.45s ease both;
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  /* Cintas de tela: cuelgan de una barra y se mecen. */
+  .cintas {
+    display: flex;
+    gap: 0.4rem;
+    height: 11rem;
+    margin-top: 1.5rem;
+    padding-top: 0.6rem;
+    border-top: 5px solid #b28a55;
+    border-radius: 2px;
+  }
+  .cintas li {
+    flex: 1;
+    height: var(--largo);
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.16),
+        transparent 30%,
+        rgb(255 255 255 / 0.18) 55%,
+        transparent 75%,
+        rgb(0 0 0 / 0.12)
+      ),
+      var(--c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+    transform-origin: top center;
+    animation: mecer-cinta 3.8s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.45s);
+  }
+  @keyframes mecer-cinta {
+    from {
+      rotate: -2.2deg;
+    }
+    to {
+      rotate: 2.2deg;
+    }
+  }
+  .pie-paleta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    margin-top: 1.5rem;
+  }
+  .mini {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  .botones {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+  .botones li {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--c);
+    box-shadow:
+      inset 0 -4px 6px rgb(0 0 0 / 0.15),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 18%, transparent);
+  }
+  .botones li.metal {
+    background: radial-gradient(circle at 35% 30%, var(--a), var(--b));
+  }
+  .botones.lejos li {
+    position: relative;
+    opacity: 0.8;
+  }
+  .botones.lejos li::after {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 50%;
+    height: 2px;
+    background: var(--color-lienzo);
+    rotate: -40deg;
+  }
+  .ayuda {
+    margin-top: 1.75rem;
+    color: color-mix(in oklab, var(--color-indigo) 72%, transparent);
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: center;
+    margin-top: 1.25rem;
+  }
+  .boton-principal {
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    font-weight: 700;
+  }
+  .boton-principal:hover {
+    background: var(--color-ciruela);
+  }
+  .enlace {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-azafran);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cintas li,
+    .flor-lienzo :global(.mandala),
+    .ficha-paleta {
+      animation: none;
+    }
+  }
+</style>

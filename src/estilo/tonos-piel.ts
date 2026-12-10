@@ -1,4 +1,4 @@
-// Escala de tonos de piel para el simulador y los dibujos: de muy claro a muy oscuro, con
+// Escala de tonos de piel para el probador y los dibujos: de muy claro a muy oscuro, con
 // saltos parejos de claridad (OKLab L), y un desplazamiento de subtono sobre cada tono.
 import { aOklab, deOklab, type Hex } from './color.ts';
 
