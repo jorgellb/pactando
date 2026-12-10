@@ -10,6 +10,26 @@ const es = {
   guiaAnterior: 'Guía anterior',
   guiaSiguiente: 'Siguiente guía',
   volverAlApartado: 'Todas las guías de estilo personal',
+  // Una frase por eje para explicar el resultado del test de color: según el eje se incline
+  // hacia un lado (`pos`), hacia el otro (`neg`) o se quede en medio (`medio`).
+  motivosColor: {
+    temperatura: {
+      pos: 'Temperatura cálida: tus respuestas apuntan a un subtono dorado, melocotón o aceitunado.',
+      neg: 'Temperatura fría: tus respuestas apuntan a un subtono rosado o azulado.',
+      medio:
+        'Temperatura neutra: tus respuestas no se inclinan con claridad ni a cálido ni a frío.',
+    },
+    valor: {
+      pos: 'Claridad alta: el conjunto de tu piel y tu pelo es claro.',
+      neg: 'Claridad baja: el conjunto de tu piel y tu pelo es profundo.',
+      medio: 'Claridad media: tu colorido no es ni muy claro ni muy profundo.',
+    },
+    intensidad: {
+      pos: 'Intensidad alta: tus rasgos tienen contraste y nitidez, y aguantan colores vivos.',
+      neg: 'Intensidad baja: tus rasgos son suaves, con poco contraste, y piden colores empolvados.',
+      medio: 'Intensidad media: ni colores muy vivos ni muy apagados te sobran.',
+    },
+  },
   nombres: {
     'primavera-clara': 'Primavera clara',
     'primavera-calida': 'Primavera cálida',
