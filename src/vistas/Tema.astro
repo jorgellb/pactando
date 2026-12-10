@@ -7,7 +7,9 @@ import { IDIOMAS, type Idioma } from '@/i18n/idiomas';
 import { ogDe, ruta } from '@/i18n/rutas';
 import { ui } from '@/i18n/ui';
 import Base from '@/layouts/Base.astro';
+import { textosEstilo } from '@/estilo/textos';
 import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
+import { GUIA_POR_TEMA, getGuiasEstilo, guiaEstiloUrl } from '@/lib/estilo';
 import {
   abs,
   breadcrumbSchema,
@@ -27,6 +29,10 @@ const articulos = todos.filter((a) => a.data.tema === tema.clave);
 const claves = new Set(articulos.flatMap((a) => a.data.terminos.map((x) => x.id)));
 const terminos = (await getTerminos(lang)).filter((x) => claves.has(x.data.original ?? x.id));
 const otrosTemas = temasDe(lang).filter((x) => x.clave !== tema.clave);
+// La guía de estilo personal relacionada con el tema (solo en español, si está publicada).
+const claveGuia = lang === 'es' ? GUIA_POR_TEMA[tema.clave] : undefined;
+const guia = claveGuia ? (await getGuiasEstilo()).find((g) => g.id === claveGuia) : undefined;
+const llamada = textosEstilo('es').llamadaTema;
 
 const path = temaUrl(lang, tema.clave);
 const url = abs(path);
@@ -99,6 +105,24 @@ const jsonLd = graph(
         <p class="text-xl">{t.preparandoTema}</p>
       )}
     </section>
+
+    {guia && (
+      <aside class="mt-20 grid gap-4 rounded-[2.5rem] bg-arena p-8 md:grid-cols-12 md:items-center md:p-12">
+        <div class="md:col-span-8">
+          <p class="eyebrow text-ciruela">{llamada.eyebrow}</p>
+          <p class="mt-3 font-display text-3xl font-medium md:text-4xl">{guia.data.title}</p>
+          <p class="mt-3 max-w-2xl text-lg text-indigo/80">{guia.data.description}</p>
+        </div>
+        <p class="md:col-span-4 md:text-right">
+          <a
+            href={guiaEstiloUrl(guia)}
+            class="inline-block rounded-full bg-ciruela px-6 py-3 font-semibold text-lienzo hover:bg-ciruela-claro"
+          >
+            {llamada.leer}
+          </a>
+        </p>
+      </aside>
+    )}
 
     {terminos.length > 0 && (
       <section

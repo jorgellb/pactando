@@ -1,0 +1,120 @@
+---
+// Estático: la regla 60-30-10 sobre una figura vestida (figurinSvg) y tres paletas de ejemplo
+// en barras con sus proporciones.
+import { nombrarColor } from '@/estilo/armonias';
+import { figurinSvg } from '@/estilo/figurin/prendas';
+import { textosEstilo } from '@/estilo/textos';
+
+const r = textosEstilo('es').combinar.regla;
+const [ejemplo] = r.ejemplos;
+const colores = ejemplo?.colores ?? ['#e8dccb', '#a0522d', '#c9a227'];
+const svg = figurinSvg({ titulo: r.alt, id: 'regla-603010', clase: 'w-full h-auto' });
+const estilo = `--c1:${colores[0]};--c2:${colores[1]};--c3:${colores[2]};--piel:#b07a55;--pelo:#2a1d17`;
+---
+
+<figure class="regla not-prose" style={estilo}>
+  <div class="figura">
+    <Fragment set:html={svg} />
+  </div>
+  <div>
+    <figcaption class="eyebrow text-ciruela">{r.titulo}</figcaption>
+    <ol class="partes">
+      {r.partes.map((p, i) => (
+        <li>
+          <span class="muestra" style={`background:var(--c${i + 1})`} aria-hidden="true"></span>
+          <span>
+            <strong>
+              {p.proporcion} % · {p.nombre}
+            </strong>
+            <span class="texto">{p.texto}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <ul class="ejemplos">
+      {r.ejemplos.map((e) => (
+        <li>
+          <span class="nombre">{e.nombre}</span>
+          <span
+            class="barra"
+            role="img"
+            aria-label={`${e.nombre}: ${e.colores.map(nombrarColor).join(', ').toLowerCase()}`}
+          >
+            {e.colores.map((c, i) => (
+              <span style={`background:${c};flex:${[60, 30, 10][i]}`}></span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</figure>
+
+<style>
+  .regla {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .regla {
+      grid-template-columns: 9rem 1fr;
+    }
+  }
+  .figura {
+    max-width: 9rem;
+    margin-inline: auto;
+  }
+  .partes {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+  }
+  .partes li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .muestra {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 0 1.5px rgb(35 43 94 / 0.4);
+  }
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .texto {
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .ejemplos {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+  }
+  .ejemplos li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .barra {
+    display: flex;
+    height: 1.4rem;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgb(35 43 94 / 0.3);
+  }
+</style>

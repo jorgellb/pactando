@@ -1,0 +1,88 @@
+---
+// Estático: tres estampados que comparten colores y cambian de escala: flores grandes, rayas
+// medianas y lunares pequeños.
+import { textosEstilo } from '@/estilo/textos';
+
+const e = textosEstilo('es').combinar.estampados;
+const FONDO = '#f3e6d6';
+const C1 = '#c25a3a';
+const C2 = '#3d4a2a';
+// Una flor de cinco pétalos.
+const flor = (x: number, y: number, r: number) =>
+  [0, 72, 144, 216, 288]
+    .map((a) => {
+      const rad = (a * Math.PI) / 180;
+      return `<ellipse cx="${(x + Math.sin(rad) * r * 0.55).toFixed(1)}" cy="${(y - Math.cos(rad) * r * 0.55).toFixed(1)}" rx="${(r * 0.36).toFixed(1)}" ry="${(r * 0.5).toFixed(1)}" transform="rotate(${a} ${(x + Math.sin(rad) * r * 0.55).toFixed(1)} ${(y - Math.cos(rad) * r * 0.55).toFixed(1)})" fill="${C1}"/>`;
+    })
+    .join('') + `<circle cx="${x}" cy="${y}" r="${(r * 0.22).toFixed(1)}" fill="${C2}"/>`;
+const grande = [flor(28, 30, 22), flor(78, 74, 24), flor(22, 96, 14)].join('');
+const mediano = [0, 1, 2, 3, 4, 5, 6]
+  .map((i) => `<rect x="${i * 16}" y="0" width="7" height="110" fill="${i % 2 ? C2 : C1}"/>`)
+  .join('');
+const pequeno = Array.from({ length: 6 }, (_, f) =>
+  Array.from(
+    { length: 6 },
+    (_, c) =>
+      `<circle cx="${c * 18 + (f % 2 ? 13 : 4)}" cy="${f * 18 + 9}" r="2.6" fill="${(f + c) % 3 ? C1 : C2}"/>`,
+  ).join(''),
+).join('');
+const muestras = [
+  { nombre: e.escalas.grande, svg: grande },
+  { nombre: e.escalas.mediano, svg: mediano },
+  { nombre: e.escalas.pequeno, svg: pequeno },
+];
+---
+
+<figure class="estampados not-prose">
+  <figcaption>
+    <span class="eyebrow text-ciruela">{e.titulo}</span>
+    <p>{e.leyenda}</p>
+  </figcaption>
+  <ul role="img" aria-label={e.alt}>
+    {muestras.map((m) => (
+      <li>
+        <svg viewBox="0 0 110 110" aria-hidden="true">
+          <rect width="110" height="110" fill={FONDO} />
+          <Fragment set:html={m.svg} />
+          <rect width="110" height="110" fill="none" stroke="#232b5e" stroke-width="1.5" rx="0" />
+        </svg>
+        <span>{m.nombre}</span>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .estampados {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  p {
+    margin-top: 0.5rem;
+    max-width: 40rem;
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  ul {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    list-style: none;
+    max-width: 30rem;
+  }
+  li {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+  svg {
+    width: 100%;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+</style>

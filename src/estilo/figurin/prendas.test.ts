@@ -48,3 +48,17 @@ const fondo = (s: string) =>
 test('los pendientes cuelgan más abajo cuanto más largos son', () => {
   assert.ok(fondo(pendienteSvg('largo', 'ovalada')) > fondo(pendienteSvg('boton', 'ovalada')));
 });
+
+test('figurín de conjunto: tres zonas 60/30/10 pintadas con --c1, --c2 y --c3', async () => {
+  const { figurinSvg } = await import('./prendas.ts');
+  const s = figurinSvg({ titulo: 'Conjunto', id: 'f' });
+  for (const [n, p] of [
+    [1, 60],
+    [2, 30],
+    [3, 10],
+  ] as const) {
+    assert.match(s, new RegExp(`data-proporcion="${p}"[^>]*var\\(--c${n}\\)`));
+  }
+  assert.match(s, /role="img"/);
+  assert.doesNotMatch(s, /NaN|undefined/);
+});

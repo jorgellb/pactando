@@ -1,0 +1,393 @@
+---
+// Herramienta: un color de partida (del círculo o de la paleta de la lectora), una de las
+// cuatro armonías y el resultado sobre el círculo (las agujas giran hasta cada color) y sobre
+// una figura vestida 60-30-10. Lógica: armonia, ajustarAPaleta y nombrarColor.
+import { ARMONIAS, HUES_CIRCULO } from '@/estilo/armonias';
+import { CENTRO, circuloSvg, R_MARCA } from '@/estilo/figurin/circulo';
+import { figurinSvg } from '@/estilo/figurin/prendas';
+import { PALETAS, type Estacion } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+import Herramienta from './Herramienta.astro';
+
+const te = textosEstilo('es');
+const tc = te.combinar;
+const tr = tc.rueda;
+const ESTACIONES: Estacion[] = ['primavera', 'verano', 'otono', 'invierno'];
+const rueda = circuloSvg({ titulo: tc.circuloTitulo, clase: 'w-full h-auto' });
+const figura = figurinSvg({ titulo: tr.alt, id: 'rueda-figurin', clase: 'w-full h-auto' });
+const agujas = [0, 1, 2]
+  .map(
+    (i) =>
+      `<g class="aguja" data-aguja="${i}"><path d="M${CENTRO} ${CENTRO}L${CENTRO} ${CENTRO - R_MARCA}" stroke="#232b5e" stroke-width="1.4"/><circle cx="${CENTRO}" cy="${CENTRO - R_MARCA}" r="${i === 0 ? 8 : 7}" stroke="#232b5e" stroke-width="1.8"/></g>`,
+  )
+  .join('');
+---
+
+<Herramienta id="rueda-armonias" titulo={tr.titulo}>
+  <form class="rueda-armonias" data-rueda-armonias novalidate>
+    <p class="intro">{tr.intro}</p>
+    <label class="campo">
+      <span class="etiqueta">{tr.paleta}</span>
+      <select name="paleta">
+        <option value="">{tr.sinPaleta}</option>
+        {ESTACIONES.map((e) => (
+          <optgroup label={te.estaciones[e]}>
+            {PALETAS.filter((p) => p.estacion === e).map((p) => (
+              <option value={p.id}>{p.nombre}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+    <fieldset>
+      <legend>{tr.base}</legend>
+      <div class="bases" data-bases>
+        {HUES_CIRCULO.map((c, i) => (
+          <label class="base" title={c.nombre}>
+            <input type="radio" name="base" value={c.hex} checked={i === 1} />
+            <span class="punto" style={`background:${c.hex}`}></span>
+            <span class="sr-only">{c.nombre}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{tr.armonia}</legend>
+      <div class="armonias">
+        {ARMONIAS.map((a, i) => (
+          <label class="armonia">
+            <input type="radio" name="armonia" value={a} checked={i === 1} />
+            <span>{tc.armonias[a].nombre}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="resultado" data-resultado>
+    <div class="graficos">
+      <div class="pila">
+        <Fragment set:html={rueda} />
+        <svg viewBox="0 0 120 120" class="encima" aria-hidden="true">
+          <path
+            class="union"
+            data-union
+            fill="none"
+            stroke="#232b5e"
+            stroke-width="1.2"
+            stroke-dasharray="3 3"
+          ></path>
+          <Fragment set:html={agujas} />
+        </svg>
+      </div>
+      <div class="figura" data-figura>
+        <Fragment set:html={figura} />
+      </div>
+    </div>
+    <div>
+      <h4>{tr.resultado}</h4>
+      <p class="descripcion" data-descripcion></p>
+      <ol class="colores" data-colores></ol>
+      <p class="ajustados" data-ajustados hidden></p>
+      <p class="orientativo">{tr.orientativo}</p>
+    </div>
+  </div>
+  <p slot="resultado" class="sr-only" data-anuncio></p>
+</Herramienta>
+
+<script>
+  import {
+    ajustarAPaleta,
+    armonia,
+    esArmonia,
+    HUES_CIRCULO,
+    nombrarColor,
+  } from '@/estilo/armonias';
+  import { posicionMarca, CENTRO } from '@/estilo/figurin/circulo';
+  import { esSubtipo, paleta } from '@/estilo/paletas';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tc = textosEstilo('es').combinar;
+  const tr = tc.rueda;
+
+  const punto = (angulo: number, r: number) => {
+    const rad = (angulo * Math.PI) / 180;
+    return `${(CENTRO + r * Math.sin(rad)).toFixed(1)} ${(CENTRO - r * Math.cos(rad)).toFixed(1)}`;
+  };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-rueda-armonias]')) {
+    const herramienta = form.closest<HTMLElement>('.herramienta');
+    const q = <T extends Element>(sel: string) => herramienta?.querySelector<T>(sel) ?? null;
+    const bases = q<HTMLElement>('[data-bases]');
+    const union = q<SVGPathElement>('[data-union]');
+    const figura = q<HTMLElement>('[data-figura]');
+    const lista = q<HTMLElement>('[data-colores]');
+    const descripcion = q<HTMLElement>('[data-descripcion]');
+    const ajustados = q<HTMLElement>('[data-ajustados]');
+    const anuncio = q<HTMLElement>('[data-anuncio]');
+    const agujas = [...(herramienta?.querySelectorAll<SVGGElement>('[data-aguja]') ?? [])];
+    // Ángulo acumulado de cada aguja: gira por el camino corto.
+    const angulos = agujas.map(() => 0);
+
+    const opcionesBase = (colores: readonly { nombre: string; hex: string }[]) => {
+      bases?.replaceChildren(
+        ...colores.map((c, i) => {
+          const label = document.createElement('label');
+          label.className = 'base';
+          label.title = c.nombre;
+          const input = Object.assign(document.createElement('input'), {
+            type: 'radio',
+            name: 'base',
+            value: c.hex,
+            checked: i === 0,
+          });
+          const muestra = document.createElement('span');
+          muestra.className = 'punto';
+          muestra.style.background = c.hex;
+          const nombre = Object.assign(document.createElement('span'), {
+            className: 'sr-only',
+            textContent: c.nombre,
+          });
+          label.append(input, muestra, nombre);
+          return label;
+        }),
+      );
+    };
+
+    const pintar = () => {
+      const datos = new FormData(form);
+      const id = datos.get('paleta');
+      const tipo = datos.get('armonia');
+      const base = String(datos.get('base') ?? '');
+      if (!esArmonia(tipo) || base === '') return;
+      const p = esSubtipo(id) ? paleta(id) : undefined;
+      const crudos = armonia(base, tipo);
+      const colores = p
+        ? ajustarAPaleta(crudos, p)
+        : crudos.map((hex) => ({ hex, nombre: nombrarColor(hex) }));
+      colores.forEach((c, i) => {
+        figura?.style.setProperty(`--c${i + 1}`, c.hex);
+        const aguja = agujas[i];
+        if (!aguja) return;
+        const { angulo, radio } = posicionMarca(c.hex);
+        const actual = angulos[i] ?? 0;
+        const delta = ((((angulo - actual) % 360) + 540) % 360) - 180;
+        angulos[i] = actual + delta;
+        aguja.style.transform = `rotate(${angulos[i]}deg)`;
+        aguja.querySelector('circle')?.setAttribute('fill', c.hex);
+        aguja.querySelector('circle')?.setAttribute('cy', String(CENTRO - radio));
+        aguja
+          .querySelector('path')
+          ?.setAttribute('d', `M${CENTRO} ${CENTRO}L${CENTRO} ${CENTRO - radio}`);
+      });
+      const puntos = colores.map((c) => {
+        const { angulo, radio } = posicionMarca(c.hex);
+        return punto(angulo, radio);
+      });
+      union?.setAttribute('d', `M${puntos.join('L')}${tipo === 'triada' ? 'Z' : ''}`);
+      lista?.replaceChildren(
+        ...colores.map((c, i) => {
+          const li = document.createElement('li');
+          const muestra = document.createElement('span');
+          muestra.className = 'muestra';
+          muestra.style.background = c.hex;
+          const texto = Object.assign(document.createElement('span'), {
+            textContent: `${tc.regla.partes[i]?.proporcion ?? ''} % · ${c.nombre}`,
+          });
+          li.append(muestra, texto);
+          return li;
+        }),
+      );
+      if (descripcion) descripcion.textContent = tc.armonias[tipo].descripcion;
+      if (ajustados) {
+        ajustados.hidden = !p;
+        ajustados.textContent = p ? tr.ajustados(p.nombre) : '';
+      }
+      if (anuncio) {
+        anuncio.textContent = tr.anuncio(
+          tc.armonias[tipo].nombre,
+          colores.map((c) => c.nombre.toLowerCase()).join(', '),
+        );
+      }
+    };
+
+    form.addEventListener('change', (e) => {
+      const objetivo = e.target;
+      if (objetivo instanceof HTMLSelectElement && objetivo.name === 'paleta') {
+        const id = objetivo.value;
+        opcionesBase(esSubtipo(id) ? paleta(id).colores : HUES_CIRCULO);
+      }
+      pintar();
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    pintar();
+    herramienta?.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 40rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .campo {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.4rem;
+    max-width: min(20rem, 100%);
+  }
+  .etiqueta,
+  legend {
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.9rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 28%, transparent);
+    background: white;
+    padding: 0.6rem 0.8rem;
+  }
+  select:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  fieldset {
+    margin-top: 1.25rem;
+  }
+  .bases {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .bases :global(.base) {
+    position: relative;
+    display: inline-grid;
+    cursor: pointer;
+  }
+  .bases :global(input),
+  .armonia input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .bases :global(.punto) {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px rgb(35 43 94 / 0.35);
+  }
+  .bases :global(input:checked + .punto) {
+    box-shadow:
+      0 0 0 2.5px var(--color-lienzo),
+      0 0 0 4.5px var(--color-indigo);
+  }
+  .bases :global(input:focus-visible + .punto) {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 5px;
+  }
+  .armonias {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .armonia {
+    position: relative;
+    cursor: pointer;
+  }
+  .armonia span {
+    display: inline-block;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-indigo);
+    padding: 0.45rem 1rem;
+    font-weight: 600;
+  }
+  .armonia input:checked + span {
+    background: var(--color-ciruela);
+    border-color: var(--color-ciruela);
+    color: var(--color-lienzo);
+  }
+  .armonia input:focus-visible + span {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .resultado {
+    margin-top: 2rem;
+    display: grid;
+    gap: 1.5rem 2rem;
+    align-items: center;
+    border-top: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding-top: 1.75rem;
+  }
+  @media (min-width: 44rem) {
+    .resultado {
+      grid-template-columns: auto 1fr;
+    }
+  }
+  .graficos {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .pila {
+    display: grid;
+    width: 11rem;
+  }
+  .pila > :global(svg) {
+    grid-area: 1 / 1;
+  }
+  .encima :global(.aguja) {
+    transform-origin: 60px 60px;
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .figura {
+    width: 5.5rem;
+  }
+  .figura :global([data-proporcion]) {
+    transition: fill 0.5s ease;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .descripcion {
+    margin-top: 0.3rem;
+    font-size: 0.94rem;
+  }
+  .colores {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.45rem;
+    list-style: none;
+  }
+  .colores :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .colores :global(.muestra) {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.5rem;
+    box-shadow: inset 0 0 0 1.5px rgb(35 43 94 / 0.35);
+  }
+  .ajustados,
+  .orientativo {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .encima :global(.aguja),
+    .figura :global([data-proporcion]) {
+      transition: none;
+    }
+  }
+</style>

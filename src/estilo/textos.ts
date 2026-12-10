@@ -3,6 +3,7 @@
 import type { Idioma } from '../i18n/idiomas.ts';
 import type { SubtipoId } from './paletas.ts';
 import type { Escote, Gafas, Pendiente } from './figurin/prendas.ts';
+import type { Armonia } from './armonias.ts';
 import type { CorteId, Textura } from './pelo.ts';
 import type { FormaCara, MedidasCara } from './test-cara.ts';
 import type { MedidasCuerpo, Silueta } from './test-cuerpo.ts';
@@ -211,6 +212,8 @@ const es = {
     } satisfies Record<PreguntaColorId, { enunciado: string; opciones: Record<string, string> }>,
   },
   herramienta: 'Herramienta',
+  /** Llamada a una guía desde un tema de la revista. */
+  llamadaTema: { eyebrow: 'Guía de estilo personal', leer: 'Leer la guía' },
   /** Forma de cara: nombres, cómo medirse, test y gráficos. */
   cara: {
     nombres: {
@@ -652,6 +655,73 @@ const es = {
       destacar: string;
     }
   >,
+  /** Combinar colores: círculo, armonías, 60-30-10, estampados y herramienta. */
+  combinar: {
+    armonias: {
+      monocromatica: {
+        nombre: 'Monocromática',
+        descripcion:
+          'Un solo color en varias luces, del más claro al más oscuro. Es elegante y alarga la figura.',
+      },
+      analoga: {
+        nombre: 'Análoga',
+        descripcion:
+          'Colores vecinos en el círculo. Combinan sin esfuerzo y dan un aire tranquilo.',
+      },
+      complementaria: {
+        nombre: 'Complementaria',
+        descripcion:
+          'Dos colores opuestos, el máximo contraste. Funciona mejor con uno de protagonista y un neutro que los calme.',
+      },
+      triada: {
+        nombre: 'Tríada',
+        descripcion:
+          'Tres colores a la misma distancia en el círculo. Alegre y equilibrada si uno manda y los otros acompañan.',
+      },
+    } satisfies Record<Armonia, { nombre: string; descripcion: string }>,
+    circuloTitulo: 'El círculo cromático de doce tonos',
+    circuloLeyenda:
+      'Los tonos van del rojo, arriba, al frambuesa, en el sentido de las agujas del reloj. Los opuestos se miran de frente.',
+    armoniasTitulo: 'Las cuatro armonías, sobre el círculo',
+    armoniasBase: 'Partiendo del naranja',
+    regla: {
+      titulo: 'La regla 60-30-10',
+      alt: 'Figura con un conjunto en tres colores: el principal en la parte de arriba y el pantalón, el secundario en una chaqueta larga abierta y el acento en el cinturón, el bolso y los zapatos.',
+      partes: [
+        { proporcion: 60, nombre: 'Principal', texto: 'La base: lo que más superficie ocupa.' },
+        { proporcion: 30, nombre: 'Secundario', texto: 'Acompaña y da profundidad.' },
+        { proporcion: 10, nombre: 'Acento', texto: 'Complementos y detalles que dan chispa.' },
+      ],
+      ejemplos: [
+        { nombre: 'Tierra', colores: ['#e8dccb', '#a0522d', '#c9a227'] },
+        { nombre: 'Mar', colores: ['#1f3a5f', '#e9e4da', '#c25a3a'] },
+        { nombre: 'Bosque', colores: ['#3d4a2a', '#d9c7a7', '#7a2e3a'] },
+      ],
+    },
+    estampados: {
+      titulo: 'La escala de los estampados',
+      leyenda:
+        'Para mezclar estampados, cambia la escala y repite un color. Un grande, uno mediano y uno pequeño se distinguen; dos del mismo tamaño compiten.',
+      escalas: { grande: 'Grande', mediano: 'Mediano', pequeno: 'Pequeño' },
+      alt: 'Tres muestras de tela con el mismo color de fondo: flores grandes, rayas medianas y lunares pequeños.',
+    },
+    rueda: {
+      titulo: 'Combina tus colores',
+      intro:
+        'Elige un color de partida y una armonía. Si eliges tu paleta, los colores se ajustan a los más cercanos de ella.',
+      paleta: 'Tu paleta (opcional)',
+      sinPaleta: 'Sin paleta: el círculo de doce tonos',
+      base: 'Color de partida',
+      armonia: 'Armonía',
+      resultado: 'Tus tres colores',
+      ajustados: (paleta: string) => `Ajustados a ${paleta.toLowerCase()}.`,
+      alt: 'Figura vestida con los tres colores elegidos: el principal, el secundario y el acento.',
+      anuncio: (armonia: string, colores: string) => `${armonia}: ${colores}.`,
+      orientativo:
+        'Las armonías son un punto de partida: la luz, el tejido y la cantidad de cada color cambian mucho el resultado.',
+    },
+  },
+
   /** Pelo: tonos por paleta, cortes, gráficos y recomendador. */
   pelo: {
     texturas: {

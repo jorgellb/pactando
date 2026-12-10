@@ -92,3 +92,12 @@ export const ajustarLuz = (h: Hex, deltaL: number): Hex => {
   const [t, s, l] = aHsl(h);
   return deHsl(t, s, Math.min(1, Math.max(0, l + deltaL)));
 };
+
+/** Luz en HSL (0–1). */
+export const luzDe = (h: Hex): number => aHsl(h)[2];
+
+/** Croma en Oklab: cuánto color tiene, sin importar el tono (0 en grises). */
+export const cromaDe = (h: Hex): number => {
+  const [, a, b] = aOklab(h);
+  return Math.hypot(a, b);
+};

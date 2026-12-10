@@ -1,0 +1,73 @@
+---
+// Estático: el círculo de doce tonos, con sus nombres alrededor.
+import { HUES_CIRCULO } from '@/estilo/armonias';
+import { circuloSvg } from '@/estilo/figurin/circulo';
+import { textosEstilo } from '@/estilo/textos';
+
+const tc = textosEstilo('es').combinar;
+const svg = circuloSvg({ titulo: tc.circuloTitulo, clase: 'w-full h-auto' });
+---
+
+<figure class="circulo not-prose">
+  <div class="rueda">
+    <Fragment set:html={svg} />
+  </div>
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tc.circuloTitulo}</span>
+    <p>{tc.circuloLeyenda}</p>
+    <ol>
+      {HUES_CIRCULO.map((c) => (
+        <li>
+          <span class="punto" style={`background:${c.hex}`} aria-hidden="true"></span>
+          {c.nombre}
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .circulo {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.5rem 2rem;
+    align-items: center;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .circulo {
+      grid-template-columns: minmax(12rem, 16rem) 1fr;
+    }
+  }
+  .rueda {
+    max-width: 16rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  p {
+    margin-top: 0.5rem;
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  ol {
+    margin-top: 0.9rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.35rem 1rem;
+    list-style: none;
+    font-size: 0.88rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .punto {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(35 43 94 / 0.35);
+  }
+</style>
