@@ -1,0 +1,652 @@
+---
+// «¿Me favorece este color?»: la lectora coge un color (de una foto de la prenda, con el
+// cuentagotas del navegador o a mano) y lo compara con su paleta. La foto se lee en un canvas
+// del propio navegador y nunca se envía. Todo lo que se escribe en la página va por textContent.
+import { PALETAS, type SubtipoId } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+import { HUB_ESTILO } from '@/lib/estilo';
+
+type Props = { id: string; paleta?: SubtipoId; class?: string };
+const { id, paleta: fija, class: clase } = Astro.props;
+const te = textosEstilo('es');
+const tc = te.comprobador;
+const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((e) => ({
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e),
+}));
+const modos = ['foto', 'cuentagotas', 'mano'] as const;
+---
+
+<section
+  id={id}
+  class:list={['comprobador not-prose', clase]}
+  data-comprobador
+  data-fija={fija}
+  data-base={`${HUB_ESTILO}paletas/`}
+  aria-label={te.flor.titulo}
+>
+  <noscript><p class="aviso">{te.sinJs}</p></noscript>
+  <div class="rejilla" data-cuerpo>
+    <div class="entrada">
+      <label class="campo-paleta">
+        <span class="mini">{tc.paleta}</span>
+        <select data-paleta>
+          {!fija && <option value="">{tc.sinPaleta}</option>}
+          {
+            estaciones.map((e) => (
+              <optgroup label={e.nombre}>
+                {e.paletas.map((p) => (
+                  <option value={p.id} selected={p.id === fija}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+        <span class="de-ficha" data-de-ficha hidden>{tc.deFicha}</span>
+      </label>
+
+      <div class="modos" role="tablist" aria-label={tc.elegido}>
+        {
+          modos.map((m, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${id}-modo-${m}`}
+              aria-controls={`${id}-panel-${m}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-modo={m}
+            >
+              {tc.modos[m]}
+            </button>
+          ))
+        }
+      </div>
+
+      <div role="tabpanel" id={`${id}-panel-foto`} aria-labelledby={`${id}-modo-foto`} data-panel="foto">
+        <label class="boton-foto" data-boton-foto>
+          <input type="file" accept="image/*" capture="environment" data-archivo class="sr-only" />
+          <span aria-hidden="true">📷</span>
+          <span data-texto-foto>{tc.foto}</span>
+        </label>
+        <div class="foto" data-foto hidden>
+          <canvas
+            data-lienzo
+            tabindex="0"
+            role="img"
+            aria-label={tc.fotoAlt}
+            aria-describedby={`${id}-ayuda-foto`}></canvas>
+          <span class="mira" data-mira hidden></span>
+        </div>
+        <p class="ayuda" id={`${id}-ayuda-foto`}>{tc.fotoAyuda}</p>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`${id}-panel-cuentagotas`}
+        aria-labelledby={`${id}-modo-cuentagotas`}
+        data-panel="cuentagotas"
+        hidden
+      >
+        <button type="button" class="boton" data-cuentagotas hidden>{tc.cuentagotas}</button>
+        <p class="ayuda" data-ayuda-cuentagotas>{tc.cuentagotasAyuda}</p>
+        <p class="ayuda" data-sin-cuentagotas hidden>{tc.sinCuentagotas}</p>
+      </div>
+
+      <div role="tabpanel" id={`${id}-panel-mano`} aria-labelledby={`${id}-modo-mano`} data-panel="mano" hidden>
+        <div class="mano">
+          <input type="color" value="#a0522d" data-selector aria-label={tc.elegido} />
+          <label class="hex">
+            <span class="mini">{tc.hex}</span>
+            <input
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              spellcheck="false"
+              value="#a0522d"
+              maxlength="7"
+              data-hex
+              aria-describedby={`${id}-hex-error`}
+            />
+          </label>
+        </div>
+        <p class="error" id={`${id}-hex-error`} data-hex-error hidden>{tc.hexError}</p>
+      </div>
+    </div>
+
+    <div class="resultado" data-resultado aria-live="polite">
+      <div class="muestra-grande" data-muestra>
+        <span class="tela" aria-hidden="true"></span>
+        <span class="hexgrande" data-hexgrande></span>
+      </div>
+      <p class="veredicto" data-veredicto></p>
+      <p class="explicacion" data-explicacion></p>
+      <div data-bloque-parecidos hidden>
+        <p class="mini">{tc.parecidos}</p>
+        <ul class="parecidos" data-parecidos></ul>
+      </div>
+      <div data-bloque-otras hidden>
+        <p class="mini">{tc.otrasPaletas}</p>
+        <ul class="otras" data-otras></ul>
+      </div>
+      <div class="recientes" data-bloque-recientes hidden>
+        <p class="mini">
+          {tc.recientes}
+          <button type="button" class="vaciar" data-vaciar>{tc.vaciar}</button>
+        </p>
+        <ul data-recientes></ul>
+      </div>
+      <p class="aviso-luz">{tc.aviso}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { hexValido } from '@/estilo/color';
+  import { comprobarColor, muestrear, paletasPara, UMBRAL_DENTRO } from '@/estilo/comprobador';
+  import { esSubtipo, paleta, type SubtipoId } from '@/estilo/paletas';
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tc = textosEstilo('es').comprobador;
+  const LADO_MAX = 1100;
+
+  type ConEyeDropper = typeof window & {
+    EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-comprobador]')) {
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
+    const selPaleta = $<HTMLSelectElement>('[data-paleta]');
+    const resultado = $<HTMLElement>('[data-resultado]');
+    if (!selPaleta || !resultado) continue;
+    const base = raiz.dataset.base ?? '';
+    let color = '#a0522d';
+    let recientes: string[] = [];
+
+    // La paleta: la fija de la página, la de la ficha o la que elija.
+    const fija = raiz.dataset.fija;
+    const ficha = fichaGuardada();
+    if (!esSubtipo(fija) && ficha?.subtipo) {
+      selPaleta.value = ficha.subtipo;
+      $<HTMLElement>('[data-de-ficha]')?.removeAttribute('hidden');
+    }
+    const paletaElegida = (): SubtipoId | null => (esSubtipo(selPaleta.value) ? selPaleta.value : null);
+
+    const muestra = (hex: string, nombre: string, href?: string) => {
+      const li = document.createElement('li');
+      const cuerpo = document.createElement(href ? 'a' : 'span');
+      if (href && cuerpo instanceof HTMLAnchorElement) cuerpo.href = href;
+      const punto = document.createElement('span');
+      punto.className = 'punto';
+      punto.style.background = hex;
+      const texto = document.createElement('span');
+      texto.textContent = nombre;
+      cuerpo.append(punto, texto);
+      li.append(cuerpo);
+      return li;
+    };
+
+    const pintar = () => {
+      const tela = $<HTMLElement>('.muestra-grande');
+      tela?.style.setProperty('--c', color);
+      const hexgrande = $<HTMLElement>('[data-hexgrande]');
+      if (hexgrande) hexgrande.textContent = color.toUpperCase();
+      const veredicto = $<HTMLElement>('[data-veredicto]');
+      const explicacion = $<HTMLElement>('[data-explicacion]');
+      const lista = $<HTMLUListElement>('[data-parecidos]');
+      const otras = $<HTMLUListElement>('[data-otras]');
+      const id = paletaElegida();
+      const candidatas = paletasPara(color).filter(
+        (o) => o.distancia <= UMBRAL_DENTRO && o.id !== id,
+      );
+      if (otras) {
+        otras.replaceChildren(
+          ...candidatas.slice(0, 4).map((o) => muestra(o.color.hex, paleta(o.id).nombre, `${base}${o.id}/`)),
+        );
+      }
+      $<HTMLElement>('[data-bloque-otras]')?.toggleAttribute('hidden', candidatas.length === 0);
+      if (!id) {
+        if (veredicto) veredicto.textContent = tc.sinPaleta;
+        if (explicacion) explicacion.textContent = candidatas.length === 0 ? tc.ninguna : '';
+        $<HTMLElement>('[data-bloque-parecidos]')?.setAttribute('hidden', '');
+        resultado.dataset.estado = '';
+        return;
+      }
+      const r = comprobarColor(color, id);
+      if (r.veredicto === 'invalido') return;
+      resultado.dataset.estado = r.veredicto;
+      if (veredicto) veredicto.textContent = tc.veredictos[r.veredicto];
+      const referencia = r.veredicto === 'lejos' ? r.evitarCercano : r.parecidos[0];
+      if (explicacion) explicacion.textContent = tc.explicaciones[r.veredicto](referencia?.nombre ?? '');
+      lista?.replaceChildren(...r.parecidos.map((c) => muestra(c.hex, c.nombre)));
+      $<HTMLElement>('[data-bloque-parecidos]')?.removeAttribute('hidden');
+    };
+
+    const pintarRecientes = () => {
+      const ul = $<HTMLUListElement>('[data-recientes]');
+      ul?.replaceChildren(
+        ...recientes.map((h) => {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.style.background = h;
+          b.title = h.toUpperCase();
+          b.setAttribute('aria-label', h.toUpperCase());
+          b.addEventListener('click', () => elegir(h, false));
+          li.append(b);
+          return li;
+        }),
+      );
+      $<HTMLElement>('[data-bloque-recientes]')?.toggleAttribute('hidden', recientes.length < 2);
+    };
+
+    const elegir = (hex: string, guardar = true) => {
+      if (!hexValido(hex)) return;
+      color = hex.toLowerCase();
+      const sel = $<HTMLInputElement>('[data-selector]');
+      const txt = $<HTMLInputElement>('[data-hex]');
+      if (sel) sel.value = color;
+      if (txt && document.activeElement !== txt) txt.value = color;
+      if (guardar) {
+        recientes = [color, ...recientes.filter((h) => h !== color)].slice(0, 8);
+        pintarRecientes();
+      }
+      pintar();
+    };
+
+    selPaleta.addEventListener('change', () => {
+      $<HTMLElement>('[data-de-ficha]')?.setAttribute('hidden', '');
+      pintar();
+    });
+    $<HTMLButtonElement>('[data-vaciar]')?.addEventListener('click', () => {
+      recientes = [];
+      pintarRecientes();
+    });
+
+    // Pestañas de modo.
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-modo]')];
+    const elegirModo = (b: HTMLButtonElement, foco = false) => {
+      for (const x of botones) {
+        const si = x === b;
+        x.setAttribute('aria-selected', String(si));
+        x.tabIndex = si ? 0 : -1;
+        $<HTMLElement>(`[data-panel="${x.dataset.modo}"]`)?.toggleAttribute('hidden', !si);
+      }
+      if (foco) b.focus();
+    };
+    for (const b of botones) {
+      b.addEventListener('click', () => elegirModo(b));
+      b.addEventListener('keydown', (ev) => {
+        const paso = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        const sig = botones[(botones.indexOf(b) + paso + botones.length) % botones.length];
+        if (paso && sig) {
+          ev.preventDefault();
+          elegirModo(sig, true);
+        }
+      });
+    }
+
+    // A mano.
+    $<HTMLInputElement>('[data-selector]')?.addEventListener('input', (ev) => {
+      if (ev.target instanceof HTMLInputElement) elegir(ev.target.value);
+    });
+    const txt = $<HTMLInputElement>('[data-hex]');
+    txt?.addEventListener('input', () => {
+      const v = txt.value.trim();
+      const h = v.startsWith('#') ? v : `#${v}`;
+      const ok = hexValido(h);
+      $<HTMLElement>('[data-hex-error]')?.toggleAttribute('hidden', ok || v.length < 7);
+      txt.setAttribute('aria-invalid', String(!ok && v.length >= 7));
+      if (ok) elegir(h);
+    });
+
+    // Cuentagotas del navegador (no todos lo tienen).
+    const Gotero = (window as ConEyeDropper).EyeDropper;
+    const botonGotas = $<HTMLButtonElement>('[data-cuentagotas]');
+    if (Gotero && botonGotas) {
+      botonGotas.hidden = false;
+      botonGotas.addEventListener('click', async () => {
+        try {
+          const { sRGBHex } = await new Gotero().open();
+          elegir(sRGBHex);
+        } catch {
+          // La lectora ha cancelado: no hay nada que hacer.
+        }
+      });
+    } else {
+      $<HTMLElement>('[data-ayuda-cuentagotas]')?.setAttribute('hidden', '');
+      $<HTMLElement>('[data-sin-cuentagotas]')?.removeAttribute('hidden');
+    }
+
+    // Foto: se dibuja en un canvas local y se toca la zona que interesa.
+    const archivo = $<HTMLInputElement>('[data-archivo]');
+    const lienzo = $<HTMLCanvasElement>('[data-lienzo]');
+    const mira = $<HTMLElement>('[data-mira]');
+    const ctx = lienzo?.getContext('2d', { willReadFrequently: true });
+    let datos: ImageData | null = null;
+    let punto = { x: 0.5, y: 0.5 };
+
+    const tomar = () => {
+      if (!lienzo || !datos || !mira) return;
+      const radio = Math.max(3, Math.round(Math.min(lienzo.width, lienzo.height) * 0.012));
+      const hex = muestrear(datos.data, datos.width, datos.height, punto.x * datos.width, punto.y * datos.height, radio);
+      mira.hidden = false;
+      mira.style.left = `${punto.x * 100}%`;
+      mira.style.top = `${punto.y * 100}%`;
+      lienzo.setAttribute('aria-description', tc.zona(Math.round(punto.x * 100), Math.round(punto.y * 100)));
+      if (hex) elegir(hex);
+    };
+
+    archivo?.addEventListener('change', async () => {
+      const f = archivo.files?.[0];
+      if (!f || !lienzo || !ctx) return;
+      const url = URL.createObjectURL(f);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const escala = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        lienzo.width = Math.round(img.naturalWidth * escala);
+        lienzo.height = Math.round(img.naturalHeight * escala);
+        ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        datos = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+        $<HTMLElement>('[data-foto]')?.removeAttribute('hidden');
+        const texto = $<HTMLElement>('[data-texto-foto]');
+        if (texto) texto.textContent = tc.otraFoto;
+        punto = { x: 0.5, y: 0.5 };
+        tomar();
+      } finally {
+        URL.revokeObjectURL(url);
+        archivo.value = '';
+      }
+    });
+    lienzo?.addEventListener('pointerdown', (ev) => {
+      const r = lienzo.getBoundingClientRect();
+      punto = { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+      tomar();
+    });
+    lienzo?.addEventListener('keydown', (ev) => {
+      const pasos: Record<string, [number, number]> = {
+        ArrowLeft: [-0.02, 0],
+        ArrowRight: [0.02, 0],
+        ArrowUp: [0, -0.02],
+        ArrowDown: [0, 0.02],
+      };
+      const p = pasos[ev.key];
+      if (!p) return;
+      ev.preventDefault();
+      punto = {
+        x: Math.min(1, Math.max(0, punto.x + p[0])),
+        y: Math.min(1, Math.max(0, punto.y + p[1])),
+      };
+      tomar();
+    });
+
+    raiz.setAttribute('data-listo', '');
+    pintar();
+  }
+</script>
+
+<style>
+  .comprobador {
+    container-type: inline-size;
+  }
+  .comprobador:not([data-listo]) [data-cuerpo] {
+    display: none;
+  }
+  .rejilla {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  @container (min-width: 46rem) {
+    .rejilla {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .entrada,
+  .resultado {
+    border-radius: 2rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 18%, transparent);
+    padding: clamp(1rem, 3vw, 1.75rem);
+  }
+  .mini {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  .campo-paleta {
+    display: block;
+  }
+  select {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    background: var(--color-arena-claro);
+    font-weight: 600;
+  }
+  select:focus-visible,
+  input:focus-visible,
+  canvas:focus-visible,
+  button:focus-visible,
+  .boton-foto:focus-within {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .de-ficha {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .modos {
+    display: flex;
+    gap: 0.3rem;
+    margin: 1.25rem 0;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: var(--color-arena-claro);
+  }
+  .modos button {
+    flex: 1;
+    padding: 0.5rem 0.4rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .modos button[aria-selected='true'] {
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .boton-foto,
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.3rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .boton-foto:hover,
+  .boton:hover {
+    background: var(--color-ciruela);
+  }
+  .foto {
+    position: relative;
+    margin-top: 1rem;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    line-height: 0;
+  }
+  .foto canvas {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+  .mira {
+    position: absolute;
+    width: 2.2rem;
+    height: 2.2rem;
+    translate: -50% -50%;
+    border-radius: 999px;
+    border: 3px solid #fff;
+    box-shadow:
+      0 0 0 2px var(--color-indigo),
+      0 4px 12px rgb(0 0 0 / 0.3);
+    pointer-events: none;
+  }
+  .ayuda {
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .mano {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+  }
+  .mano input[type='color'] {
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 0;
+    border-radius: 1rem;
+    background: none;
+    cursor: pointer;
+  }
+  .hex input {
+    width: 9rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.8rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    font-family: ui-monospace, monospace;
+    text-transform: uppercase;
+  }
+  .error {
+    margin-top: 0.5rem;
+    color: #9b1c31;
+    font-size: 0.9rem;
+  }
+  .muestra-grande {
+    position: relative;
+    display: grid;
+    place-items: end start;
+    height: 9rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background-color: var(--c, #a0522d);
+    overflow: hidden;
+    transition: background-color 0.25s;
+  }
+  .muestra-grande .tela {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0.1) 0 14px,
+      rgb(0 0 0 / 0.08) 14px 30px
+    );
+  }
+  .hexgrande {
+    position: relative;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-lienzo) 90%, transparent);
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .veredicto {
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+  [data-estado='dentro'] .veredicto {
+    color: #3f6b2a;
+  }
+  [data-estado='cerca'] .veredicto {
+    color: #8a5a00;
+  }
+  [data-estado='lejos'] .veredicto,
+  [data-estado='fuera'] .veredicto {
+    color: var(--color-ciruela);
+  }
+  .explicacion {
+    margin-top: 0.6rem;
+    color: color-mix(in oklab, var(--color-indigo) 85%, transparent);
+  }
+  [data-bloque-parecidos],
+  [data-bloque-otras],
+  .recientes {
+    margin-top: 1.4rem;
+  }
+  .parecidos,
+  .otras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .parecidos :global(li > *),
+  .otras :global(li > *) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 18%, transparent);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .otras :global(a:hover) {
+    border-color: var(--color-ciruela);
+    text-decoration: underline;
+  }
+  .parecidos :global(.punto),
+  .otras :global(.punto) {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    box-shadow: inset 0 -4px 6px rgb(0 0 0 / 0.15);
+  }
+  .recientes ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .recientes ul :global(button) {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    box-shadow:
+      inset 0 -4px 6px rgb(0 0 0 / 0.15),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 20%, transparent);
+  }
+  .vaciar {
+    margin-left: 0.6rem;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .aviso-luz {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+</style>

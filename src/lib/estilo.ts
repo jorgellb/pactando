@@ -24,3 +24,39 @@ export const GUIA_POR_TEMA: Partial<Record<TemaClave, string>> = {
   'tacones-y-calzado': 'cuerpo-y-proporciones',
   'boho-chic': 'colorimetria',
 };
+
+/** Herramientas del apartado con página propia, en el orden en que se presentan. */
+export const HERRAMIENTAS_ESTILO = [
+  {
+    slug: 'comprobador-de-color',
+    titulo: '¿Me favorece este color?',
+    descripcion:
+      'Comprueba si el color de una prenda está en tu paleta: con una foto, con el cuentagotas o eligiéndolo a mano. Todo se hace en tu móvil.',
+  },
+  {
+    slug: 'prueba-con-tu-foto',
+    titulo: 'La prueba de la tela con tu foto',
+    descripcion:
+      'Pon una foto tuya y prueba telas de cualquier paleta bajo la barbilla, de dos en dos. La foto no sale de tu dispositivo.',
+  },
+  {
+    slug: 'armario-capsula',
+    titulo: 'Tu armario cápsula',
+    descripcion:
+      'Una lista de prendas básicas en los colores de tu paleta y pensada para tu silueta, con conjuntos que puedes probar y marcar como «ya lo tengo».',
+  },
+  {
+    slug: 'mi-carta-de-estilo',
+    titulo: 'Tu carta de estilo',
+    descripcion:
+      'Tu paleta, tu forma de cara, tu silueta y tus cortes en una tarjeta para guardar en el móvil, imprimir o compartir.',
+  },
+] as const;
+export type HerramientaEstilo = (typeof HERRAMIENTAS_ESTILO)[number]['slug'];
+
+export const herramientaUrl = (slug: HerramientaEstilo) => `${HUB_ESTILO}${slug}/`;
+export const herramienta = (slug: HerramientaEstilo) =>
+  HERRAMIENTAS_ESTILO.find((h) => h.slug === slug) ?? HERRAMIENTAS_ESTILO[0];
+
+/** Página de una de las doce paletas. */
+export const paletaUrl = (id: string) => `${HUB_ESTILO}paletas/${id}/`;

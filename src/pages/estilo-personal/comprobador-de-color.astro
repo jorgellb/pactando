@@ -1,0 +1,18 @@
+---
+import ComprobadorColor from '@/components/estilo/ComprobadorColor.astro';
+import { herramienta, herramientaUrl } from '@/lib/estilo';
+import PaginaEstilo from '@/vistas/PaginaEstilo.astro';
+
+const h = herramienta('comprobador-de-color');
+---
+
+<PaginaEstilo
+  path={herramientaUrl(h.slug)}
+  title={h.titulo}
+  h1={'¿Me favorece <span class="italica-wonk text-ciruela">este color</span>?'}
+  description={h.descripcion}
+  eyebrow="Para ir de compras"
+  lede="Haz una foto a la prenda, toca su color y mira si está en tu paleta, si se le parece o si es de los que van mejor lejos de la cara."
+>
+  <ComprobadorColor id="comprobador" />
+</PaginaEstilo>

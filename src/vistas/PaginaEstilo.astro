@@ -1,0 +1,109 @@
+---
+// Página de una herramienta o de una paleta de «Estilo personal»: migas, cabecera con la
+// sección, la nota honesta del apartado y el contenido. Solo en español (fase 1).
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SITE } from '@/consts';
+import { textosEstilo } from '@/estilo/textos';
+import { ogDe, ruta } from '@/i18n/rutas';
+import { ui } from '@/i18n/ui';
+import Base from '@/layouts/Base.astro';
+import { HUB_ESTILO } from '@/lib/estilo';
+import {
+  abs,
+  breadcrumbSchema,
+  graph,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from '@/lib/schema';
+
+type Props = {
+  path: string;
+  title: string;
+  /** H1 en HTML (para la cursiva). Por defecto, el title. */
+  h1?: string;
+  description: string;
+  eyebrow?: string;
+  /** Texto de la entradilla, bajo el H1. */
+  lede?: string;
+  schemaType?: string;
+  extraSchema?: Array<Record<string, unknown> | false>;
+  /** Nota honesta del apartado al pie (por defecto, sí). */
+  nota?: boolean;
+};
+const {
+  path,
+  title,
+  h1,
+  description,
+  eyebrow,
+  lede,
+  schemaType = 'WebPage',
+  extraSchema = [],
+  nota = true,
+} = Astro.props;
+
+const lang = 'es' as const;
+const te = textosEstilo(lang);
+const url = abs(path);
+const ogImage = ogDe(path);
+const crumbs = [
+  { name: ui(lang).portada, path: ruta(lang, 'inicio') },
+  { name: te.seccion, path: HUB_ESTILO },
+  { name: title, path },
+];
+const jsonLd = graph(
+  organizationSchema(lang),
+  websiteSchema(lang),
+  {
+    ...webPageSchema({ lang, type: schemaType, url, title, description, image: abs(ogImage) }),
+    isPartOf: [{ '@id': `${abs(HUB_ESTILO)}#webpage` }],
+  },
+  breadcrumbSchema(crumbs, url),
+  ...extraSchema,
+);
+---
+
+<Base
+  lang={lang}
+  alternas={{ es: path }}
+  title={title}
+  description={description}
+  path={path}
+  ogImage={ogImage}
+  ogImageAlt={`${title} — ${SITE.name}`}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-8 pb-24 md:px-8 md:pt-12">
+    <Breadcrumbs lang={lang} crumbs={crumbs} />
+    <header class="mt-8 max-w-4xl">
+      <p class="eyebrow text-ciruela">
+        <a href={HUB_ESTILO} class="hover:underline">{te.seccion}</a>
+        {
+          eyebrow && (
+            <>
+              <span aria-hidden="true" class="mx-2 text-azafran">
+                ✦
+              </span>
+              <span>{eyebrow}</span>
+            </>
+          )
+        }
+      </p>
+      <h1 class="mt-4 text-[2.6rem] leading-[1.02] font-medium tracking-tight md:text-[4.2rem]">
+        <Fragment set:html={h1 ?? title} />
+      </h1>
+      {lede && <p class="mt-6 max-w-2xl text-xl text-indigo/80">{lede}</p>}
+    </header>
+    <div class="mt-12">
+      <slot />
+    </div>
+    {
+      nota && (
+        <p class="mt-16 max-w-3xl rounded-2xl border border-azafran/50 bg-lienzo px-6 py-4 text-[0.95rem] text-indigo/80">
+          {te.nota}
+        </p>
+      )
+    }
+  </div>
+</Base>

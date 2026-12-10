@@ -154,6 +154,47 @@ const es = {
     probar: 'Probarla en el espejo',
     guia: 'Leer la guía de colorimetría',
   },
+  comprobador: {
+    paleta: 'Tu paleta',
+    sinPaleta: 'Elige tu paleta',
+    deFicha: 'De tu ficha',
+    modos: { foto: 'Foto de la prenda', cuentagotas: 'Cuentagotas', mano: 'Elegir a mano' },
+    foto: 'Hacer o subir una foto',
+    otraFoto: 'Otra foto',
+    fotoAyuda:
+      'Toca la prenda en la foto, en una zona sin brillos ni sombras. La foto no sale de tu dispositivo: no se sube a ningún sitio.',
+    cuentagotas: 'Coger un color de la pantalla',
+    cuentagotasAyuda:
+      'Coge el color de cualquier cosa que tengas en pantalla, por ejemplo la foto de una prenda en una tienda en línea.',
+    sinCuentagotas: 'Tu navegador no tiene cuentagotas: usa una foto o elige el color a mano.',
+    hex: 'Código del color',
+    hexError: 'Escribe un código como #a0522d.',
+    elegido: 'El color elegido',
+    veredictos: {
+      dentro: 'Está en tu paleta',
+      cerca: 'Se parece a tu paleta',
+      lejos: 'Mejor lejos de la cara',
+      fuera: 'No es de tu paleta',
+    },
+    explicaciones: {
+      dentro: (c: string) => `Es casi igual que «${c}», uno de tus colores. Pruébatelo cerca de la cara.`,
+      cerca: (c: string) =>
+        `Recuerda a «${c}», pero no es igual. Pruébatelo junto a la cara con buena luz: puede funcionar.`,
+      lejos: (c: string) =>
+        `Se parece a «${c}», uno de los colores que suelen ir mejor lejos de la cara: en pantalones, faldas, bolsos o zapatos.`,
+      fuera: (c: string) =>
+        `No se parece a ninguno de tus colores; el más cercano es «${c}». Si te gusta, llévalo lejos de la cara o como detalle pequeño.`,
+    },
+    parecidos: 'Los colores de tu paleta más parecidos',
+    otrasPaletas: 'También encaja en',
+    ninguna: 'No encaja de lleno en ninguna paleta: es un color difícil de clasificar.',
+    recientes: 'Colores que has comprobado',
+    vaciar: 'Vaciar',
+    aviso:
+      'Es una orientación: la luz de la tienda, la pantalla y la cámara cambian los colores. La prueba buena sigue siendo la tela junto a la cara, con luz de día.',
+    zona: (x: number, y: number) => `Zona elegida en el ${x} % del ancho y el ${y} % del alto`,
+    fotoAlt: 'Foto de la prenda; toca para coger su color',
+  },
   test: {
     titulo: 'Test: ¿cuál es tu paleta?',
     intro:
