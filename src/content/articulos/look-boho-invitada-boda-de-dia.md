@@ -24,6 +24,7 @@ faq:
   - pregunta: "¿Qué peinado boho aguanta toda la boda?"
     respuesta: "Los semirrecogidos con trenzas y los moños bajos deshechos aguantan mejor el viento y el calor que el pelo suelto. Pruébalos antes con el tocado para asegurarte de que quedan firmes."
 destacado: true
+pruebalo: ["comprobador-de-color", "forma-de-cara"]
 ---
 
 Para ir de invitada boho a una boda de día, elige un vestido midi o largo de tejido ligero, como la gasa o el algodón bordado, en color o estampado y nunca blanco, y combínalo con calzado estable para el césped: tacón ancho, cuñas o alpargatas. Remata con accesorios naturales y un peinado suelto o semirrecogido.

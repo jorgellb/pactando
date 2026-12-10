@@ -25,6 +25,7 @@ faq:
   - pregunta: "¿Se puede llevar el boho chic en invierno?"
     respuesta: "Sí. Basta con cambiar la gasa y el lino por lana, punto y ante, y jugar con capas: vestidos largos con botas, chaquetas de punto largas, ponchos y sombreros de fieltro."
 destacado: true
+pruebalo: ["colorimetria", "mi-carta-de-estilo"]
 ---
 
 El estilo boho chic es una forma de vestir que mezcla el espíritu libre de la bohemia artística y hippie con un acabado más cuidado y actual. Se reconoce por los tejidos naturales, las prendas fluidas, las capas, los estampados con aire artesanal, los flecos y los accesorios con historia. Es relajado, pero nunca descuidado.

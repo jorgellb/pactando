@@ -22,6 +22,7 @@ faq:
   - pregunta: "¿Qué hago con una prenda que tiene un pequeño defecto?"
     respuesta: "Antes de descartarla, valora si tiene arreglo: un botón, un bajo o una cremallera se reparan con facilidad en casa o en un taller de arreglos."
 destacado: true
+pruebalo: ["comprobador-de-color", "armario-capsula"]
 ---
 
 Comprar menos y elegir mejor significa pensar cada prenda antes de que entre en tu armario: cuántas veces te la pondrás, de qué está hecha, cómo está cosida y si podrías encontrarla de segunda mano o reparar algo que ya tienes. No es una renuncia, sino un pacto para vestir con más intención.

@@ -23,6 +23,7 @@ faq:
     respuesta: "Los tonos tierra, como camel, coñac, terracota o chocolate, como base, con acentos de granate, mostaza, verde oliva o azul petróleo. El crudo sustituye al blanco óptico."
   - pregunta: "¿Se puede llevar ante cuando llueve?"
     respuesta: "El agua puede mancharlo, así que conviene aplicarle un protector específico y evitar los días de mucha lluvia. Para el día a día en ciudades lluviosas, el ante sintético es una alternativa práctica."
+pruebalo: ["combinar-colores", "armario-capsula"]
 ---
 
 El boho chic funciona muy bien en otoño e invierno si cambias lo vaporoso por la textura: capas superpuestas, punto y crochet grueso, ante, botas y ponchos sobre jersey. La clave es mantener el espíritu libre y artesanal del estilo, pero con tejidos que abrigan y una paleta de tierras, granates y mostazas.

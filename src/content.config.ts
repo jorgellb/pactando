@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { TEMA_CLAVES } from '@/data/temas';
+import { DESTINOS_PRUEBALO } from '@/estilo/pruebalo';
 
 const articulos = defineCollection({
   loader: glob({ base: './src/content/articulos', pattern: '**/[^_]*.{md,mdx}' }),
@@ -21,6 +22,8 @@ const articulos = defineCollection({
     resumen: z.array(z.string()).min(2).max(6),
     faq: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).default([]),
     destacado: z.boolean().default(false),
+    /** Guías o herramientas de Estilo personal a las que lleva el bloque «Pruébalo tú». */
+    pruebalo: z.array(z.enum(DESTINOS_PRUEBALO)).max(2).default([]),
     draft: z.boolean().default(false),
   }),
 });

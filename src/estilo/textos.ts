@@ -429,6 +429,20 @@ const es = {
   herramienta: 'Herramienta',
   /** Llamada a una guía desde un tema de la revista. */
   llamadaTema: { eyebrow: 'Guía de estilo personal', leer: 'Leer la guía' },
+  /** Bloque «Pruébalo tú» al pie de un artículo de la revista. */
+  pruebalo: {
+    titulo: 'Pruébalo tú',
+    pista: 'Lo que cuenta este artículo, aplicado a ti, en el apartado de Estilo personal.',
+    guia: 'Guía',
+    herramienta: 'Herramienta',
+    leer: 'Leer la guía',
+    abrir: 'Abrir',
+  },
+  /** Artículos de la revista que llevan a una guía, una herramienta o una paleta. */
+  enLaRevista: {
+    titulo: 'En la revista',
+    pista: 'Artículos de Pactando con la Moda que llevan a esto.',
+  },
   /** Forma de cara: nombres, cómo medirse, test y gráficos. */
   cara: {
     nombres: {

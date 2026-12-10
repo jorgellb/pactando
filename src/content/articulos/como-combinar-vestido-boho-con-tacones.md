@@ -23,6 +23,7 @@ faq:
   - pregunta: "¿Puedo llevar stilettos con un vestido boho?"
     respuesta: "Puedes, aunque el contraste es grande. Funciona mejor en sandalias de tiras finas y para la noche, con vestidos de gasa más arreglados; para el día suelen encajar mejor los tacones anchos."
 destacado: true
+pruebalo: ["cuerpo-y-proporciones"]
 ---
 
 Un vestido boho combina mejor con tacones de aire natural y base estable: tacón ancho, cuñas de esparto o corcho, sandalias de tiras con tacón bloque y botas camperas. El largo del vestido y la ocasión deciden el resto: cuanto más largo y fluido sea, más estable y discreto conviene que sea el tacón.

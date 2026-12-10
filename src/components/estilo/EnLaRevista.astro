@@ -1,0 +1,29 @@
+---
+// «En la revista»: los artículos que llevan a esta guía, herramienta o paleta. Es la vuelta del
+// bloque «Pruébalo tú»: desde Estilo personal se llega a la revista y al revés.
+import ArticleCard from '@/components/ArticleCard.astro';
+import { textosEstilo } from '@/estilo/textos';
+import type { DestinoPruebalo } from '@/estilo/pruebalo';
+import { articulosQueLlevanA } from '@/lib/estilo';
+
+type Props = { destinos: readonly DestinoPruebalo[]; class?: string };
+const { destinos, class: clase } = Astro.props;
+const articulos = await articulosQueLlevanA(destinos);
+const tr = textosEstilo('es').enLaRevista;
+---
+
+{articulos.length > 0 && (
+  <section aria-labelledby="en-la-revista" class:list={['mt-20', clase]} data-en-la-revista>
+    <div class="border-b border-indigo/15 pb-5">
+      <h2 id="en-la-revista" class="text-4xl font-medium md:text-5xl">
+        {tr.titulo}
+      </h2>
+      <p class="mt-2 text-indigo/75">{tr.pista}</p>
+    </div>
+    <div class="mt-10 grid gap-12 md:grid-cols-3">
+      {articulos.map((a) => (
+        <ArticleCard articulo={a} />
+      ))}
+    </div>
+  </section>
+)}

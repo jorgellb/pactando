@@ -21,6 +21,7 @@ faq:
   - pregunta: "¿Qué es un kaftan y cómo se lleva?"
     respuesta: "Es una prenda larga, amplia y recta, a menudo con escote en pico y bordados. Se lleva como vestido suelto en verano, sobre el bañador en la playa o abierto encima de un conjunto liso."
 destacado: false
+pruebalo: ["armario-capsula", "cuerpo-y-proporciones"]
 ---
 
 Un armario boho se construye con pocas piezas versátiles, de tejidos naturales y con aire artesanal. Las doce esenciales son las que verás a continuación: prendas que se combinan entre sí, sirven para varias estaciones y te permiten crear looks boho chic sin pensar demasiado cada mañana.

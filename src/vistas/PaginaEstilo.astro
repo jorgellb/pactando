@@ -2,6 +2,8 @@
 // Página de una herramienta o de una paleta de «Estilo personal»: migas, cabecera con la
 // sección, la nota honesta del apartado y el contenido. Solo en español (fase 1).
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import EnLaRevista from '@/components/estilo/EnLaRevista.astro';
+import type { DestinoPruebalo } from '@/estilo/pruebalo';
 import { SITE } from '@/consts';
 import { textosEstilo } from '@/estilo/textos';
 import { ogDe, ruta } from '@/i18n/rutas';
@@ -30,6 +32,8 @@ type Props = {
   extraSchema?: Array<Record<string, unknown> | false>;
   /** Nota honesta del apartado al pie (por defecto, sí). */
   nota?: boolean;
+  /** Muestra los artículos de la revista que llevan a estos destinos. */
+  revista?: readonly DestinoPruebalo[];
 };
 const {
   path,
@@ -41,6 +45,7 @@ const {
   schemaType = 'WebPage',
   extraSchema = [],
   nota = true,
+  revista = [],
 } = Astro.props;
 
 const lang = 'es' as const;
@@ -98,6 +103,7 @@ const jsonLd = graph(
     <div class="mt-12">
       <slot />
     </div>
+    <EnLaRevista destinos={revista} />
     {nota && (
       <p class="mt-16 max-w-3xl rounded-2xl border border-azafran/50 bg-lienzo px-6 py-4 text-[0.95rem] text-indigo/80">
         {te.nota}

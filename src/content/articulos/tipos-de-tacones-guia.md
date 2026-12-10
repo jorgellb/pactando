@@ -25,6 +25,7 @@ faq:
   - pregunta: "¿Qué es un tacón cubano?"
     respuesta: "Es un tacón ancho, de altura baja o media, con la parte trasera ligeramente inclinada hacia dentro. Es muy habitual en botines y aporta estabilidad con un aire algo retro."
 destacado: false
+pruebalo: ["cuerpo-y-proporciones"]
 ---
 
 Los tipos de tacones se diferencian por su altura, su forma y la superficie con la que apoyan en el suelo. Los principales son el stiletto, el kitten heel, el tacón ancho, la cuña, la plataforma, el cubano, el vaquero y el carrete. Los finos estilizan más; los anchos y las cuñas ganan en estabilidad y comodidad.

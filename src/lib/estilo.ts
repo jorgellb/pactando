@@ -1,6 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { TemaClave } from '@/data/temas';
+import { esHerramientaPruebalo, queEnlazan, type DestinoPruebalo } from '@/estilo/pruebalo';
 import { ruta } from '@/i18n/rutas';
+import { getArticulos } from '@/lib/content';
 
 export type EntradaEstilo = CollectionEntry<'estilo'>;
 
@@ -60,3 +62,44 @@ export const herramienta = (slug: HerramientaEstilo) =>
 
 /** Página de una de las doce paletas. */
 export const paletaUrl = (id: string) => `${HUB_ESTILO}paletas/${id}/`;
+
+/** Una guía o herramienta lista para enlazarla desde la revista; undefined si no está publicada. */
+export type DestinoResuelto = {
+  destino: DestinoPruebalo;
+  tipo: 'guia' | 'herramienta';
+  titulo: string;
+  descripcion: string;
+  url: string;
+};
+
+export const resolverDestinos = async (
+  destinos: readonly DestinoPruebalo[],
+): Promise<DestinoResuelto[]> => {
+  const guias = await getGuiasEstilo();
+  return destinos.flatMap((d): DestinoResuelto[] => {
+    if (esHerramientaPruebalo(d)) {
+      const h = HERRAMIENTAS_ESTILO.find((x) => x.slug === d);
+      if (!h) throw new Error(`«Pruébalo tú»: la herramienta ${d} no está en HERRAMIENTAS_ESTILO`);
+      const { titulo, descripcion } = h;
+      return [
+        { destino: d, tipo: 'herramienta', titulo, descripcion, url: herramientaUrl(h.slug) },
+      ];
+    }
+    const g = guias.find((x) => x.id === d);
+    return g
+      ? [
+          {
+            destino: d,
+            tipo: 'guia',
+            titulo: g.data.title,
+            descripcion: g.data.description,
+            url: guiaEstiloUrl(g),
+          },
+        ]
+      : [];
+  });
+};
+
+/** Artículos en español que llevan a alguno de estos destinos (para «En la revista»). */
+export const articulosQueLlevanA = async (destinos: readonly DestinoPruebalo[], max = 3) =>
+  queEnlazan(await getArticulos('es'), (a) => a.data.pruebalo, destinos, max);

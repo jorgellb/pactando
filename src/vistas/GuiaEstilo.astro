@@ -4,6 +4,8 @@
 import { render } from 'astro:content';
 import AuthorBox from '@/components/AuthorBox.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import type { DestinoPruebalo } from '@/estilo/pruebalo';
+import EnLaRevista from '@/components/estilo/EnLaRevista.astro';
 import Faq from '@/components/Faq.astro';
 import Sello from '@/components/Sello.astro';
 import { SITE } from '@/consts';
@@ -281,4 +283,8 @@ const jsonLd = graph(
       </div>
     </div>
   </article>
+
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <EnLaRevista destinos={[guia.id as DestinoPruebalo]} />
+  </div>
 </Base>

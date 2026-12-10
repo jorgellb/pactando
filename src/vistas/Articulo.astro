@@ -5,6 +5,7 @@ import AuthorBox from '@/components/AuthorBox.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Faq from '@/components/Faq.astro';
 import Sello from '@/components/Sello.astro';
+import Pruebalo from '@/components/estilo/Pruebalo.astro';
 import { SECCIONES, SITE } from '@/consts';
 import { AUTORA } from '@/data/autora';
 import { getTema } from '@/data/temas';
@@ -258,6 +259,8 @@ const jsonLd = graph(
         <div class="prosa mt-12">
           <Content />
         </div>
+
+        {lang === 'es' && <Pruebalo destinos={data.pruebalo} />}
 
         <Faq lang={lang} faq={data.faq} />
 

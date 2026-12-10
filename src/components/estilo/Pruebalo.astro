@@ -1,0 +1,43 @@
+---
+// «Pruébalo tú»: al pie de un artículo, las guías o herramientas de Estilo personal que llevan
+// a la práctica lo que cuenta. Solo en español (el apartado aún no está traducido).
+import { textosEstilo } from '@/estilo/textos';
+import type { DestinoPruebalo } from '@/estilo/pruebalo';
+import { resolverDestinos } from '@/lib/estilo';
+
+type Props = { destinos: readonly DestinoPruebalo[] };
+const destinos = await resolverDestinos(Astro.props.destinos);
+const tp = textosEstilo('es').pruebalo;
+---
+
+{destinos.length > 0 && (
+  <aside
+    aria-labelledby="pruebalo-titulo"
+    class="mt-16 rounded-[2.5rem] bg-arena p-7 md:p-10"
+    data-pruebalo
+  >
+    <h2 id="pruebalo-titulo" class="font-display text-3xl font-medium md:text-4xl">
+      {tp.titulo}
+    </h2>
+    <p class="mt-2 text-indigo/80">{tp.pista}</p>
+    <ul class:list={['mt-7 grid gap-5', destinos.length > 1 && 'md:grid-cols-2']}>
+      {destinos.map((d) => (
+        <li>
+          <a
+            href={d.url}
+            class="group flex h-full flex-col rounded-[1.75rem] border border-indigo/15 bg-lienzo p-6 transition-colors hover:border-ciruela"
+          >
+            <span class="eyebrow text-ciruela">{d.tipo === 'guia' ? tp.guia : tp.herramienta}</span>
+            <span class="mt-2 font-display text-2xl leading-tight group-hover:underline">
+              {d.titulo}
+            </span>
+            <span class="mt-2 flex-1 text-indigo/75">{d.descripcion}</span>
+            <span class="mt-4 font-semibold text-ciruela">
+              {d.tipo === 'guia' ? tp.leer : tp.abrir} →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
