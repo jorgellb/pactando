@@ -6,8 +6,10 @@ import { textosEstilo } from '@/estilo/textos';
 import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import RecomendacionesCuerpo from './RecomendacionesCuerpo.astro';
+import { herramientaUrl } from '@/lib/estilo';
 
-const tc = textosEstilo('es').cuerpo;
+const te = textosEstilo('es');
+const tc = te.cuerpo;
 const tt = tc.test;
 const MEDIDAS = ['busto', 'cintura', 'cadera'] as const;
 const OPCIONALES = ['altura', 'entrepierna'] as const;
@@ -83,6 +85,11 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
           {tc.nombres[s]}: {tt.recomendaciones.toLowerCase()}
         </h5>
         <RecomendacionesCuerpo silueta={s} />
+        <p class="siguientes">
+          <a href={`${herramientaUrl('armario-capsula')}?silueta=${s}`}>
+            {te.siguientes.capsulaSilueta} →
+          </a>
+        </p>
       </section>
     ))}
     <GuardarEnFicha campo="silueta" />
@@ -348,5 +355,23 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
     margin-top: 0.5rem;
     font-size: 0.92rem;
     color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>
+
+<style>
+  .siguientes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+  }
+  .siguientes a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 3px;
+  }
+  .siguientes a:hover {
+    color: var(--color-ciruela);
   }
 </style>

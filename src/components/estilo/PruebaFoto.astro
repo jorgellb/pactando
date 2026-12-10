@@ -5,7 +5,8 @@
 import { AJUSTE_INICIAL, capuchaPath, telaPath } from '@/estilo/tela-foto';
 import { PALETAS } from '@/estilo/paletas';
 import { textosEstilo } from '@/estilo/textos';
-import { HUB_ESTILO } from '@/lib/estilo';
+import { HUB_ESTILO, paletaUrl } from '@/lib/estilo';
+import { ORDEN_FLOR } from '@/estilo/retrato/flor';
 
 type Props = { id: string };
 const { id } = Astro.props;
@@ -15,9 +16,13 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
   nombre: te.estaciones[e],
   paletas: PALETAS.filter((p) => p.estacion === e),
 }));
+// Sin JavaScript no hay prueba; estos son los valores iniciales, que el script ajusta a la ficha.
+const inicialA = 'verano-suave' as const;
+const inicialB =
+  ORDEN_FLOR[(ORDEN_FLOR.indexOf(inicialA) + 6) % ORDEN_FLOR.length] ?? 'otono-calido';
 const lados = [
-  { lado: 'a', titulo: tf.izquierda },
-  { lado: 'b', titulo: tf.derecha },
+  { lado: 'a', titulo: tf.izquierda, inicial: inicialA },
+  { lado: 'b', titulo: tf.derecha, inicial: inicialB },
 ] as const;
 // Ilustración del estado vacío, con la misma geometría que la tela de verdad.
 const W = 300;
@@ -75,7 +80,7 @@ const demo = { ...AJUSTE_INICIAL, y: 0.6 };
   </div>
 
   <div class="mandos" data-mandos>
-    {lados.map(({ lado, titulo }) => (
+    {lados.map(({ lado, titulo, inicial }) => (
       <fieldset class="lado" data-lado={lado}>
         <legend>{titulo}</legend>
         <label>
@@ -84,7 +89,9 @@ const demo = { ...AJUSTE_INICIAL, y: 0.6 };
             {estaciones.map((e) => (
               <optgroup label={e.nombre}>
                 {e.paletas.map((p) => (
-                  <option value={p.id}>{p.nombre}</option>
+                  <option value={p.id} selected={p.id === inicial}>
+                    {p.nombre}
+                  </option>
                 ))}
               </optgroup>
             ))}
@@ -92,7 +99,7 @@ const demo = { ...AJUSTE_INICIAL, y: 0.6 };
         </label>
         <span class="mini">{tf.color}</span>
         <ul class="muestras" data-muestras={lado} />
-        <a class="enlace ver" data-ver={lado} href={`${HUB_ESTILO}paletas/`}>
+        <a class="enlace ver" data-ver={lado} href={paletaUrl(inicial)}>
           {te.paginaPaleta.verPaleta} →
         </a>
       </fieldset>

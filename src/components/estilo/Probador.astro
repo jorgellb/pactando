@@ -114,6 +114,7 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
   data-probador
   data-modo={modo}
   data-recorrido={recorrido ? '' : undefined}
+  data-paleta-fija={paletaInicial ? '' : undefined}
   data-estado={JSON.stringify(estado)}
   data-comparar={comparar ? '' : undefined}
   aria-label={tp.titulo}
@@ -728,8 +729,20 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
     );
 
     // Lo guardado en la ficha manda; si no hay ficha, la portada pasa sola por varios retratos.
-    const ficha = fichaGuardada();
-    if (ficha && (ficha.subtipo || ficha.forma)) {
+    // Lo que llega en la URL (?paleta=, ?cara=, desde los resultados de los tests) manda sobre
+    // la ficha; una página que fija su paleta solo toma de la ficha la forma de cara.
+    const url = new URLSearchParams(location.search);
+    const subUrl = url.get('paleta');
+    const caraUrl = url.get('cara');
+    const fija = raiz.hasAttribute('data-paleta-fija');
+    const guardada = fichaGuardada();
+    const ficha = {
+      ...(guardada?.subtipo && !fija ? { subtipo: guardada.subtipo } : {}),
+      ...(guardada?.forma ? { forma: guardada.forma } : {}),
+      ...(esSubtipo(subUrl) && !fija ? { subtipo: subUrl } : {}),
+      ...(esFormaCara(caraUrl) ? { forma: caraUrl } : {}),
+    };
+    if (ficha.subtipo || ficha.forma) {
       aplicar(aplicarFicha(estado, ficha));
     } else if (raiz.hasAttribute('data-recorrido') && !quieto.matches) {
       const boton = raiz.querySelector<HTMLButtonElement>('[data-pausa]');

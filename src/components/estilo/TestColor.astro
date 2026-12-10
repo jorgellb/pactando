@@ -7,6 +7,7 @@ import { textosEstilo } from '@/estilo/textos';
 import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import Paleta from './Paleta.astro';
+import { herramientaUrl, paletaUrl } from '@/lib/estilo';
 
 const te = textosEstilo('es');
 const tt = te.test;
@@ -50,6 +51,13 @@ const tt = te.test;
       {SUBTIPOS.map((id) => (
         <div data-paleta-resultado={id} hidden>
           <Paleta id={id} titulo="p" />
+          <p class="siguientes">
+            <a href={paletaUrl(id)}>{te.siguientes.verPaleta} →</a>
+            <a href={`${paletaUrl(id)}#espejo`}>{te.siguientes.espejo} →</a>
+            <a href={`${herramientaUrl('armario-capsula')}?paleta=${id}`}>
+              {te.siguientes.capsula} →
+            </a>
+          </p>
         </div>
       ))}
     </div>
@@ -312,5 +320,23 @@ const tt = te.test;
   .repetir {
     margin-top: 1.25rem;
     border: 1.5px solid var(--color-indigo);
+  }
+</style>
+
+<style>
+  .siguientes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+  }
+  .siguientes a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 3px;
+  }
+  .siguientes a:hover {
+    color: var(--color-ciruela);
   }
 </style>

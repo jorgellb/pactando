@@ -7,8 +7,10 @@ import { textosEstilo } from '@/estilo/textos';
 import GuardarEnFicha from './GuardarEnFicha.astro';
 import Herramienta from './Herramienta.astro';
 import RecomendacionesCara from './RecomendacionesCara.astro';
+import { HUB_ESTILO } from '@/lib/estilo';
 
-const tc = textosEstilo('es').cara;
+const te = textosEstilo('es');
+const tc = te.cara;
 const tt = tc.test;
 const MEDIDAS = ['frente', 'pomulos', 'mandibula', 'largo'] as const;
 const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
@@ -128,6 +130,9 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
             {tc.nombres[f]}: {tt.recomendaciones.toLowerCase()}
           </h5>
           <RecomendacionesCara forma={f} />
+          <p class="siguientes">
+            <a href={`${HUB_ESTILO}?cara=${f}#probador-portada`}>{te.siguientes.probador} →</a>
+          </p>
         </section>
       ))}
     </div>
@@ -519,5 +524,23 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
     padding: 0.75rem 1.6rem;
     font-weight: 600;
     border: 1.5px solid var(--color-indigo);
+  }
+</style>
+
+<style>
+  .siguientes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 1rem;
+  }
+  .siguientes a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 3px;
+  }
+  .siguientes a:hover {
+    color: var(--color-ciruela);
   }
 </style>

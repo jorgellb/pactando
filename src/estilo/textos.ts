@@ -301,6 +301,14 @@ const es = {
     textoCompartir: 'Mi carta de estilo, de Pactando con la Moda',
     error: 'No se ha podido crear la imagen en este navegador. Prueba a imprimirla.',
   },
+  siguientes: {
+    titulo: 'Y ahora',
+    verPaleta: 'Ver la paleta completa',
+    espejo: 'Pruébala en el espejo',
+    capsula: 'Su armario cápsula',
+    probador: 'Pruébalo en el probador, con complementos',
+    capsulaSilueta: 'Tu armario cápsula, con cortes para tu silueta',
+  },
   fotoTela: {
     elegir: 'Elegir una foto',
     otra: 'Cambiar de foto',
