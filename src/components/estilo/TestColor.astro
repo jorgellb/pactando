@@ -69,6 +69,7 @@ const tt = te.test;
     evaluarColor,
     MINIMO_RESPUESTAS,
     PREGUNTAS_COLOR,
+    puedeEvaluar,
     type RespuestasColor,
   } from '@/estilo/test-color';
   import { textosEstilo } from '@/estilo/textos';
@@ -96,18 +97,43 @@ const tt = te.test;
       );
     };
 
-    const actualizar = () => {
-      const n = Object.keys(respuestas()).length;
-      if (boton) boton.disabled = n < MINIMO_RESPUESTAS;
-      if (progreso)
-        progreso.textContent = tt.progreso(n, PREGUNTAS_COLOR.length, MINIMO_RESPUESTAS);
+    /** Bloques de preguntas (por eje) sin ninguna respuesta, como «5–6». */
+    const bloquesVacios = (r: RespuestasColor) => {
+      const ejes = [...new Set(PREGUNTAS_COLOR.map((p) => p.eje))];
+      return ejes
+        .filter((e) => !PREGUNTAS_COLOR.some((p) => p.eje === e && r[p.id]))
+        .map((e) => {
+          const nums = PREGUNTAS_COLOR.flatMap((p, i) => (p.eje === e ? [i + 1] : []));
+          return nums.length > 1 ? `${nums[0]}–${nums.at(-1)}` : String(nums[0]);
+        });
     };
 
-    form.addEventListener('change', actualizar);
+    const actualizar = () => {
+      const r = respuestas();
+      const n = Object.keys(r).length;
+      const listo = puedeEvaluar(r);
+      if (boton) boton.disabled = !listo;
+      if (progreso) {
+        progreso.textContent =
+          n >= MINIMO_RESPUESTAS && !listo
+            ? tt.faltaBloque(n, PREGUNTAS_COLOR.length, bloquesVacios(r))
+            : tt.progreso(n, PREGUNTAS_COLOR.length, MINIMO_RESPUESTAS);
+      }
+    };
+
+    form.addEventListener('change', () => {
+      // Un resultado ya mostrado deja de valer en cuanto cambia una respuesta.
+      if (resultado && !resultado.hidden) {
+        resultado.hidden = true;
+        if (anuncio) anuncio.textContent = '';
+        ofrecerGuardar(herramienta, undefined);
+      }
+      actualizar();
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const r = respuestas();
-      if (Object.keys(r).length < MINIMO_RESPUESTAS || !resultado) return;
+      if (!puedeEvaluar(r) || !resultado) return;
       const res = evaluarColor(r);
       const nombre = paleta(res.principal).nombre;
       if (titulo) titulo.textContent = tt.resultado(nombre);

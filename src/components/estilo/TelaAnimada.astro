@@ -16,10 +16,7 @@ const telas = TELAS.map(([id, nombre]) => {
   const { hex } = colorDe(id, nombre);
   return { nombre, hex, paleta: paleta(id).nombre };
 });
-const piel = tonoConSubtono(
-  TONOS_PIEL.find((t) => t.nombre === 'Canela')?.base ?? '#9a6c4b',
-  'neutro',
-);
+const piel = tonoConSubtono(TONOS_PIEL.find((t) => t.id === 'piel-7')?.base ?? '#9a6c4b', 'neutro');
 const [c1, c2, c3, c4] = telas.map((t) => t.hex);
 const keyframes = `@keyframes tela-ciclo{0%,24.9%{--tela-ciclo:${c1}}25%,49.9%{--tela-ciclo:${c2}}50%,74.9%{--tela-ciclo:${c3}}75%,100%{--tela-ciclo:${c4}}}`;
 ---

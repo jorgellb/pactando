@@ -126,15 +126,15 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
       }
     };
 
-    const fallar = (malos: readonly string[]) => {
+    const fallar = (malos: readonly string[], mensaje: string = tt.error) => {
       marcar(malos);
       if (error) {
-        error.textContent = tt.error;
+        error.textContent = mensaje;
         error.hidden = false;
         error.focus();
       }
       if (resultado) resultado.hidden = true;
-      if (anuncio) anuncio.textContent = tt.error;
+      if (anuncio) anuncio.textContent = mensaje;
     };
 
     form.addEventListener('submit', (e) => {
@@ -145,11 +145,11 @@ const OPCIONALES = ['altura', 'entrepierna'] as const;
       const medidas = { busto: cm('busto'), cintura: cm('cintura'), cadera: cm('cadera') };
       const r = evaluarCuerpo(medidas);
       if ('error' in r) {
-        fallar(
-          (['busto', 'cintura', 'cadera'] as const).filter(
-            (c) => !(medidas[c] >= 40 && medidas[c] <= 200),
-          ),
-        );
+        const contornos = ['busto', 'cintura', 'cadera'] as const;
+        const fuera = contornos.filter((c) => !(medidas[c] >= 40 && medidas[c] <= 200));
+        // Si todas están en rango, el problema es la relación entre ellas.
+        if (fuera.length > 0) fallar(fuera);
+        else fallar(contornos, tt.errorEncajan);
         return;
       }
       // La altura es opcional; la entrepierna solo cuenta si hay altura.

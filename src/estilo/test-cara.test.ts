@@ -85,3 +85,14 @@ test('leerCm acepta coma o punto decimal y nada más', () => {
   assert.ok(Number.isNaN(leerCm('3,5,1')));
   assert.ok(Number.isNaN(leerCm('-4')));
 });
+
+test('medidas que no encajan entre sí → error, nunca una forma', () => {
+  for (const malas of [
+    // el largo escrito en la casilla de los pómulos: la cara saldría más ancha que larga
+    m(13, 19.5, 12.2, 14, 'redondeado'),
+    // anchuras imposibles entre sí
+    m(2, 50, 3, 55, 'puntiagudo'),
+  ]) {
+    assert.deepEqual(evaluarCara(malas), { error: 'medidas' });
+  }
+});

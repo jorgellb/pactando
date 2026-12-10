@@ -85,10 +85,24 @@ const clasificar = (m: MedidasCara, u: Umbrales): FormaCara => {
   return 'ovalada';
 };
 
-const valida = (n: number) => Number.isFinite(n) && n > 0 && n <= 60;
+/** Una medida suelta es válida si es un número de centímetros entre 0 y 60. */
+export const medidaValida = (n: number) => Number.isFinite(n) && n > 0 && n <= 60;
+
+/**
+ * Las cuatro medidas encajan entre sí: la cara es más larga que ancha (con margen para las caras
+ * redondas) y ninguna anchura es mucho mayor que otra. Atrapa medidas cambiadas de casilla.
+ */
+export const medidasEncajan = (m: MedidasCara): boolean => {
+  const anchos = [m.frente, m.pomulos, m.mandibula];
+  return m.largo >= 0.85 * Math.max(...anchos) && Math.max(...anchos) / Math.min(...anchos) <= 1.6;
+};
 
 export const evaluarCara = (m: MedidasCara): ResultadoCara => {
-  if (![m.frente, m.pomulos, m.mandibula, m.largo].every(valida) || !MENTONES.has(m.menton)) {
+  if (
+    ![m.frente, m.pomulos, m.mandibula, m.largo].every(medidaValida) ||
+    !MENTONES.has(m.menton) ||
+    !medidasEncajan(m)
+  ) {
     return { error: 'medidas' };
   }
   const forma = clasificar(m, UMBRALES);

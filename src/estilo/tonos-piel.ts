@@ -5,19 +5,24 @@ import { aOklab, deOklab, type Hex } from './color.ts';
 export type Subtono = 'calido' | 'frio' | 'neutro' | 'oliva';
 export const SUBTONOS: readonly Subtono[] = ['calido', 'frio', 'neutro', 'oliva'];
 
-const NOMBRES = [
-  'Porcelana',
-  'Marfil',
-  'Claro',
-  'Arena',
-  'Beige',
-  'Miel',
-  'Canela',
-  'Bronce',
-  'Moca',
-  'Castaño profundo',
-  'Ébano',
+/**
+ * Profundidad de cada tono, de claro a profundo. Los nombres son neutros y del mismo tipo en toda
+ * la escala («Tono 1 · claro»…): nada de comidas o materiales solo para una parte de las pieles.
+ */
+const PROFUNDIDAD = [
+  'claro',
+  'claro',
+  'claro',
+  'claro',
+  'medio',
+  'medio',
+  'medio',
+  'profundo',
+  'profundo',
+  'profundo',
+  'profundo',
 ] as const;
+const NOMBRES = PROFUNDIDAD.map((p, i) => `Tono ${i + 1} · ${p}`);
 
 const L_MAX = 0.92;
 const L_MIN = 0.29;

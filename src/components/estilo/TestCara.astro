@@ -142,7 +142,13 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
 
 <script>
   import { ofrecerGuardar } from '@/estilo/cliente/ficha';
-  import { esFormaCara, evaluarCara, leerCm, type MedidasCara } from '@/estilo/test-cara';
+  import {
+    esFormaCara,
+    evaluarCara,
+    leerCm,
+    medidaValida,
+    type MedidasCara,
+  } from '@/estilo/test-cara';
   import { textosEstilo } from '@/estilo/textos';
 
   const tc = textosEstilo('es').cara;
@@ -237,10 +243,7 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
       e.preventDefault();
       const datos = new FormData(medir);
       const cm = (m: string) => leerCm(String(datos.get(m) ?? ''));
-      const malos = MEDIDAS.filter((m) => {
-        const v = cm(m);
-        return !Number.isFinite(v) || v <= 0 || v > 60;
-      });
+      const malos = MEDIDAS.filter((m) => !medidaValida(cm(m)));
       const menton = String(datos.get('menton') ?? '');
       if (malos.length > 0 || !MENTONES.has(menton)) {
         mostrarError(tt.error, malos);
@@ -255,7 +258,8 @@ const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
       } as MedidasCara;
       const r = evaluarCara(m);
       if ('error' in r) {
-        mostrarError(tt.error, MEDIDAS);
+        // Cada medida vale por sí sola, pero juntas no: probablemente alguna está cambiada.
+        mostrarError(tt.errorEncajan, MEDIDAS);
         return;
       }
       marcar([]);

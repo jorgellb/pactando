@@ -24,9 +24,10 @@ const svg = (ancho: number, alto: number, etiqueta: string, cuerpo: string, clas
 const texto = (x: number, y: number, t: string, extra = '') =>
   `<text x="${r1(x)}" y="${r1(y)}" font-size="11" fill="${TINTA}" text-anchor="middle"${extra}>${escapar(t)}</text>`;
 
-const tono = (nombre: string): Hex => {
-  const t = TONOS_PIEL.find((x) => x.nombre === nombre);
-  if (!t) throw new Error(`No hay tono de piel «${nombre}»`);
+/** Tono base por su id (piel-1 el más claro … piel-11 el más profundo). */
+const tono = (id: string): Hex => {
+  const t = TONOS_PIEL.find((x) => x.id === id);
+  if (!t) throw new Error(`No hay tono de piel «${id}»`);
   return t.base;
 };
 
@@ -36,7 +37,7 @@ export const suavizar = (h: Hex, k: number): Hex => {
   return deOklab([L, a * k, b * k]);
 };
 
-/** Subtono: un mismo tono de piel (Miel) con sus cuatro subtonos. */
+/** Subtono: un mismo tono de piel (el 6, medio) con sus cuatro subtonos. */
 export const svgSubtonos = () =>
   svg(
     240,
@@ -44,7 +45,7 @@ export const svgSubtonos = () =>
     te.dimensiones.subtono.etiqueta,
     SUBTONOS.map((s, i) => {
       const x = 30 + i * 60;
-      return `<circle cx="${x}" cy="38" r="24" fill="${tonoConSubtono(tono('Miel'), s)}" stroke="${TINTA}" stroke-width="1.2"/>${texto(x, 84, te.subtonos[s])}`;
+      return `<circle cx="${x}" cy="38" r="24" fill="${tonoConSubtono(tono('piel-6'), s)}" stroke="${TINTA}" stroke-width="1.2"/>${texto(x, 84, te.subtonos[s])}`;
     }).join(''),
   );
 
@@ -86,10 +87,10 @@ export const svgIntensidad = () =>
 
 /** Contraste: cabezas con pelo, en piel clara y oscura, con contraste alto y bajo. */
 const CABEZAS: readonly { piel: Hex; pelo: Hex; nivel: 'alto' | 'bajo' }[] = [
-  { piel: tono('Marfil'), pelo: '#1c1512', nivel: 'alto' },
-  { piel: tono('Moca'), pelo: '#e6e3de', nivel: 'alto' },
-  { piel: tono('Marfil'), pelo: '#d8b87c', nivel: 'bajo' },
-  { piel: tono('Moca'), pelo: '#2a1a12', nivel: 'bajo' },
+  { piel: tono('piel-2'), pelo: '#1c1512', nivel: 'alto' },
+  { piel: tono('piel-9'), pelo: '#e6e3de', nivel: 'alto' },
+  { piel: tono('piel-2'), pelo: '#d8b87c', nivel: 'bajo' },
+  { piel: tono('piel-9'), pelo: '#2a1a12', nivel: 'bajo' },
 ];
 
 export const svgContraste = () =>
@@ -107,7 +108,7 @@ export const svgContraste = () =>
   );
 
 /** Metales: un collar de cada metal sobre piel clara, media y oscura. */
-const PIELES_METAL = [tono('Marfil'), tono('Canela'), tono('Moca')] as const;
+const PIELES_METAL = [tono('piel-2'), tono('piel-7'), tono('piel-9')] as const;
 const METALES_GRAFICO: readonly Metal[] = ['oro', 'plata', 'oro-rosa'];
 
 export const svgMetales = () => {

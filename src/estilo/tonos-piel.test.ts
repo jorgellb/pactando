@@ -36,3 +36,12 @@ test('el subtono conserva la profundidad del tono', () => {
     }
   }
 });
+
+test('los tonos se nombran igual en toda la escala: número y profundidad, sin comida', () => {
+  const nombres = TONOS_PIEL.map((t) => t.nombre);
+  nombres.forEach((n, i) =>
+    assert.match(n, new RegExp(`^Tono ${i + 1} · (claro|medio|profundo)$`)),
+  );
+  assert.equal(nombres[0], 'Tono 1 · claro');
+  assert.equal(nombres.at(-1), `Tono ${nombres.length} · profundo`);
+});

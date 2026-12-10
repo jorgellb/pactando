@@ -95,3 +95,21 @@ test('altura fuera de 120–220 o entrepierna absurda → error', () => {
     assert.deepEqual(notasAltura(a, e), { error: 'medidas' }, `${a} ${e}`);
   }
 });
+
+test('contornos desproporcionados entre sí (más del doble) → error', () => {
+  for (const malas of [m(80, 190, 85), m(150, 60, 62)]) {
+    assert.deepEqual(evaluarCuerpo(malas), { error: 'medidas' });
+  }
+  // La cintura puede ser la medida mayor sin que sea un error.
+  assert.ok(!('error' in evaluarCuerpo(m(104, 110, 106))));
+});
+
+test('silueta O con la cintura como medida mayor: el motivo no dice «casi lo mismo»', () => {
+  const r = evaluarCuerpo(m(100, 121, 104));
+  assert.ok(!('error' in r));
+  if (!('error' in r)) {
+    assert.equal(r.silueta, 'O');
+    assert.doesNotMatch(r.motivos.join(' '), /casi lo mismo/);
+    assert.match(r.motivos.join(' '), /cintura es (la medida )?mayor|más ancha/i);
+  }
+});

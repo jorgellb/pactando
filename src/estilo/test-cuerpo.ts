@@ -35,7 +35,12 @@ const clasificar = ({ busto, cintura, cadera }: MedidasCuerpo): Silueta => {
 };
 
 export const evaluarCuerpo = (m: MedidasCuerpo): ResultadoCuerpo => {
-  if (![m.busto, m.cintura, m.cadera].every((n) => valida(n, 40, 200))) {
+  const contornos = [m.busto, m.cintura, m.cadera];
+  // Fuera de rango, o un contorno más del doble que otro: casi seguro una medida mal escrita.
+  if (
+    !contornos.every((n) => valida(n, 40, 200)) ||
+    Math.max(...contornos) > 2 * Math.min(...contornos)
+  ) {
     return { error: 'medidas' };
   }
   const silueta = clasificar(m);

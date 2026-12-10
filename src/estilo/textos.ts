@@ -105,7 +105,7 @@ const es = {
   },
   escalaPiel: {
     etiqueta:
-      'Escala de once tonos de piel, de porcelana a ébano, cada uno con subtono cálido, frío, neutro y oliva.',
+      'Escala de once tonos de piel, del más claro al más profundo, cada uno con subtono cálido, frío, neutro y oliva.',
   },
   metalesGrafico: {
     etiqueta: 'Collar de oro, de plata y de oro rosa sobre piel clara, media y oscura.',
@@ -140,6 +140,9 @@ const es = {
       n >= minimo
         ? `Has respondido ${n} de ${total}.`
         : `Has respondido ${n} de ${total}. Responde al menos ${minimo} para ver tu resultado.`,
+    /** Hay bastantes respuestas, pero ninguna de algún bloque (p. ej. «5–6»). */
+    faltaBloque: (n: number, total: number, bloques: string[]) =>
+      `Has respondido ${n} de ${total}. Para ver tu resultado, contesta también al menos una de las preguntas ${bloques.join(' y una de las ')}.`,
     ver: 'Ver mi resultado',
     repetir: 'Repetir el test',
     resultado: (nombre: string) => `Tu paleta probable: ${nombre}`,
@@ -320,6 +323,8 @@ const es = {
       ver: 'Ver mi forma',
       error:
         'Revisa las medidas: escribe las cuatro en centímetros, entre 1 y 60 (por ejemplo, 13,5), y elige cómo es tu mandíbula.',
+      errorEncajan:
+        'Estas medidas no encajan entre sí: comprueba que cada una está en su casilla. El largo suele ser la mayor, y las tres anchuras se parecen bastante.',
       resultadoMedir: (nombre: string) => `Tu forma probable: ${nombre}`,
       resultadoElegir: (nombre: string) => `Has elegido: cara ${nombre.toLowerCase()}`,
       porque: 'Por qué',
@@ -535,6 +540,8 @@ const es = {
       ver: 'Ver mi silueta',
       error:
         'Revisa las medidas: escribe pecho, cintura y cadera en centímetros, entre 40 y 200. La altura va entre 120 y 220 cm, y la entrepierna tiene que ser menor que tu altura.',
+      errorEncajan:
+        'Estos contornos no encajan entre sí: uno es más del doble que otro. Comprueba que cada medida está en su casilla.',
       resultado: (nombre: string) => `Tu silueta probable: ${nombre}`,
       porque: 'Por qué',
       orientativo:
@@ -912,10 +919,14 @@ const es = {
   /** Frases que explican el resultado del test de cuerpo, con las proporciones medidas. */
   motivosCuerpo: (silueta: Silueta, m: MedidasCuerpo): string[] => {
     switch (silueta) {
-      case 'O':
+      case 'O': {
+        const mayor = Math.max(m.busto, m.cadera);
         return [
-          `Tu cintura mide casi lo mismo que la parte más ancha de tu cuerpo (${pct(Math.max(m.busto, m.cadera), m.cintura)} de diferencia): el volumen se concentra en el centro.`,
+          m.cintura > mayor
+            ? `Tu cintura es un ${pct(m.cintura, mayor)} más ancha que tu pecho y tu cadera: el volumen se concentra en el centro.`
+            : `Tu cintura mide casi lo mismo que la parte más ancha de tu cuerpo (${pct(mayor, m.cintura)} de diferencia): el volumen se concentra en el centro.`,
         ];
+      }
       case 'X':
         return [
           `Pecho y cadera miden casi lo mismo: se diferencian un ${pct(m.cadera, m.busto)}.`,

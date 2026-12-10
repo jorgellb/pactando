@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SUBTIPOS } from './paletas.ts';
+import { paleta, SUBTIPOS } from './paletas.ts';
 import {
   evaluarColor,
   MINIMO_RESPUESTAS,
+  puedeEvaluar,
   PREGUNTAS_COLOR,
   VECINO_NEUTRO,
   type PreguntaColorId,
@@ -48,15 +49,16 @@ test('cálida con claridad e intensidad medias → otoño cálido sin alternativ
   assert.equal(r.alternativa, undefined);
 });
 
-test('fría, muy clara y suave → verano frío, alternativa verano claro', () => {
+// Empate claro/suave: desempata la intensidad, que es la que separa las estaciones.
+test('fría, muy clara y suave → verano frío, alternativa verano suave', () => {
   const r = evaluarColor(
     respuestas('azules', 'plata', 'puro', 'rosado', 'muy-claro', 'muy-clara', 'bajo', 'suaves'),
   );
   assert.equal(r.principal, 'verano-frio');
-  assert.equal(r.alternativa, 'verano-claro');
+  assert.equal(r.alternativa, 'verano-suave');
 });
 
-test('fría, muy oscura y nítida → invierno profundo, alternativa invierno brillante', () => {
+test('fría, muy oscura y nítida → invierno brillante, alternativa invierno profundo', () => {
   const r = evaluarColor(
     respuestas(
       'azules',
@@ -70,8 +72,8 @@ test('fría, muy oscura y nítida → invierno profundo, alternativa invierno br
     ),
   );
   assert.deepEqual(r.ejes, { temperatura: -0.75, valor: -1, intensidad: 1 });
-  assert.equal(r.principal, 'invierno-profundo');
-  assert.equal(r.alternativa, 'invierno-brillante');
+  assert.equal(r.principal, 'invierno-brillante');
+  assert.equal(r.alternativa, 'invierno-profundo');
 });
 
 test('temperatura neutra cuenta como cálida y propone su vecina fría', () => {
@@ -120,4 +122,44 @@ test('las 12 paletas se pueden alcanzar', () => {
   };
   recorrer(0, {});
   assert.deepEqual([...alcanzadas].toSorted(), [...SUBTIPOS].toSorted());
+});
+
+test('con piel y pelo muy oscuros se alcanzan las cuatro estaciones y las dos paletas brillantes', () => {
+  const alcanzadas = new Set<string>();
+  const libres = PREGUNTAS_COLOR.filter((p) => p.id !== 'piel' && p.id !== 'pelo');
+  const recorrer = (i: number, r: RespuestasColor) => {
+    const p = libres[i];
+    if (!p) {
+      alcanzadas.add(evaluarColor(r).principal);
+      return;
+    }
+    for (const o of p.opciones) recorrer(i + 1, { ...r, [p.id]: o.id });
+  };
+  recorrer(0, { piel: 'muy-oscura', pelo: 'muy-oscuro' });
+  const estaciones = new Set([...alcanzadas].map((id) => paleta(id as never).estacion));
+  assert.deepEqual([...estaciones].toSorted(), ['invierno', 'otono', 'primavera', 'verano']);
+  assert.ok(alcanzadas.has('primavera-brillante'));
+  assert.ok(alcanzadas.has('invierno-brillante'));
+});
+
+test('cálida, piel muy oscura y rasgos nítidos → primavera brillante', () => {
+  const r = evaluarColor(
+    respuestas('verdes', 'oro', 'crudo', 'oscurece', 'muy-oscuro', 'muy-oscura', 'alto', 'nitidos'),
+  );
+  assert.equal(r.principal, 'primavera-brillante');
+});
+
+test('sin respuestas de un eje no se puede evaluar ni se inventa su motivo', () => {
+  const r: RespuestasColor = {
+    venas: 'verdes',
+    metal: 'oro',
+    blanco: 'crudo',
+    sol: 'dorado',
+    contraste: 'alto',
+  };
+  assert.equal(Object.keys(r).length, MINIMO_RESPUESTAS);
+  assert.equal(puedeEvaluar(r), false);
+  for (const m of evaluarColor(r).motivos) assert.doesNotMatch(m, /claridad/i);
+  assert.equal(puedeEvaluar({ ...r, piel: 'media' }), true);
+  assert.equal(puedeEvaluar({ venas: 'verdes', piel: 'media', contraste: 'alto' }), false);
 });

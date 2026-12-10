@@ -250,7 +250,11 @@ const ESTILO_CARA = '--piel:#c99a74;--pelo:#3b2a20;--tela:#7f8f62;--metal:#e2a01
       if (estado) estado.textContent = tf.borrada;
     });
 
-    addEventListener('hashchange', cargar);
+    // Solo un hash que sea una ficha cambia lo que se ve: un salto como #contenido (el enlace
+    // «Saltar al contenido») no debe borrar la ficha compartida.
+    addEventListener('hashchange', () => {
+      if (decodificarFicha(location.hash)) cargar();
+    });
     cargar();
     raiz.setAttribute('data-listo', '');
   }

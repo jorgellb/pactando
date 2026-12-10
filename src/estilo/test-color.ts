@@ -93,27 +93,42 @@ export const VECINO_NEUTRO: Record<SubtipoId, SubtipoId> = {
 };
 
 const EJES: readonly Eje[] = ['temperatura', 'valor', 'intensidad'];
+const DESEMPATE: readonly Eje[] = ['temperatura', 'intensidad', 'valor'];
+
+/**
+ * Se puede evaluar con el mínimo de respuestas y al menos una de cada eje: así ningún motivo
+ * del resultado habla de algo que la lectora no ha contestado.
+ */
+export const puedeEvaluar = (r: RespuestasColor): boolean => {
+  const respondidas = PREGUNTAS_COLOR.filter((p) => p.opciones.some((o) => o.id === r[p.id]));
+  return (
+    respondidas.length >= MINIMO_RESPUESTAS &&
+    EJES.every((e) => respondidas.some((p) => p.eje === e))
+  );
+};
 /** Por debajo de esto, un eje o una diferencia de puntuación se considera empate. */
 const UMBRAL = 0.15;
 
 const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-const calcularEjes = (r: RespuestasColor): Record<Eje, number> => {
+const valoresPorEje = (r: RespuestasColor): Record<Eje, number[]> => {
   const valores: Record<Eje, number[]> = { temperatura: [], valor: [], intensidad: [] };
   for (const p of PREGUNTAS_COLOR) {
     const elegida = p.opciones.find((o) => o.id === r[p.id]);
     if (elegida) valores[p.eje].push(elegida.valor);
   }
-  return {
-    temperatura: media(valores.temperatura),
-    valor: media(valores.valor),
-    intensidad: media(valores.intensidad),
-  };
+  return valores;
 };
 
+/**
+ * Como en el sistema de 12 estaciones, la intensidad separa las estaciones nítidas (primavera,
+ * invierno) de las suaves (verano, otoño); la claridad solo desempata. Así una piel y un pelo muy
+ * profundos pueden ser de cualquier estación, igual que una piel muy clara.
+ */
 const estacionDe = ({ temperatura, valor, intensidad }: Record<Eje, number>): Estacion => {
-  if (temperatura >= 0) return valor + intensidad > 0 ? 'primavera' : 'otono';
-  return valor - intensidad > 0 ? 'verano' : 'invierno';
+  const nitida = Math.abs(intensidad) >= UMBRAL ? intensidad > 0 : valor > 0;
+  if (temperatura >= 0) return nitida ? 'primavera' : 'otono';
+  return nitida ? 'invierno' : 'verano';
 };
 
 /** Cuánto encaja cada subtipo, mirando su rasgo en la dirección de su estación. */
@@ -125,22 +140,33 @@ const puntuacion = (rasgo: Eje, estacion: Estacion, ejes: Record<Eje, number>): 
   return ejes.intensidad * (estacion === 'primavera' || estacion === 'invierno' ? 1 : -1);
 };
 
-const motivosDe = (ejes: Record<Eje, number>): string[] => {
+/** Motivos de los ejes contestados, el más marcado primero. */
+const motivosDe = (ejes: Record<Eje, number>, contestados: readonly Eje[]): string[] => {
   const textos = textosEstilo('es').motivosColor;
-  return EJES.toSorted((a, b) => Math.abs(ejes[b]) - Math.abs(ejes[a])).map((e) => {
-    const v = ejes[e];
-    if (Math.abs(v) < UMBRAL) return textos[e].medio;
-    return v > 0 ? textos[e].pos : textos[e].neg;
-  });
+  return EJES.filter((e) => contestados.includes(e))
+    .toSorted((a, b) => Math.abs(ejes[b]) - Math.abs(ejes[a]))
+    .map((e) => {
+      const v = ejes[e];
+      if (Math.abs(v) < UMBRAL) return textos[e].medio;
+      return v > 0 ? textos[e].pos : textos[e].neg;
+    });
 };
 
 export const evaluarColor = (r: RespuestasColor): ResultadoColor => {
-  const ejes = calcularEjes(r);
+  const valores = valoresPorEje(r);
+  const ejes: Record<Eje, number> = {
+    temperatura: media(valores.temperatura),
+    valor: media(valores.valor),
+    intensidad: media(valores.intensidad),
+  };
   const estacion = estacionDe(ejes);
   const candidatas = PALETAS.filter((p) => p.estacion === estacion)
     .map((p) => ({ id: p.id, rasgo: p.rasgo, puntos: puntuacion(p.rasgo, estacion, ejes) }))
-    // Mayor puntuación primero; empates por el orden temperatura, valor, intensidad.
-    .toSorted((a, b) => b.puntos - a.puntos || EJES.indexOf(a.rasgo) - EJES.indexOf(b.rasgo));
+    // Mayor puntuación primero; en empate gana la temperatura, luego la intensidad y por último
+    // la claridad (la intensidad es la que separa las estaciones).
+    .toSorted(
+      (a, b) => b.puntos - a.puntos || DESEMPATE.indexOf(a.rasgo) - DESEMPATE.indexOf(b.rasgo),
+    );
   const [mejor, segunda] = candidatas;
   if (!mejor || !segunda) throw new Error(`Faltan paletas para ${estacion}`);
   const alternativa =
@@ -153,6 +179,9 @@ export const evaluarColor = (r: RespuestasColor): ResultadoColor => {
     principal: mejor.id,
     ...(alternativa ? { alternativa } : {}),
     ejes,
-    motivos: motivosDe(ejes),
+    motivos: motivosDe(
+      ejes,
+      EJES.filter((e) => valores[e].length > 0),
+    ),
   };
 };
