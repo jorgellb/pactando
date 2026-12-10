@@ -87,8 +87,8 @@ test('pendientes y gafas a elección, con referencias que existen', () => {
       assert.match(s, new RegExp(`data-capa="pendientes" data-tipo="${pendientes}"`));
       assert.match(s, new RegExp(`data-capa="gafas" data-tipo="${gafas}"`));
       assert.doesNotMatch(s, /var\(--metal, /, 'el metal usa el degradado del retrato');
-      const ids = [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] ?? '');
-      for (const [, ref] of s.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref ?? ''), ref);
+      const ids = new Set([...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] ?? ''));
+      for (const [, ref] of s.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(ref ?? ''), ref);
     }
   }
   const sin = retratoSvg({

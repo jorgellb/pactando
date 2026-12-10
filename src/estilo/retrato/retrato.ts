@@ -379,7 +379,6 @@ const ESCOTE: Record<Cuello, Tramo[]> = {
 const tela = (id: string, cuello: Cuello) => {
   const tramos = ESCOTE[cuello];
   const iz = tramos[0]?.[0] ?? [CX - 64, 178];
-  const de = tramos.at(-1)?.[3] ?? [CX + 64, 178];
   const escote = `M${n(iz[0])} ${n(iz[1])}${tramos.map(([, b, c, d]) => `C${n(b[0])} ${n(b[1])} ${n(c[0])} ${n(c[1])} ${n(d[0])} ${n(d[1])}`).join('')}`;
   // Del escote a los hombros: el cuello alto baja pegado al cuello antes de abrirse.
   const alHombro =
