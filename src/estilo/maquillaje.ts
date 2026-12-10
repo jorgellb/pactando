@@ -12,6 +12,8 @@ const ROSADO = (c: Color) => {
   return (h >= 290 || h <= 30) && cromaDe(c.hex) >= 0.05;
 };
 
+const L = (c: Color) => luminancia(c.hex);
+
 /** Hasta `n` colores, sin dos casi iguales. */
 const distintos = (lista: Color[], n: number): Color[] => {
   const elegidos: Color[] = [];
@@ -25,7 +27,6 @@ const distintos = (lista: Color[], n: number): Color[] => {
 export const tonosMaquillaje = (id: SubtipoId): TonosMaquillaje => {
   const p = paleta(id);
   const rosados = p.colores.filter(ROSADO);
-  const L = (c: Color) => luminancia(c.hex);
   // Labios: los rosados de claridad media u oscura, del más intenso al menos.
   const labios = distintos(
     rosados.filter((c) => L(c) < 0.78).toSorted((a, b) => cromaDe(b.hex) - cromaDe(a.hex)),
