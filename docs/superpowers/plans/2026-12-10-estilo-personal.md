@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A new Spanish section `/estilo-personal/` with five long MDX guides (colorimetría, forma de cara, cuerpo y proporciones, pelo, combinar colores), each with an interactive tool, a hub that keeps a personal *ficha de estilo*, and static + animated SVG graphics.
+**Goal:** A new Spanish section `/estilo-personal/` with five long MDX guides (colorimetría, forma de cara, cuerpo y proporciones, pelo, combinar colores), each with an interactive tool, a hub that keeps a personal _ficha de estilo_, and static + animated SVG graphics.
 
-**Architecture:** All scoring and colour logic lives in pure TypeScript modules under `src/estilo/` (relative imports with `.ts` extensions, no `@/` alias, no `enum`/`namespace`, so `node --test` runs them directly). Drawings are generated at build time as SVG strings from the *same* data the tests use, and are recoloured in the browser through CSS custom properties, so the client scripts stay small. Guides are a new content collection `estilo` (MDX) rendered by a new view; interactive tools are Astro components with a bundled `<script>`.
+**Architecture:** All scoring and colour logic lives in pure TypeScript modules under `src/estilo/` (relative imports with `.ts` extensions, no `@/` alias, no `enum`/`namespace`, so `node --test` runs them directly). Drawings are generated at build time as SVG strings from the _same_ data the tests use, and are recoloured in the browser through CSS custom properties, so the client scripts stay small. Guides are a new content collection `estilo` (MDX) rendered by a new view; interactive tools are Astro components with a bundled `<script>`.
 
 **Tech Stack:** Astro 7 (static), MDX, Tailwind 4, TypeScript 6 (strictest), `node --test` (Node 26, native TS), oxlint/oxfmt, headless Chrome via `~/.claude/skills/anatomy/scripts/drive.mjs` for interaction checks.
 
@@ -70,12 +70,14 @@ Modified: `src/i18n/rutas.ts`, `src/content.config.ts`, `src/layouts/Pagina.astr
 ### Task 1: Colour foundations — helpers, 12 palettes, skin scale, palette review sheet
 
 **Files:**
+
 - Create: `src/estilo/color.ts`, `src/estilo/paletas.ts`, `src/estilo/tonos-piel.ts`, `src/estilo/textos.ts`
 - Create: `src/estilo/color.test.ts`, `src/estilo/paletas.test.ts`, `src/estilo/tonos-piel.test.ts`
 - Create: `scripts/lamina-paletas.mjs` (writes the review sheet; not part of the site)
 - Modify: `package.json` — add `"test": "node --test src/estilo/"` and append `&& npm test` to `check`
 
 **Interfaces:**
+
 - Produces:
   - `type Hex = string` (`#rrggbb`, lowercase); `hexValido(h: string): boolean`
   - `aOklab(h: Hex): [number, number, number]`, `distancia(a: Hex, b: Hex): number` (Euclidean in OKLab), `luminancia(h: Hex): number` (OKLab L), `rotarTono(h: Hex, grados: number): Hex` (HSL hue rotation), `ajustarLuz(h: Hex, deltaL: number): Hex` (HSL lightness, clamped)
@@ -128,11 +130,13 @@ git commit -m "Estilo personal: paletas de 12 estaciones, escala de piel y utili
 ### Task 2: Collection, routes, guide view, hub stub and navigation
 
 **Files:**
+
 - Modify: `src/i18n/rutas.ts` (add `estiloPersonal` segment), `src/content.config.ts` (collection `estilo`), `src/layouts/Pagina.astro` (optional `alternas?: Alternas` prop overriding `alternasDe(pagina)`), `src/components/Header.astro`, `src/components/Footer.astro`, `src/plugins/rehype-glosario.mjs` (`origen` regex accepts `estilo`), `src/plugins/content-index.mjs` (lastmod for estilo pages)
 - Create: `src/lib/estilo.ts`, `src/vistas/GuiaEstilo.astro`, `src/vistas/EstiloIndice.astro`, `src/pages/estilo-personal/index.astro`, `src/pages/estilo-personal/[slug].astro`
 - Create: `src/content/estilo/colorimetria.mdx` as a **draft placeholder** (`draft: true`, real frontmatter, one paragraph) so the route can be built and checked
 
 **Interfaces:**
+
 - Consumes: `textosEstilo` (Task 1).
 - Produces:
   - Collection `estilo`: glob `./src/content/estilo`, pattern `**/[^_]*.mdx`; schema = articulos schema without `seccion`, `tema`, `destacado`, plus `orden: z.number().int().min(1).max(5)`.
@@ -144,9 +148,11 @@ git commit -m "Estilo personal: paletas de 12 estaciones, escala de piel y utili
 - [ ] **Step 2: Verify the glossary links inside MDX**
 
 Put the word «lino» in the placeholder paragraph, run `npx astro build`, then `grep -o 'href="/diccionario/lino/"' dist/estilo-personal/colorimetria/index.html`. Expected: one match. If there is none, MDX is ignoring `markdown.processor`: pass `rehypePlugins: [[rehypeGlosario, { glosario }]]` to `mdx()` in `astro.config.mjs` and re-check. (Remove `draft: true` temporarily for this check or build in dev mode.)
+
 - [ ] **Step 3: Verify routes and hreflang**
 
 Run: `npm run check` — Expected: PASS including «Enlaces y hreflang correctos». `grep -c 'hreflang=' dist/estilo-personal/index.html` shows only `es` alternates; `dist/en/index.html` contains no `estilo-personal` link.
+
 - [ ] **Step 4: Commit** — `git commit -m "Estilo personal: colección, rutas, vista de guía y navegación"`
 
 ---
@@ -154,23 +160,25 @@ Run: `npm run check` — Expected: PASS including «Enlaces y hreflang correctos
 ### Task 3: Colour questionnaire logic
 
 **Files:**
+
 - Create: `src/estilo/test-color.ts`, `src/estilo/test-color.test.ts`
 
 **Interfaces:**
+
 - Consumes: `SubtipoId`, `Eje`, `PALETAS` (Task 1).
 - Produces:
   - `PREGUNTAS_COLOR` — the 8 questions, each `{ id, eje: Eje, opciones: { id, valor: number }[] }`:
 
-    | id | eje | options → value |
-    |---|---|---|
-    | `venas` | temperatura | `verdes` 1, `azules` −1, `mezcla` 0 |
-    | `metal` | temperatura | `oro` 1, `plata` −1, `ambos` 0 |
-    | `blanco` | temperatura | `crudo` 1, `puro` −1, `igual` 0 |
-    | `sol` | temperatura | `dorado` 1, `rosado` −1, `oscurece` 0 (skin that rarely burns) |
-    | `pelo` | valor | `muy-claro` 1, `claro` 0.5, `medio` 0, `oscuro` −0.5, `muy-oscuro` −1 |
-    | `piel` | valor | `muy-clara` 1, `clara` 0.5, `media` 0, `oscura` −0.5, `muy-oscura` −1 |
-    | `contraste` | intensidad | `alto` 1, `medio` 0, `bajo` −1 |
-    | `ojos` | intensidad | `nitidos` 1, `intermedios` 0, `suaves` −1 |
+    | id          | eje         | options → value                                                       |
+    | ----------- | ----------- | --------------------------------------------------------------------- |
+    | `venas`     | temperatura | `verdes` 1, `azules` −1, `mezcla` 0                                   |
+    | `metal`     | temperatura | `oro` 1, `plata` −1, `ambos` 0                                        |
+    | `blanco`    | temperatura | `crudo` 1, `puro` −1, `igual` 0                                       |
+    | `sol`       | temperatura | `dorado` 1, `rosado` −1, `oscurece` 0 (skin that rarely burns)        |
+    | `pelo`      | valor       | `muy-claro` 1, `claro` 0.5, `medio` 0, `oscuro` −0.5, `muy-oscuro` −1 |
+    | `piel`      | valor       | `muy-clara` 1, `clara` 0.5, `media` 0, `oscura` −0.5, `muy-oscura` −1 |
+    | `contraste` | intensidad  | `alto` 1, `medio` 0, `bajo` −1                                        |
+    | `ojos`      | intensidad  | `nitidos` 1, `intermedios` 0, `suaves` −1                             |
 
   - `type PreguntaColorId = 'venas' | 'metal' | 'blanco' | 'sol' | 'pelo' | 'piel' | 'contraste' | 'ojos'`; `type RespuestasColor = Partial<Record<PreguntaColorId, string>>`; `MINIMO_RESPUESTAS = 5`
   - `evaluarColor(r: RespuestasColor): { principal: SubtipoId; alternativa?: SubtipoId; ejes: Record<Eje, number>; motivos: string[] }`
@@ -214,12 +222,14 @@ motivos = one sentence per axis, strongest first (copy in textosEstilo)
 Load the `frontend-design` skill before this task (new visual language).
 
 **Files:**
+
 - Create: `src/estilo/figurin/cara.ts` (+ `cara.test.ts`), `src/estilo/test-cara.ts` (types and `MEDIDAS_TIPO_CARA` only)
 - Create components in `src/components/estilo/`: `DimensionesColor.astro` (static: the 4 axes), `Paleta.astro` (static: one subtype, props `{ id: SubtipoId }`), `PaletasEstacion.astro` (static: the 3 subtypes of a season), `EscalaPiel.astro` (static), `Metales.astro` (static: oro/plata/oro rosa on skin tones), `TelaAnimada.astro` (animated: fabric rises to the chin and cycles through seasons), `RuedaTemperatura.astro` (animated: wheel turning warm→cool), `SimuladorTelas.astro` (tool), `TestColor.astro` (tool), `Herramienta.astro` (shared wrapper: title, noscript note, `aria-live` result region)
 - Replace placeholder: `src/content/estilo/colorimetria.mdx` (full guide, `draft: false`)
 - Modify: `src/estilo/textos.ts` (all copy for these components)
 
 **Interfaces:**
+
 - Consumes: Tasks 1–3.
 - Produces:
   - In `src/estilo/test-cara.ts` (created here, evaluator added in Task 5): `type FormaCara`, `FORMAS_CARA`, `esFormaCara`, `type MedidasCara` and `MEDIDAS_TIPO_CARA` exactly as listed in Task 5's Interfaces, with typical cm values for the seven shapes.
@@ -245,12 +255,14 @@ Load the `frontend-design` skill before this task (new visual language).
 ### Task 5: Forma de cara — logic, graphics, tool, guide
 
 **Files:**
+
 - Modify: `src/estilo/test-cara.ts` (add the evaluator and `leerCm`; create `test-cara.test.ts`)
 - Create: `src/estilo/figurin/prendas.ts` (+ test) — `escoteSvg(tipo)`, `pendienteSvg(tipo)`, `gafasSvg(tipo)` as SVG fragments positioned on the 100×130 face box
 - Create components: `FormasCara.astro` (static grid, 7 shapes with measure marks), `ComoMedirCara.astro` (static), `CaraMorph.astro` (animated SMIL morph through the 7 contours), `EquilibrioCara.astro` (animated: neckline/earring that balances a shape), `TestCara.astro` (tool: measurements or pick-by-drawing)
 - Create: `src/content/estilo/forma-de-cara.mdx`
 
 **Interfaces:**
+
 - Produces (types declared in Task 4, listed here as the reference):
   - `type FormaCara = 'ovalada' | 'redonda' | 'cuadrada' | 'alargada' | 'corazon' | 'diamante' | 'triangular'`; `FORMAS_CARA: readonly FormaCara[]`; `esFormaCara(x: unknown): x is FormaCara`
   - `type MedidasCara = { frente: number; pomulos: number; mandibula: number; largo: number; menton: 'redondeado' | 'anguloso' | 'puntiagudo' }` (cm)
@@ -274,11 +286,13 @@ Load the `frontend-design` skill before this task (new visual language).
 ### Task 6: Cuerpo y proporciones — logic, graphics, tool, guide
 
 **Files:**
+
 - Create: `src/estilo/test-cuerpo.ts` (+ test), `src/estilo/figurin/silueta.ts` (+ test)
 - Create components: `Siluetas.astro` (static: A V H X O with proportion marks), `ComoMedirCuerpo.astro` (static), `LineaVertical.astro` (animated: a vertical line/column of colour lengthening the figure), `CortesColor.astro` (animated: colour blocks redistributing proportion), `TestCuerpo.astro` (tool)
 - Create: `src/content/estilo/cuerpo-y-proporciones.mdx`
 
 **Interfaces:**
+
 - Produces:
   - `type Silueta = 'A' | 'V' | 'H' | 'X' | 'O'`; `SILUETAS`; `esSilueta(x: unknown): x is Silueta`
   - `type MedidasCuerpo = { busto: number; cintura: number; cadera: number }` (circumferences, cm); `MEDIDAS_TIPO_CUERPO: Record<Silueta, MedidasCuerpo>`
@@ -302,11 +316,13 @@ Load the `frontend-design` skill before this task (new visual language).
 ### Task 7: Pelo — data, graphics, recommender, guide
 
 **Files:**
+
 - Create: `src/estilo/pelo.ts` (+ test), `src/estilo/figurin/peinados.ts` (+ test)
 - Create components: `CortesPorCara.astro` (static: a grid of face shapes × recommended cuts), `TonosPelo.astro` (static: hair tones per season), `FlequilloVolumen.astro` (animated: fringe/volume changing the face proportion), `RecomendadorPelo.astro` (tool)
 - Create: `src/content/estilo/pelo.mdx`
 
 **Interfaces:**
+
 - Consumes: `SubtipoId`, `FormaCara`, `caraSvg`.
 - Produces:
   - `type CorteId` (e.g. `'bob-largo' | 'capas-largas' | 'pixie' | 'flequillo-cortina' | 'media-melena' | 'ondas-volumen-lateral' | …`, ≥ 10 ids); `CORTES: Record<CorteId, { nombre: string; texturas: Array<'liso' | 'ondulado' | 'rizado' | 'afro'> }>`
@@ -323,6 +339,7 @@ Load the `frontend-design` skill before this task (new visual language).
 ### Task 8: Combinar colores — harmonies, wheel, outfit figurine, guide
 
 **Files:**
+
 - Create: `src/estilo/armonias.ts` (+ test)
 - Modify: `src/estilo/figurin/prendas.ts` — add `figurinSvg(): string` (outfit with three areas filled `var(--c1)`, `var(--c2)`, `var(--c3)`, sized 60/30/10)
 - Create components: `CirculoCromatico.astro` (static: 12-hue wheel), `Armonias.astro` (static: the four harmonies on the wheel), `Regla603010.astro` (static), `EscalaEstampados.astro` (static: large/medium/small print scale), `RuedaArmonias.astro` (tool, with the pointer animating to each harmony)
@@ -330,6 +347,7 @@ Load the `frontend-design` skill before this task (new visual language).
 - Modify: `src/vistas/Tema.astro` — when `lang === 'es'` and `GUIA_POR_TEMA[clave]` exists, a callout linking to that guide
 
 **Interfaces:**
+
 - Produces:
   - `type Armonia = 'monocromatica' | 'analoga' | 'complementaria' | 'triada'`
   - `armonia(base: Hex, tipo: Armonia): [Hex, Hex, Hex]` — monocromática: same hue, lightness −0.15/+0.15; análoga: ±30°; complementaria: base, +180°, and a neutral-ish lighter base; tríada: +120°, +240°
@@ -345,10 +363,12 @@ Load the `frontend-design` skill before this task (new visual language).
 ### Task 9: Ficha de estilo — codec, saving from every tool, hub, sharing, cookie policy
 
 **Files:**
+
 - Create: `src/estilo/ficha.ts` (+ test), `src/components/estilo/FichaEstilo.astro`, `src/components/estilo/GuardarEnFicha.astro`
 - Modify: `TestColor.astro`, `TestCara.astro`, `TestCuerpo.astro` (add `GuardarEnFicha`), `RecomendadorPelo.astro`, `RuedaArmonias.astro` (read the ficha), `src/vistas/EstiloIndice.astro` (real hub), `src/pages/cookies.astro`, `src/pages/en/cookies.astro`, `src/pages/fr/cookies.astro`
 
 **Interfaces:**
+
 - Produces:
   - `CLAVE_FICHA = 'pcm-ficha'`; `type Ficha = { v: 1; subtipo?: SubtipoId; forma?: FormaCara; silueta?: Silueta; fecha: string }` (ISO date)
   - `leerFicha(raw: string | null): Ficha | null`; `fusionar(a: Ficha | null, cambio: Partial<Omit<Ficha, 'v' | 'fecha'>>, hoy: string): Ficha`
@@ -366,6 +386,7 @@ Load the `frontend-design` skill before this task (new visual language).
 Load the `anatomy` skill before Step 1 (isometric plate rules).
 
 **Files:**
+
 - Create: `src/figuras/tocador.mjs` (plate XI: a dressing table with a mirror and a fan of colour swatches that opens; swatch colours from `PALETAS`, counts from data), register as `'estilo-personal': { numero: 'XI', dibujar: tocador }` in `src/figuras/index.mjs`, texts in `src/figuras/textos.mjs` (`es` filled; `en`/`fr` may copy `es` until phase 2)
 - Modify: `src/vistas/EstiloIndice.astro` (plate in the header), `src/vistas/Inicio.astro` (es-only block presenting the section, with the plate or the face morph), `src/pages/og/[...ruta].png.ts` (hub + 5 guides, es), `src/lib/rss.ts` (es feed includes guides, merged by date), `src/pages/llms.txt.ts` (section «Estilo personal»), existing Spanish guides where a link fits (tacones → cuerpo y proporciones; qué es el boho chic → colorimetría)
 - Create: `src/content/diccionario/subtono.md`, `colorimetria.md`, `contraste-personal.md` (`categoria: estilo`, format of `docs/guia-de-contenido.md`)

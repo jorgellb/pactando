@@ -64,11 +64,11 @@ guardan y se comparten).
 
 ## Enfoques considerados
 
-| Enfoque | Qué es | Pros | Contras |
-|---|---|---|---|
-| **A. Portada + 5 guías + test en cada guía** (elegido) | `/estilo-personal/` con la ficha, y una guía larga por tema con su herramienta | Cada guía posiciona por su búsqueda; los tests enganchan y alimentan la ficha | Más trabajo |
-| B. Una página gigante | Todo en una URL | Concentra autoridad | Compite peor por cada búsqueda; pesada en móvil |
-| C. Test tipo app + páginas cortas | Un asistente paso a paso | Mucho enganche | Poco texto indexable; todo depende de JS |
+| Enfoque                                                | Qué es                                                                         | Pros                                                                          | Contras                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------- |
+| **A. Portada + 5 guías + test en cada guía** (elegido) | `/estilo-personal/` con la ficha, y una guía larga por tema con su herramienta | Cada guía posiciona por su búsqueda; los tests enganchan y alimentan la ficha | Más trabajo                                     |
+| B. Una página gigante                                  | Todo en una URL                                                                | Concentra autoridad                                                           | Compite peor por cada búsqueda; pesada en móvil |
+| C. Test tipo app + páginas cortas                      | Un asistente paso a paso                                                       | Mucho enganche                                                                | Poco texto indexable; todo depende de JS        |
 
 El usuario delegó la elección; se eligió **A** por ser la única que cumple las dos mitades del
 éxito (búsqueda y uso).
@@ -165,15 +165,15 @@ hermanas. Esquema:
 Toda la lógica de puntuación vive en módulos puros (`src/estilo/*.ts`) separados de la vista,
 con pruebas unitarias. Resultados deterministas: mismas respuestas → mismo resultado.
 
-| Guía | Herramienta | Entrada | Resultado |
-|---|---|---|---|
-| Colorimetría | Test de subtono + **simulador de telas** | 6–8 preguntas (venas, metales, blanco/crudo, sol, color de ojos y pelo natural, contraste) | Estación y subtipo probables, con «segunda opción» si la puntuación está reñida. En el simulador la lectora elige un tono de piel de una escala amplia (≥ 10 tonos, de muy claro a muy oscuro, con desplazamiento de subtono) y ve una cara dibujada con telas de distintas estaciones bajo la barbilla. |
-| Forma de cara | Medidas **o** elegir por dibujos | 4 medidas en cm + forma de la mandíbula; o elegir entre 7 siluetas | Forma de cara y sus recomendaciones |
-| Cuerpo | Medidas | hombros, cintura, cadera (y opcional altura y largo de pierna) | Silueta (A/V/H/X/O) y, si da la altura, notas de proporción |
-| Pelo | Combina resultados | Estación y forma de cara de la ficha (o las pregunta si faltan) | Tonos de color y cortes sugeridos |
-| Combinar colores | Rueda de armonías | Un color de partida (de su paleta si la tiene) y una armonía | Un figurín vestido con la combinación y los colores en texto |
+| Guía             | Herramienta                              | Entrada                                                                                    | Resultado                                                                                                                                                                                                                                                                                                |
+| ---------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colorimetría     | Test de subtono + **simulador de telas** | 6–8 preguntas (venas, metales, blanco/crudo, sol, color de ojos y pelo natural, contraste) | Estación y subtipo probables, con «segunda opción» si la puntuación está reñida. En el simulador la lectora elige un tono de piel de una escala amplia (≥ 10 tonos, de muy claro a muy oscuro, con desplazamiento de subtono) y ve una cara dibujada con telas de distintas estaciones bajo la barbilla. |
+| Forma de cara    | Medidas **o** elegir por dibujos         | 4 medidas en cm + forma de la mandíbula; o elegir entre 7 siluetas                         | Forma de cara y sus recomendaciones                                                                                                                                                                                                                                                                      |
+| Cuerpo           | Medidas                                  | hombros, cintura, cadera (y opcional altura y largo de pierna)                             | Silueta (A/V/H/X/O) y, si da la altura, notas de proporción                                                                                                                                                                                                                                              |
+| Pelo             | Combina resultados                       | Estación y forma de cara de la ficha (o las pregunta si faltan)                            | Tonos de color y cortes sugeridos                                                                                                                                                                                                                                                                        |
+| Combinar colores | Rueda de armonías                        | Un color de partida (de su paleta si la tiene) y una armonía                               | Un figurín vestido con la combinación y los colores en texto                                                                                                                                                                                                                                             |
 
-Reglas comunes: el resultado siempre explica *por qué* (qué respuestas pesaron) y recuerda que
+Reglas comunes: el resultado siempre explica _por qué_ (qué respuestas pesaron) y recuerda que
 es orientativo; se puede repetir y cambiar respuestas; sin JS se ve un aviso y la guía sigue
 completa.
 
@@ -203,14 +203,14 @@ la lectora:
 
 Inventario mínimo por guía (estáticos ≈ diagramas que explican; animados ≈ enseñan un cambio):
 
-| Guía | Estáticos | Animados |
-|---|---|---|
-| Portada | fichas de cada tema | lámina isométrica del tocador; ficha que se «rellena» |
-| Colorimetría | las 4 dimensiones del color; 12 paletas; escala de tonos de piel; metales | tela que se acerca a la cara y cambia de estación; rueda que gira de cálido a frío |
-| Cara | 7 siluetas con medidas; dónde medir | una cara que se transforma entre formas; escote/pendiente que equilibran |
-| Cuerpo | 5 siluetas con proporciones; cómo medirse | línea vertical que alarga; cortes de color que reparten |
-| Pelo | cortes por forma de cara; tonos por estación | flequillo/volumen que cambian la proporción |
-| Combinar colores | círculo cromático y armonías; 60-30-10; escalas de estampado | rueda que señala armonías y viste un figurín |
+| Guía             | Estáticos                                                                 | Animados                                                                           |
+| ---------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Portada          | fichas de cada tema                                                       | lámina isométrica del tocador; ficha que se «rellena»                              |
+| Colorimetría     | las 4 dimensiones del color; 12 paletas; escala de tonos de piel; metales | tela que se acerca a la cara y cambia de estación; rueda que gira de cálido a frío |
+| Cara             | 7 siluetas con medidas; dónde medir                                       | una cara que se transforma entre formas; escote/pendiente que equilibran           |
+| Cuerpo           | 5 siluetas con proporciones; cómo medirse                                 | línea vertical que alarga; cortes de color que reparten                            |
+| Pelo             | cortes por forma de cara; tonos por estación                              | flequillo/volumen que cambian la proporción                                        |
+| Combinar colores | círculo cromático y armonías; 60-30-10; escalas de estampado              | rueda que señala armonías y viste un figurín                                       |
 
 Reglas: cada gráfico con `role="img"` y texto alternativo que diga lo que enseña; cifras y
 textos de los gráficos salen de los mismos datos que el test (una sola fuente de verdad);
@@ -247,8 +247,8 @@ colorimetría, contraste personal), con el formato de `docs/guia-de-contenido.md
 1. Datos de color + kit de figurín + módulo de textos.
 2. Colorimetría (la más grande y la que más alimenta al resto).
 3. Forma de cara. 4. Cuerpo y proporciones. 5. Pelo. 6. Combinar colores.
-7. Portada del apartado, ficha, compartir, lámina isométrica.
-8. Navegación, bloque en la portada, política de cookies, términos del diccionario.
+4. Portada del apartado, ficha, compartir, lámina isométrica.
+5. Navegación, bloque en la portada, política de cookies, términos del diccionario.
 
 **Lanzamiento único** (decisión de Claude): el apartado se construye entero en local y se
 publica de una vez, cuando el usuario/Ana Belén lo han revisado y el usuario dice «sube».
