@@ -498,15 +498,22 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
     const aplicar = (nuevo: EstadoProbador, { anunciar = true } = {}) => {
       const cambiaForma = nuevo.forma !== estado.forma || nuevo.corte !== estado.corte;
       if (cambiaForma) {
-        const viejo = lienzo.querySelector<HTMLElement>('[data-juego]:not(.saliendo)');
+        // Los juegos anteriores (incluido alguno que aún estuviera entrando) se quedan debajo
+        // y se retiran cuando el nuevo ya es opaco.
+        const viejos = [...lienzo.querySelectorAll<HTMLElement>('[data-juego]')];
         const juego = nuevoJuego(nuevo);
         lienzo.insertBefore(juego, lienzo.querySelector('[data-comparador]'));
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => juego.classList.remove('entrando')),
-        );
-        if (viejo) {
-          viejo.classList.add('saliendo');
-          setTimeout(() => viejo.remove(), quieto.matches ? 0 : FUNDIDO_MS);
+        const retirar = () => {
+          for (const v of viejos) v.remove();
+        };
+        if (quieto.matches) {
+          juego.classList.remove('entrando');
+          retirar();
+        } else {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => juego.classList.remove('entrando')),
+          );
+          setTimeout(retirar, FUNDIDO_MS);
         }
       }
       estado = nuevo;
@@ -672,31 +679,6 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
     max-height: 78vh;
     margin-inline: auto;
     filter: drop-shadow(0 24px 30px color-mix(in oklab, var(--color-ciruela) 18%, transparent));
-  }
-  .juego,
-  .capa {
-    position: absolute;
-    inset: 0;
-  }
-  .juego {
-    transition:
-      opacity 0.65s ease,
-      transform 0.65s ease;
-  }
-  .juego.entrando {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  .juego.saliendo {
-    opacity: 0;
-  }
-  .capa :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .capa-b {
-    clip-path: inset(0 0 0 var(--corte));
   }
   .comparador {
     position: absolute;
@@ -1006,6 +988,32 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
 </style>
 
 <style is:global>
+  /* Global a propósito: el script crea capas nuevas al cambiar de corte o de cara, y esas no
+     llevan el atributo de los estilos con ámbito de Astro. */
+  .probador .juego,
+  .probador .capa {
+    position: absolute;
+    inset: 0;
+  }
+  /* La capa nueva entra encima de la vieja, que sigue opaca debajo hasta que se retira: así
+     nunca se transparenta el fondo a mitad del fundido. */
+  .probador .juego {
+    transition: opacity 0.55s ease;
+  }
+  .probador .juego.entrando {
+    opacity: 0;
+  }
+  .probador .capa svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .probador .capa-b {
+    clip-path: inset(0 0 0 var(--corte));
+  }
+  .probador .capa[hidden] {
+    display: none;
+  }
   .probador .r-pampa {
     animation: r-mecer 7s ease-in-out infinite alternate;
     animation-delay: var(--retraso, 0s);
