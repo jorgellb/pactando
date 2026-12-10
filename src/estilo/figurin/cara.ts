@@ -1,5 +1,6 @@
 // Figurín plano: la cabeza con cuello, prenda y complementos, y el esquema de medidas.
 // La geometría está en cabeza.ts; los complementos, en prendas.ts.
+import type { CorteId } from '../pelo.ts';
 import type { FormaCara } from '../test-cara.ts';
 import {
   ALTO,
@@ -22,6 +23,7 @@ import {
   type Gafas,
   type Pendiente,
 } from './prendas.ts';
+import { peinadoCapas } from './peinados.ts';
 
 export { contornoCara } from './cabeza.ts';
 export type { Escote } from './prendas.ts';
@@ -37,6 +39,8 @@ export type OpcionesCara = {
   gorro?: boolean;
   /** Pelo recogido hacia atrás (deja ver la forma de la cara), pintado con `--pelo`. */
   recogido?: boolean;
+  /** Corte de pelo (figurin/peinados.ts), pintado con `--pelo`. */
+  peinado?: CorteId;
   pendientes?: Pendiente;
   gafas?: Gafas;
   titulo: string;
@@ -83,6 +87,7 @@ export const caraSvg = ({
   escote = 'drapeado',
   gorro = false,
   recogido = false,
+  peinado,
   pendientes,
   gafas,
   titulo,
@@ -94,17 +99,22 @@ export const caraSvg = ({
   const cuello = dy + alturaDe(forma, 0.74);
   const barbilla = dy + alturaDe(forma, 1);
   const orejas = orejasDe(forma);
+  const pelo = peinado ? peinadoCapas(peinado, forma) : undefined;
+  const conOrejas = !pelo || pelo.orejas;
   const partes = [
     `<title>${escapar(titulo)}</title>`,
+    // La melena cae por detrás del cuello y de los hombros.
+    pelo ? `<g transform="translate(${dx} ${dy})">${pelo.detras}</g>` : '',
     // Cuello y escote: piel que asoma bajo la prenda.
     `<path d="M${cx - 14} ${r1(cuello)}L${cx - 14} 160C${cx - 20} 166 ${cx - 34} 171 ${cx - 52} 176L${cx - 52} 200L${cx + 52} 200L${cx + 52} 176C${cx + 34} 171 ${cx + 20} 166 ${cx + 14} 160L${cx + 14} ${r1(cuello)}Z" ${PIEL} ${TRAZO}/>`,
     `<g transform="translate(${dx} ${dy})">`,
     recogido ? peloRecogidoSvg(forma) : '',
     // Orejas, detrás de la cara.
-    ...[orejas.izquierda, orejas.derecha].map(
+    ...(conOrejas ? [orejas.izquierda, orejas.derecha] : []).map(
       (x) => `<ellipse cx="${r1(x)}" cy="${r1(orejas.y)}" rx="4" ry="8.5" ${PIEL} ${TRAZO}/>`,
     ),
     `<path class="contorno" d="${contornoCara(forma)}" ${PIEL} ${TRAZO}/>`,
+    pelo ? pelo.delante : '',
     pendientes ? pendienteSvg(pendientes, forma) : '',
     gafas ? gafasSvg(gafas, forma) : '',
     gorro ? gorroSvg(forma) : '',
@@ -115,7 +125,9 @@ export const caraSvg = ({
       escote === 'drapeado' ? `<path d="${PLIEGUES}" fill="none" ${TRAZO} opacity=".4"/>` : ''
     }</g>`,
   ];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" role="img"${
+  // Con pelo hay volumen por encima de la cabeza: el lienzo crece hacia arriba.
+  const margen = pelo || recogido ? 26 : 0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-margen} 160 ${200 + margen}" role="img"${
     clase ? ` class="${clase}"` : ''
   }>${partes.join('')}</svg>`;
 };

@@ -1,0 +1,298 @@
+---
+// Herramienta: tonos de pelo según la paleta y cortes según la forma de cara
+// (recomendarPelo). Los bloques de cada paleta y de cada forma van pre-renderizados.
+import { PALETAS, type Estacion } from '@/estilo/paletas';
+import { CORTES, CORTES_POR_FORMA, TONOS_PELO } from '@/estilo/pelo';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import FichaCorte from './FichaCorte.astro';
+import Herramienta from './Herramienta.astro';
+
+const te = textosEstilo('es');
+const tr = te.pelo.recomendador;
+const ESTACIONES: Estacion[] = ['primavera', 'verano', 'otono', 'invierno'];
+const PELOS = ['#5a3a26', '#1d1512', '#2a1d17', '#c9a46a', '#7a3b22', '#141010', '#3b2a20'];
+const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 28 15 26 3Z';
+---
+
+<Herramienta id="recomendador-pelo" titulo={tr.titulo}>
+  <form class="recomendador" data-recomendador-pelo novalidate>
+    <p class="intro">
+      {tr.intro}
+      {tr.sinDatos} <a href="/estilo-personal/colorimetria/">{tr.enlaces.color}</a> ·{' '}
+      <a href="/estilo-personal/forma-de-cara/">{tr.enlaces.cara}</a>.
+    </p>
+    <div class="campos">
+      <label class="campo">
+        <span class="etiqueta">{tr.paleta}</span>
+        <select name="subtipo" aria-describedby="recomendador-pelo-error">
+          <option value="">{tr.elegir}</option>
+          {ESTACIONES.map((e) => (
+            <optgroup label={te.estaciones[e]}>
+              {PALETAS.filter((p) => p.estacion === e).map((p) => (
+                <option value={p.id}>{p.nombre}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label class="campo">
+        <span class="etiqueta">{tr.forma}</span>
+        <select name="forma" aria-describedby="recomendador-pelo-error">
+          <option value="">{tr.elegir}</option>
+          {FORMAS_CARA.map((f) => (
+            <option value={f}>{te.cara.nombres[f]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <p id="recomendador-pelo-error" class="error" data-error hidden tabindex="-1"></p>
+    <button type="submit" class="ver">
+      {tr.ver}
+    </button>
+  </form>
+
+  <div class="resultado" data-resultado hidden>
+    <h4 class="sr-only" data-titulo tabindex="-1">
+      {tr.titulo}
+    </h4>
+    {PALETAS.map((p) => (
+      <section data-subtipo={p.id} hidden>
+        <h5>{tr.tonos(p.nombre)}</h5>
+        <ul class="tonos">
+          {TONOS_PELO[p.id].map((t) => (
+            <li>
+              <svg viewBox="0 0 36 90" aria-hidden="true">
+                <path d={MECHON} fill={t.hex} stroke="#232b5e" stroke-width="1.2" />
+              </svg>
+              <span>{t.nombre}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="falta" data-falta="subtipo" hidden>
+      {tr.faltaSubtipo}
+    </p>
+    {FORMAS_CARA.map((f, i) => (
+      <section data-forma={f} hidden>
+        <h5>{tr.cortes(te.cara.nombres[f])}</h5>
+        <div class="cortes">
+          {CORTES_POR_FORMA[f].si.map((c) => (
+            <FichaCorte
+              corte={c}
+              forma={f}
+              estilo={`--piel:#c99a74;--pelo:${PELOS[i]};--tela:#7f8f62`}
+            />
+          ))}
+        </div>
+        <p class="mejor-no">
+          <strong>{te.pelo.mejorNo}:</strong>{' '}
+          {CORTES_POR_FORMA[f].mejorNo.map((c) => CORTES[c].nombre.toLowerCase()).join(', ')}
+        </p>
+      </section>
+    ))}
+    <p class="falta" data-falta="forma" hidden>
+      {tr.faltaForma}
+    </p>
+    <p class="orientativo">{tr.orientativo}</p>
+    <button type="button" class="repetir" data-repetir>
+      {tr.repetir}
+    </button>
+  </div>
+  <p slot="resultado" class="sr-only" data-anuncio></p>
+</Herramienta>
+
+<script>
+  import { esSubtipo } from '@/estilo/paletas';
+  import { recomendarPelo } from '@/estilo/pelo';
+  import { esFormaCara } from '@/estilo/test-cara';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tr = textosEstilo('es').pelo.recomendador;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-recomendador-pelo]')) {
+    const herramienta = form.closest<HTMLElement>('.herramienta');
+    const q = <T extends Element>(sel: string) => herramienta?.querySelector<T>(sel) ?? null;
+    const todos = (sel: string) => herramienta?.querySelectorAll<HTMLElement>(sel) ?? [];
+    const error = q<HTMLElement>('[data-error]');
+    const resultado = q<HTMLElement>('[data-resultado]');
+    const titulo = q<HTMLElement>('[data-titulo]');
+    const anuncio = q<HTMLElement>('[data-anuncio]');
+    const selects = form.querySelectorAll('select');
+
+    const marcar = (mal: boolean) => {
+      for (const s of selects) s.setAttribute('aria-invalid', String(mal));
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      const subtipo = datos.get('subtipo');
+      const forma = datos.get('forma');
+      const r = recomendarPelo({
+        subtipo: esSubtipo(subtipo) ? subtipo : undefined,
+        forma: esFormaCara(forma) ? forma : undefined,
+      });
+      if (r.falta.length === 2) {
+        marcar(true);
+        if (error) {
+          error.textContent = tr.error;
+          error.hidden = false;
+          error.focus();
+        }
+        if (resultado) resultado.hidden = true;
+        if (anuncio) anuncio.textContent = tr.error;
+        return;
+      }
+      marcar(false);
+      if (error) error.hidden = true;
+      for (const el of todos('[data-subtipo]')) el.hidden = el.dataset.subtipo !== subtipo;
+      for (const el of todos('[data-forma]')) el.hidden = el.dataset.forma !== forma;
+      for (const el of todos('[data-falta]')) {
+        el.hidden = !r.falta.includes(el.dataset.falta as 'subtipo' | 'forma');
+      }
+      if (resultado) resultado.hidden = false;
+      const partes = [
+        ...todos('[data-subtipo]:not([hidden]) > h5, [data-forma]:not([hidden]) > h5'),
+      ].map((h) => h.textContent);
+      if (anuncio) anuncio.textContent = partes.join('. ');
+      titulo?.focus();
+    });
+
+    q<HTMLButtonElement>('[data-repetir]')?.addEventListener('click', () => {
+      form.reset();
+      marcar(false);
+      if (error) error.hidden = true;
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = '';
+      selects[0]?.focus();
+    });
+
+    herramienta?.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 40rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .intro a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 0.2em;
+  }
+  .campos {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 1rem;
+  }
+  .campo {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .etiqueta {
+    font-weight: 600;
+  }
+  select {
+    border-radius: 0.9rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 28%, transparent);
+    background: white;
+    padding: 0.6rem 0.8rem;
+  }
+  select:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  select[aria-invalid='true'] {
+    border-color: var(--color-ciruela);
+  }
+  .error {
+    margin-top: 1.25rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--color-ciruela) 12%, var(--color-lienzo));
+    border: 1.5px solid var(--color-ciruela);
+    padding: 0.8rem 1rem;
+    color: var(--color-ciruela);
+  }
+  .error:focus,
+  [data-titulo]:focus {
+    outline: none;
+  }
+  .ver,
+  .repetir {
+    margin-top: 1.75rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+  }
+  .ver {
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+  }
+  .repetir {
+    margin-top: 1.25rem;
+    border: 1.5px solid var(--color-indigo);
+  }
+  button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .resultado {
+    margin-top: 2.5rem;
+    border-top: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding-top: 1.5rem;
+  }
+  section + section,
+  .falta + section,
+  section + .falta {
+    margin-top: 2rem;
+  }
+  h5 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .tonos {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+  }
+  .tonos li {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    width: 5.5rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+  .tonos svg {
+    width: 2.4rem;
+  }
+  .cortes {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem 2rem;
+  }
+  .mejor-no {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+  }
+  .falta {
+    border-radius: 1rem;
+    background: var(--color-arena);
+    padding: 0.8rem 1rem;
+  }
+  .orientativo {
+    margin-top: 1.5rem;
+    font-size: 0.92rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

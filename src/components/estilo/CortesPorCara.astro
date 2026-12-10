@@ -1,0 +1,111 @@
+---
+// Estático: para cada forma de cara, tres cortes que suelen favorecerle dibujados sobre ella
+// y los que suelen favorecerle menos. Sale de CORTES_POR_FORMA, como el recomendador.
+import { caraSvg } from '@/estilo/figurin/cara';
+import { CORTES, CORTES_POR_FORMA } from '@/estilo/pelo';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL } from '@/estilo/tonos-piel';
+
+const te = textosEstilo('es');
+const tp = te.pelo;
+const TONOS = [2, 6, 9, 0, 4, 10, 7];
+const PELOS = ['#5a3a26', '#1d1512', '#2a1d17', '#c9a46a', '#7a3b22', '#141010', '#3b2a20'];
+const filas = FORMAS_CARA.map((f, i) => {
+  const nombre = te.cara.nombres[f];
+  const { si, mejorNo } = CORTES_POR_FORMA[f];
+  return {
+    nombre,
+    estilo: `--piel:${TONOS_PIEL[TONOS[i] ?? 5]?.base ?? '#c99a74'};--pelo:${PELOS[i] ?? '#3b2a20'};--tela:#7f8f62`,
+    cortes: si.slice(0, 3).map((c) => ({
+      nombre: CORTES[c].nombre,
+      svg: caraSvg({
+        forma: f,
+        peinado: c,
+        escote: 'redondo',
+        titulo: `${CORTES[c].nombre}, sobre una cara ${nombre.toLowerCase()}`,
+        clase: 'w-full h-auto',
+      }),
+    })),
+    mejorNo: mejorNo.map((c) => CORTES[c].nombre).join(', '),
+  };
+});
+---
+
+<figure class="cortes-cara not-prose">
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tp.cortesTitulo}</span>
+    <p class="leyenda">{tp.cortesLeyenda}</p>
+  </figcaption>
+  <div class="filas">
+    {filas.map((fila) => (
+      <section style={fila.estilo}>
+        <h4>Cara {fila.nombre.toLowerCase()}</h4>
+        <ul>
+          {fila.cortes.map((c) => (
+            <li>
+              <div class="dibujo">
+                <Fragment set:html={c.svg} />
+              </div>
+              <span>{c.nombre}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mejor-no">
+          <strong>{tp.mejorNo}:</strong> {fila.mejorNo.toLowerCase()}
+        </p>
+      </section>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .cortes-cara {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .leyenda {
+    margin-top: 0.5rem;
+    max-width: 42rem;
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .filas {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.75rem 2rem;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  ul {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .dibujo {
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--color-lienzo);
+  }
+  .mejor-no {
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+</style>

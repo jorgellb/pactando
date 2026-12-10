@@ -1,0 +1,154 @@
+---
+// Animado (CSS): la misma cara con un corte que repite su forma y, después, con uno que la
+// equilibra (flequillo que acorta, volumen arriba que alarga). Con movimiento reducido se
+// queda en el segundo.
+import { caraSvg } from '@/estilo/figurin/cara';
+import type { CorteId } from '@/estilo/pelo';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+const fl = textosEstilo('es').pelo.flequillo;
+const PIELES = [
+  { tono: 3, subtono: 'calido', pelo: '#7a3b22', tela: '#232b5e' },
+  { tono: 8, subtono: 'neutro', pelo: '#1d1512', tela: '#e2a019' },
+] as const;
+const casos = fl.casos.map((c, i) => {
+  const p = PIELES[i % PIELES.length] ?? PIELES[0];
+  const piel = tonoConSubtono(TONOS_PIEL[p.tono]?.base ?? '#c99a74', p.subtono);
+  const dibujo = (peinado: CorteId) =>
+    caraSvg({ forma: c.forma, peinado, escote: 'redondo', titulo: c.alt, clase: 'w-full h-auto' });
+  return {
+    pie: c.pie,
+    estilo: `--piel:${piel};--pelo:${p.pelo};--tela:${p.tela}`,
+    antes: dibujo(c.antes),
+    despues: dibujo(c.despues),
+  };
+});
+---
+
+<figure class="flequillo not-prose">
+  <p class="eyebrow text-ciruela">{fl.titulo}</p>
+  <div class="casos">
+    {casos.map((c) => (
+      <div class="caso" style={c.estilo}>
+        <div class="pila">
+          <div class="capa antes" aria-hidden="true">
+            <Fragment set:html={c.antes} />
+          </div>
+          <div class="capa despues">
+            <Fragment set:html={c.despues} />
+          </div>
+        </div>
+        <p class="etiquetas" aria-hidden="true">
+          <span class="antes">{fl.repite}</span>
+          <span class="despues">{fl.equilibra}</span>
+        </p>
+        <p class="pie">{c.pie}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.flequillo');
+</script>
+
+<style>
+  .flequillo {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .casos {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 40rem) {
+    .casos {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .caso {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .pila {
+    display: grid;
+    max-width: 13rem;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: var(--color-lienzo);
+  }
+  .capa {
+    grid-area: 1 / 1;
+    background: var(--color-lienzo);
+  }
+  .despues {
+    animation: flequillo 8s ease-in-out infinite;
+  }
+  .etiquetas {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--color-ciruela);
+  }
+  .etiquetas span {
+    grid-area: 1 / 1;
+  }
+  .etiquetas .antes {
+    animation: flequillo-inverso 8s ease-in-out infinite;
+  }
+  .pie {
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 82%, transparent);
+  }
+  @keyframes flequillo {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    50%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes flequillo-inverso {
+    0%,
+    38% {
+      opacity: 1;
+    }
+    50%,
+    88% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  .flequillo[data-fuera] .despues,
+  .flequillo[data-fuera] .antes {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .despues,
+    .etiquetas .antes {
+      animation: none;
+    }
+    .despues {
+      opacity: 1;
+    }
+    .etiquetas .antes {
+      opacity: 0;
+    }
+  }
+</style>

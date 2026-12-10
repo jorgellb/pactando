@@ -1,0 +1,110 @@
+---
+// Estático: los tonos de pelo que suelen acompañar a cada una de las doce paletas, como
+// mechones. Los colores salen de TONOS_PELO, los mismos que da el recomendador.
+import { PALETAS, type Estacion } from '@/estilo/paletas';
+import { TONOS_PELO } from '@/estilo/pelo';
+import { textosEstilo } from '@/estilo/textos';
+
+const te = textosEstilo('es');
+const tp = te.pelo;
+const ESTACIONES: Estacion[] = ['primavera', 'verano', 'otono', 'invierno'];
+// Un mechón: una onda que se estrecha hacia la punta, con un brillo.
+const MECHON = 'M13 3C5 18 7 38 11 57C13 70 17 81 21 87C26 78 30 66 30 51C31 33 28 15 26 3Z';
+const BRILLO = 'M19 9C15 24 16 42 19 60';
+const grupos = ESTACIONES.map((e) => ({
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e).map((p) => ({
+    nombre: p.nombre,
+    tonos: TONOS_PELO[p.id],
+  })),
+}));
+---
+
+<figure class="tonos-pelo not-prose">
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tp.tonosTitulo}</span>
+    <p class="leyenda">{tp.tonosLeyenda}</p>
+  </figcaption>
+  <div class="estaciones">
+    {grupos.map((g) => (
+      <section>
+        <h4>{g.nombre}</h4>
+        {g.paletas.map((p) => (
+          <div class="paleta">
+            <h5>{p.nombre}</h5>
+            <ul class="mechones">
+              {p.tonos.map((t) => (
+                <li>
+                  <svg viewBox="0 0 36 90" role="img" aria-label={t.nombre}>
+                    <path d={MECHON} fill={t.hex} stroke="#232b5e" stroke-width="1.2" />
+                    <path
+                      d={BRILLO}
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      opacity=".28"
+                    />
+                  </svg>
+                </li>
+              ))}
+            </ul>
+            <p class="nombres">{p.tonos.map((t) => t.nombre).join(' · ')}</p>
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .tonos-pelo {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .leyenda {
+    margin-top: 0.5rem;
+    max-width: 42rem;
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .estaciones {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+    gap: 1.5rem 1rem;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .paleta {
+    margin-top: 0.9rem;
+  }
+  h5 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mechones {
+    margin-top: 0.35rem;
+    display: flex;
+    gap: 0.3rem;
+    list-style: none;
+  }
+  .mechones svg {
+    width: 1.85rem;
+    height: auto;
+  }
+  .nombres {
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

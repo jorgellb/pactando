@@ -1,0 +1,86 @@
+---
+// Un corte de pelo: dibujado sobre una forma de cara, con su descripción y las texturas a las
+// que se adapta. La usan CortesPorCara (resumen) y el recomendador de pelo.
+import { caraSvg } from '@/estilo/figurin/cara';
+import { CORTES, TEXTURAS, type CorteId } from '@/estilo/pelo';
+import type { FormaCara } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { corte: CorteId; forma: FormaCara; estilo?: string };
+const { corte, forma, estilo = '' } = Astro.props;
+const te = textosEstilo('es');
+const tp = te.pelo;
+const c = CORTES[corte];
+const t = te.cortesPelo[corte];
+const svg = caraSvg({
+  forma,
+  peinado: corte,
+  escote: 'redondo',
+  titulo: `${c.nombre}, sobre una cara ${te.cara.nombres[forma].toLowerCase()}`,
+  clase: 'w-full h-auto',
+});
+---
+
+<article class="ficha-corte" style={estilo}>
+  <div class="dibujo">
+    <Fragment set:html={svg} />
+  </div>
+  <div>
+    <h5>{c.nombre}</h5>
+    <p>{t.descripcion}</p>
+    <p class="texturas">
+      <span class="sr-only">{tp.sirveEn}:</span>
+      {TEXTURAS.map((x) => (
+        <span class:list={['chip', { si: c.texturas.includes(x) }]}>
+          {c.texturas.includes(x) ? '✓' : '–'} {tp.texturas[x]}
+        </span>
+      ))}
+    </p>
+    <p class="nota">{t.texturas}</p>
+  </div>
+</article>
+
+<style>
+  .ficha-corte {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .dibujo {
+    border-radius: 1.1rem;
+    overflow: hidden;
+    background: var(--color-arena);
+  }
+  h5 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  p {
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+  }
+  .texturas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .chip {
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    padding: 0.05rem 0.55rem;
+    font-size: 0.78rem;
+    color: color-mix(in oklab, var(--color-indigo) 55%, transparent);
+  }
+  .chip.si {
+    border-color: var(--color-salvia);
+    background: color-mix(in oklab, var(--color-salvia) 18%, var(--color-lienzo));
+    color: var(--color-indigo);
+  }
+  .nota {
+    font-size: 0.88rem;
+    color: color-mix(in oklab, var(--color-indigo) 78%, transparent);
+  }
+</style>

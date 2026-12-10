@@ -10,7 +10,7 @@ const ESCALA = 6;
 export const TINTA = '#232b5e';
 export const TRAZO = `stroke="${TINTA}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"`;
 
-type Punto = [number, number];
+export type Punto = [number, number];
 
 const suave = (x: number) => x * x * (3 - 2 * x);
 const mezcla = (a: number, b: number, x: number) => a + (b - a) * suave(x);
@@ -64,9 +64,8 @@ const puntos = (forma: FormaCara): Punto[] => {
   return [...derecha, ...izquierda];
 };
 
-/** Contorno de la cara (atributo `d`), en una caja de 100 × 130. */
-export const contornoCara = (forma: FormaCara): string => {
-  const p = puntos(forma);
+/** Curva cerrada suave (Catmull-Rom convertida a Bézier) que pasa por todos los puntos. */
+export const curvaCerrada = (p: readonly Punto[]): string => {
   const n = p.length;
   const en = (i: number): Punto => p[((i % n) + n) % n] ?? [0, 0];
   const tramos = p.map((_, i) => {
@@ -78,3 +77,6 @@ export const contornoCara = (forma: FormaCara): string => {
   const [x0, y0] = en(0);
   return `M${r1(x0)} ${r1(y0)}${tramos.join('')}Z`;
 };
+
+/** Contorno de la cara (atributo `d`), en una caja de 100 × 130. */
+export const contornoCara = (forma: FormaCara): string => curvaCerrada(puntos(forma));

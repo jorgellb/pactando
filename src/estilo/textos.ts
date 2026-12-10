@@ -3,6 +3,7 @@
 import type { Idioma } from '../i18n/idiomas.ts';
 import type { SubtipoId } from './paletas.ts';
 import type { Escote, Gafas, Pendiente } from './figurin/prendas.ts';
+import type { CorteId, Textura } from './pelo.ts';
 import type { FormaCara, MedidasCara } from './test-cara.ts';
 import type { MedidasCuerpo, Silueta } from './test-cuerpo.ts';
 import type { PreguntaColorId } from './test-color.ts';
@@ -651,6 +652,138 @@ const es = {
       destacar: string;
     }
   >,
+  /** Pelo: tonos por paleta, cortes, gráficos y recomendador. */
+  pelo: {
+    texturas: {
+      liso: 'liso',
+      ondulado: 'ondulado',
+      rizado: 'rizado',
+      afro: 'afro',
+    } satisfies Record<Textura, string>,
+    tonosTitulo: 'Tonos de pelo por paleta',
+    tonosLeyenda:
+      'Los tonos que suelen acompañar a cada paleta. El pelo oscuro natural cabe en todas: lo que cambia es el reflejo, dorado o cobrizo en las cálidas y ceniza, azulado o neutro en las frías.',
+    cortesTitulo: 'Cortes por forma de cara',
+    cortesLeyenda:
+      'Tres cortes que suelen favorecer a cada forma, dibujados sobre ella, y los que suelen favorecerle menos.',
+    mejorNo: 'Suelen favorecer menos',
+    sirveEn: 'Para pelo',
+    flequillo: {
+      titulo: 'Flequillo y volumen cambian la proporción',
+      repite: 'repite la forma',
+      equilibra: 'la equilibra',
+      casos: [
+        {
+          forma: 'alargada',
+          antes: 'raya-lateral-larga',
+          despues: 'flequillo-recto',
+          alt: 'Animación: una cara alargada con el pelo largo y liso, con raya al lado, pasa a llevar flequillo recto, que corta la frente y la hace parecer más corta.',
+          pie: 'Cara alargada: el flequillo recto corta la frente en horizontal y acorta la cara.',
+        },
+        {
+          forma: 'redonda',
+          antes: 'ondas-volumen-lateral',
+          despues: 'pixie',
+          alt: 'Animación: una cara redonda con ondas y volumen a los lados pasa a llevar un pixie con volumen arriba, que la alarga.',
+          pie: 'Cara redonda: el volumen a los lados la ensancha; el volumen arriba, en la coronilla, la alarga.',
+        },
+      ] satisfies {
+        forma: FormaCara;
+        antes: CorteId;
+        despues: CorteId;
+        alt: string;
+        pie: string;
+      }[],
+    },
+    recomendador: {
+      titulo: 'Tu pelo: tonos y cortes',
+      intro: 'Elige tu paleta y tu forma de cara.',
+      sinDatos: 'Si no las sabes, tienes un test en cada guía:',
+      enlaces: { color: 'colorimetría', cara: 'forma de cara' },
+      paleta: 'Tu paleta',
+      forma: 'Tu forma de cara',
+      elegir: 'Elige…',
+      ver: 'Ver mis tonos y cortes',
+      error: 'Elige al menos tu paleta o tu forma de cara.',
+      tonos: (paleta: string) => `Tonos que suelen acompañar a ${paleta.toLowerCase()}`,
+      cortes: (forma: string) => `Cortes que suelen favorecer a una cara ${forma.toLowerCase()}`,
+      faltaSubtipo: 'Elige tu paleta para ver los tonos de pelo.',
+      faltaForma: 'Elige tu forma de cara para ver los cortes.',
+      verCorte: 'Ver el dibujo',
+      orientativo:
+        'Son orientaciones: tu peluquera ve tu pelo, su grosor y sus remolinos, y eso pesa tanto como la regla.',
+      repetir: 'Cambiar mi elección',
+    },
+  },
+
+  /** Cada corte: qué es y cómo se adapta a cada textura de pelo. */
+  cortesPelo: {
+    pixie: {
+      descripcion:
+        'Corto, con la nuca despejada y algo de altura en la coronilla. Deja el protagonismo a los ojos y los pómulos.',
+      texturas:
+        'En liso y ondulado se peina con textura para que no quede plano; en rizado y afro, un corte corto que respete el rizo da el volumen arriba de forma natural.',
+    },
+    'bob-corto': {
+      descripcion:
+        'Recto y a la altura de la mandíbula. Dibuja una línea horizontal justo donde termina la cara.',
+      texturas:
+        'Funciona mejor en liso y ondulado. En rizado el pelo encoge al secarse y queda más corto de lo previsto, así que se corta más largo.',
+    },
+    'bob-largo': {
+      descripcion:
+        'Entre la mandíbula y los hombros, a veces algo más largo delante. Versátil y fácil de llevar.',
+      texturas:
+        'En liso, ondulado y rizado. En rizado pide capas para que el volumen no se acumule abajo en forma de triángulo.',
+    },
+    'media-melena': {
+      descripcion: 'A la altura de las clavículas, con capas que dan movimiento.',
+      texturas:
+        'Las capas aligeran el pelo ondulado y rizado; en liso fino, mejor pocas capas para no restarle cuerpo.',
+    },
+    'capas-largas': {
+      descripcion:
+        'Largo por debajo de los hombros, con capas que empiezan a la altura de la barbilla y enmarcan la cara.',
+      texturas:
+        'Sirve para todas las texturas. En rizado y afro, las capas reparten el volumen y ayudan a definir el rizo.',
+    },
+    'flequillo-cortina': {
+      descripcion:
+        'Flequillo abierto en el centro que cae hacia los lados, como una cortina. Suaviza la frente sin taparla del todo.',
+      texturas:
+        'En liso, ondulado y rizado. Con ondas o rizos se corta en seco y más largo, porque el pelo encoge.',
+    },
+    'flequillo-recto': {
+      descripcion: 'Flequillo denso que llega a las cejas y corta la frente en horizontal.',
+      texturas: 'Es el más exigente: queda mejor en pelo liso y pide un repaso cada pocas semanas.',
+    },
+    'raya-lateral-larga': {
+      descripcion:
+        'Largo con la raya a un lado, que dibuja una diagonal y da algo de volumen asimétrico.',
+      texturas:
+        'En liso y ondulado. Cambiar la raya de lado es la forma más sencilla de ganar volumen arriba.',
+    },
+    'ondas-volumen-lateral': {
+      descripcion: 'Melena por la barbilla o el cuello con ondas que dan anchura a los lados.',
+      texturas:
+        'Natural en ondulado y rizado; en liso, las ondas se consiguen con tenacillas o con trenzas hechas por la noche.',
+    },
+    'rizos-definidos': {
+      descripcion: 'Melena rizada con capas que definen cada rizo y reparten el volumen.',
+      texturas:
+        'Para pelo rizado y afro. Si puedes, que te lo corten en seco, rizo a rizo, para ver la forma real.',
+    },
+    'afro-redondo': {
+      descripcion: 'Volumen redondeado alrededor de la cabeza, con la forma cuidada.',
+      texturas: 'Para pelo afro. La forma se da en seco, que es cuando se ve el volumen de verdad.',
+    },
+    'mono-alto': {
+      descripcion:
+        'Recogido en lo alto de la cabeza, pulido o despeinado. Despeja la cara y suma altura.',
+      texturas:
+        'Para todas las texturas. En rizado y afro, mejor un recogido flojo que no tense el pelo.',
+    },
+  } satisfies Record<CorteId, { descripcion: string; texturas: string }>,
   /** Frases que explican el resultado del test de cuerpo, con las proporciones medidas. */
   motivosCuerpo: (silueta: Silueta, m: MedidasCuerpo): string[] => {
     switch (silueta) {
