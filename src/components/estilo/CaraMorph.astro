@@ -1,0 +1,115 @@
+---
+// Animado (SMIL): el contorno, las orejas y el pelo recogido pasan por las siete formas.
+// Todos los trazados comparten órdenes, así que el navegador los interpola sin saltos.
+// Fuera de pantalla o con movimiento reducido, pausarFueraDePantalla lo detiene en la primera.
+import { contornoCara, peloRecogido } from '@/estilo/figurin/cara';
+import { orejasDe } from '@/estilo/figurin/prendas';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+const tc = textosEstilo('es').cara;
+const TINTA = '#232b5e';
+const n = FORMAS_CARA.length;
+const PAUSA = 0.62; // parte de cada tramo en la que la forma se queda quieta
+const dur = `${n * 3}s`;
+
+// Cada forma: quieta de j/n a (j+PAUSA)/n y transformándose hasta (j+1)/n.
+const tiempos = [...FORMAS_CARA.flatMap((_, j) => [j / n, (j + PAUSA) / n]), 1].map(
+  (t) => Math.round(t * 10000) / 10000,
+);
+const curvas = FORMAS_CARA.flatMap(() => ['0 0 1 1', '.45 0 .55 1']).join(';');
+const ciclo = <T,>(f: (forma: (typeof FORMAS_CARA)[number]) => T) => [
+  ...FORMAS_CARA.flatMap((forma) => [f(forma), f(forma)]),
+  f(FORMAS_CARA[0] ?? 'ovalada'),
+];
+const animar = (atributo: string, valores: (string | number)[]) =>
+  `<animate attributeName="${atributo}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="${tiempos.join(';')}" keySplines="${curvas}" values="${valores.join(';')}"/>`;
+
+const primera = FORMAS_CARA[0] ?? 'ovalada';
+const trazo = `stroke="${TINTA}" stroke-width="1.2" stroke-linejoin="round"`;
+const pelo0 = peloRecogido(primera);
+const orejas0 = orejasDe(primera);
+const orejas = ['izquierda', 'derecha'] as const;
+const etiquetas = FORMAS_CARA.map((f, j) => {
+  const valores = j === 0 ? '1;0' : '0;1;0';
+  const tiemposEtiqueta = j === 0 ? `0;${1 / n}` : `0;${j / n};${(j + 1) / n}`;
+  const fin = j === n - 1 ? { valores: '0;1', tiempos: `0;${j / n}` } : null;
+  return `<text x="50" y="152" text-anchor="middle" opacity="${j === 0 ? 1 : 0}" class="nombre">${tc.nombres[f]}<animate attributeName="opacity" dur="${dur}" repeatCount="indefinite" calcMode="discrete" keyTimes="${fin?.tiempos ?? tiemposEtiqueta}" values="${fin?.valores ?? valores}"/></text>`;
+});
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -26 120 186" role="img" class="w-full h-auto"><title>${tc.morph.alt}</title>
+<g class="pelo" style="fill: var(--pelo)"><circle cx="${pelo0.mono.cx}" cy="${pelo0.mono.cy}" r="${pelo0.mono.r}" ${trazo}>${animar(
+  'cy',
+  ciclo((f) => peloRecogido(f).mono.cy),
+)}</circle><path d="${pelo0.d}" ${trazo}>${animar(
+  'd',
+  ciclo((f) => peloRecogido(f).d),
+)}</path></g>
+${orejas
+  .map(
+    (lado) =>
+      `<ellipse cx="${orejas0[lado]}" cy="${orejas0.y}" rx="4" ry="8.5" style="fill: var(--piel)" ${trazo}>${animar(
+        'cx',
+        ciclo((f) => Math.round(orejasDe(f)[lado] * 10) / 10),
+      )}${animar(
+        'cy',
+        ciclo((f) => Math.round(orejasDe(f).y * 10) / 10),
+      )}</ellipse>`,
+  )
+  .join('')}
+<path d="${contornoCara(primera)}" style="fill: var(--piel)" ${trazo}>${animar('d', ciclo(contornoCara))}</path>
+${etiquetas.join('')}
+</svg>`;
+
+const piel = tonoConSubtono(TONOS_PIEL[7]?.base ?? '#8a5a3c', 'calido');
+---
+
+<figure class="cara-morph not-prose" style={`--piel:${piel};--pelo:#2a1d17`}>
+  <div class="lienzo">
+    <Fragment set:html={svg} />
+  </div>
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tc.morph.titulo}</span>
+    <span class="pie">{tc.morph.pie}</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.cara-morph');
+</script>
+
+<style>
+  .cara-morph {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    border-radius: 2rem;
+    background: var(--color-arena);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .cara-morph {
+      grid-template-columns: minmax(10rem, 14rem) 1fr;
+    }
+  }
+  .lienzo {
+    max-width: 14rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .lienzo :global(.nombre) {
+    font-family: var(--font-display);
+    font-size: 13px;
+    fill: var(--color-ciruela);
+  }
+  figcaption {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pie {
+    color: color-mix(in oklab, var(--color-indigo) 82%, transparent);
+  }
+</style>

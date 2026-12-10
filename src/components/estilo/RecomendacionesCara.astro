@@ -1,0 +1,96 @@
+---
+// Recomendaciones de una forma de cara: la lógica de fondo, el dibujo con el escote, los
+// pendientes y las gafas sugeridos y los cinco apartados. La usan la guía y el test.
+import { caraSvg } from '@/estilo/figurin/cara';
+import { FORMAS_CARA, type FormaCara } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import { SUBTONOS, TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+type Props = { forma: FormaCara };
+const { forma } = Astro.props;
+const tc = textosEstilo('es').cara;
+const r = textosEstilo('es').recomendacionesCara[forma];
+
+// Cada forma se dibuja con un tono de piel distinto, de muy claro a muy oscuro.
+const i = FORMAS_CARA.indexOf(forma);
+const TONOS = [2, 6, 9, 0, 4, 10, 7];
+const PELOS = ['#5a3a26', '#1d1512', '#2a1d17', '#c9a46a', '#7a3b22', '#141010', '#3b2a20'];
+const TELAS = ['#7f8f62', '#e2a019', '#4e2238', '#c25a3a', '#232b5e', '#e2a019', '#7f8f62'];
+const base = TONOS_PIEL[TONOS[i] ?? 5]?.base ?? '#c99a74';
+const piel = tonoConSubtono(base, SUBTONOS[i % SUBTONOS.length] ?? 'neutro');
+const svg = caraSvg({
+  forma,
+  recogido: true,
+  ...r.dibujo,
+  titulo: tc.dibujoRecomendado(tc.nombres[forma]),
+  clase: 'w-full h-auto',
+});
+const aspectos = (['escotes', 'pendientes', 'gafas', 'sombreros', 'peinados'] as const).map(
+  (a) => ({ titulo: tc.aspectos[a], texto: r[a] }),
+);
+---
+
+<div
+  class="recomendaciones not-prose"
+  style={`--piel:${piel};--pelo:${PELOS[i] ?? '#3b2a20'};--tela:${TELAS[i] ?? '#e2a019'};--metal:#e2a019`}
+>
+  <div class="dibujo">
+    <Fragment set:html={svg} />
+  </div>
+  <div>
+    <p class="objetivo">{r.objetivo}</p>
+    <dl>
+      {aspectos.map((a) => (
+        <div>
+          <dt>{a.titulo}</dt>
+          <dd>{a.texto}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</div>
+
+<style>
+  .recomendaciones {
+    margin-block: 1.75rem 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    .recomendaciones {
+      grid-template-columns: minmax(9rem, 12rem) 1fr;
+    }
+  }
+  .dibujo {
+    max-width: 12rem;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: var(--color-arena);
+  }
+  .objetivo {
+    border-left: 3px solid var(--color-azafran);
+    padding-left: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  dl {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  dd {
+    margin-top: 0.15rem;
+    line-height: 1.55;
+  }
+</style>

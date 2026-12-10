@@ -1,103 +1,77 @@
-// Figurín plano: la cabeza. El contorno de cada forma de cara sale de sus medidas
-// (MEDIDAS_TIPO_CARA), siempre con la misma secuencia de órdenes —M, 24 curvas C, Z— para
-// que el navegador pueda transformar una forma en otra.
-import { MEDIDAS_TIPO_CARA, type FormaCara, type Menton } from '../test-cara.ts';
+// Figurín plano: la cabeza con cuello, prenda y complementos, y el esquema de medidas.
+// La geometría está en cabeza.ts; los complementos, en prendas.ts.
+import type { FormaCara } from '../test-cara.ts';
+import {
+  ALTO,
+  ALTURA_MEDIDA,
+  ANCHO,
+  alturaDe,
+  contornoCara,
+  escapar,
+  r1,
+  semiancho,
+  TINTA,
+  TRAZO,
+} from './cabeza.ts';
+import {
+  escoteSvg,
+  gafasSvg,
+  orejasDe,
+  pendienteSvg,
+  type Escote,
+  type Gafas,
+  type Pendiente,
+} from './prendas.ts';
 
-/** Caja del contorno: 100 de ancho por 130 de alto. */
-const ANCHO = 100;
-const ALTO = 130;
-/** Unidades por centímetro: la cara más larga (21 cm) ocupa 126 de los 130. */
-const ESCALA = 6;
-const TINTA = '#232b5e';
-
-type Punto = [number, number];
-
-const suave = (x: number) => x * x * (3 - 2 * x);
-const mezcla = (a: number, b: number, x: number) => a + (b - a) * suave(x);
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-/** Cómo se cierra la mandíbula hacia la barbilla (u = 0 en la mandíbula, 1 en la barbilla). */
-const BARBILLA: Record<Menton, (u: number) => number> = {
-  redondeado: (u) => Math.sqrt(1 - u * u),
-  anguloso: (u) => (1 - u ** 4) ** 0.25,
-  puntiagudo: (u) => (1 - u) ** 0.85 * (1 + 0.6 * u * (1 - u)),
-};
-
-/** Semiancho de la cara a la altura t (0 = nacimiento del pelo, 1 = barbilla). */
-const semiancho = (forma: FormaCara, t: number): number => {
-  const m = MEDIDAS_TIPO_CARA[forma];
-  const [f, p, j] = [m.frente, m.pomulos, m.mandibula].map((cm) => (cm * ESCALA) / 2) as [
-    number,
-    number,
-    number,
-  ];
-  if (t <= 0.25) return f * Math.sqrt(Math.max(0, 1 - ((0.25 - t) / 0.25) ** 2));
-  if (t <= 0.45) return mezcla(f, p, (t - 0.25) / 0.2);
-  if (t <= 0.72) return mezcla(p, j, (t - 0.45) / 0.27);
-  return j * BARBILLA[m.menton](Math.min(1, (t - 0.72) / 0.28));
-};
-
-const largoDe = (forma: FormaCara) => MEDIDAS_TIPO_CARA[forma].largo * ESCALA;
-const arribaDe = (forma: FormaCara) => (ALTO - largoDe(forma)) / 2;
-
-/** 24 puntos alrededor de la cara: baja por la derecha y sube por la izquierda. */
-const puntos = (forma: FormaCara): Punto[] => {
-  const largo = largoDe(forma);
-  const arriba = arribaDe(forma);
-  const lado = Array.from({ length: 13 }, (_, k) => (1 - Math.cos((Math.PI * k) / 12)) / 2);
-  const derecha = lado.map((t): Punto => [ANCHO / 2 + semiancho(forma, t), arriba + t * largo]);
-  const izquierda = lado
-    .slice(1, 12)
-    .toReversed()
-    .map((t): Punto => [ANCHO / 2 - semiancho(forma, t), arriba + t * largo]);
-  return [...derecha, ...izquierda];
-};
-
-/** Contorno de la cara (atributo `d`), en una caja de 100 × 130. */
-export const contornoCara = (forma: FormaCara): string => {
-  const p = puntos(forma);
-  const n = p.length;
-  const en = (i: number): Punto => p[((i % n) + n) % n] ?? [0, 0];
-  const tramos = p.map((_, i) => {
-    const [a, b, c, d] = [en(i - 1), en(i), en(i + 1), en(i + 2)];
-    const c1: Punto = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
-    const c2: Punto = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
-    return `C${[c1, c2, c].map(([x, y]) => `${r1(x)} ${r1(y)}`).join(' ')}`;
-  });
-  const [x0, y0] = en(0);
-  return `M${r1(x0)} ${r1(y0)}${tramos.join('')}Z`;
-};
-
-export type Escote = 'drapeado' | 'redondo' | 'pico' | 'barco' | 'cuadrado';
-
-/** Borde superior de la prenda, de hombro izquierdo a hombro derecho (lienzo de 160 × 200). */
-const ESCOTES: Record<Escote, string> = {
-  drapeado: 'M0 200L0 182C24 166 52 160 80 163C108 160 136 166 160 182L160 200Z',
-  redondo:
-    'M0 200L0 186C6 176 28 168 54 165C60 181 100 181 106 165C132 168 154 176 160 186L160 200Z',
-  pico: 'M0 200L0 186C6 176 28 168 56 165L80 193L104 165C132 168 154 176 160 186L160 200Z',
-  barco: 'M0 200L0 186C6 179 20 172 36 170C60 176 100 176 124 170C140 172 154 179 160 186L160 200Z',
-  cuadrado:
-    'M0 200L0 186C6 176 28 168 56 165L58 186L102 186L104 165C132 168 154 176 160 186L160 200Z',
-};
+export { contornoCara } from './cabeza.ts';
+export type { Escote } from './prendas.ts';
 
 /** Pliegues de la tela, solo en el drapeado (la tela de las pruebas de color). */
 const PLIEGUES = 'M42 200C46 189 53 178 61 170M118 200C114 189 107 178 99 170M80 200L80 186';
-
-const escapar = (s: string) =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+const PIEL = 'style="fill: var(--piel, #c99a74)"';
 
 export type OpcionesCara = {
   forma: FormaCara;
   escote?: Escote;
   /** Gorro neutro que tapa el pelo, como en las pruebas de color con telas. */
   gorro?: boolean;
+  /** Pelo recogido hacia atrás (deja ver la forma de la cara), pintado con `--pelo`. */
+  recogido?: boolean;
+  pendientes?: Pendiente;
+  gafas?: Gafas;
   titulo: string;
   clase?: string;
+};
+
+/** Pelo recogido: sigue el nacimiento del pelo y termina en un moño alto (geometría). */
+export const peloRecogido = (forma: FormaCara) => {
+  const cx = ANCHO / 2;
+  const sien = 0.2;
+  const ys = alturaDe(forma, sien);
+  const hs = semiancho(forma, sien) + 1.5;
+  const arriba = alturaDe(forma, 0);
+  const f = semiancho(forma, ALTURA_MEDIDA.frente);
+  return {
+    mono: { cx, cy: r1(arriba - 11), r: 10 },
+    d: `M${r1(cx - hs)} ${r1(ys)}C${r1(cx - f - 4)} ${r1(arriba - 2)} ${r1(cx - f * 0.6)} ${r1(arriba - 8)} ${cx} ${r1(arriba - 8)}C${r1(cx + f * 0.6)} ${r1(arriba - 8)} ${r1(cx + f + 4)} ${r1(arriba - 2)} ${r1(cx + hs)} ${r1(ys)}C${r1(cx + f * 0.7)} ${r1(arriba + 3)} ${r1(cx - f * 0.7)} ${r1(arriba + 3)} ${r1(cx - hs)} ${r1(ys)}Z`,
+  };
+};
+
+const peloRecogidoSvg = (forma: FormaCara) => {
+  const { mono, d } = peloRecogido(forma);
+  return `<g class="pelo" style="fill: var(--pelo, #3b2a20)"><circle cx="${mono.cx}" cy="${mono.cy}" r="${mono.r}" ${TRAZO}/><path d="${d}" ${TRAZO}/></g>`;
+};
+
+/** Gorro neutro de las pruebas de color. */
+const gorroSvg = (forma: FormaCara) => {
+  const cx = ANCHO / 2;
+  const arriba = alturaDe(forma, 0);
+  const ala = alturaDe(forma, 0.27);
+  const frente = semiancho(forma, ALTURA_MEDIDA.frente);
+  const iz = r1(cx - frente - 4);
+  const de = r1(cx + frente + 4);
+  const cima = r1(arriba - 7);
+  return `<g class="gorro"><path d="M${iz} ${r1(ala)}C${iz - 1} ${r1(arriba - 2)} ${r1(cx - frente * 0.6)} ${cima} ${cx} ${cima}C${r1(cx + frente * 0.6)} ${cima} ${de + 1} ${r1(arriba - 2)} ${de} ${r1(ala)}C${r1(cx + frente * 0.5)} ${r1(ala - 7)} ${r1(cx - frente * 0.5)} ${r1(ala - 7)} ${iz} ${r1(ala)}Z" fill="#ece8e2" ${TRAZO}/><path d="M${r1(cx - frente - 2)} ${r1(ala - 5)}C${r1(cx - frente * 0.4)} ${r1(ala - 11)} ${r1(cx + frente * 0.4)} ${r1(ala - 11)} ${r1(cx + frente + 2)} ${r1(ala - 5)}" fill="none" ${TRAZO} opacity=".35"/></g>`;
 };
 
 /**
@@ -108,46 +82,71 @@ export const caraSvg = ({
   forma,
   escote = 'drapeado',
   gorro = false,
+  recogido = false,
+  pendientes,
+  gafas,
   titulo,
   clase,
 }: OpcionesCara) => {
   const dx = 30;
   const dy = 6;
-  const largo = largoDe(forma);
-  const arriba = dy + arribaDe(forma);
   const cx = dx + ANCHO / 2;
-  const orejaY = arriba + 0.46 * largo;
-  const orejaX = semiancho(forma, 0.46) + 1.5;
-  const cuello = arriba + 0.74 * largo;
-  const frente = semiancho(forma, 0.25);
-  const ala = arriba + 0.27 * largo;
-  const trazo = `stroke="${TINTA}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"`;
-  const piel = `style="fill: var(--piel, #c99a74)"`;
+  const cuello = dy + alturaDe(forma, 0.74);
+  const barbilla = dy + alturaDe(forma, 1);
+  const orejas = orejasDe(forma);
   const partes = [
     `<title>${escapar(titulo)}</title>`,
     // Cuello y escote: piel que asoma bajo la prenda.
-    `<path d="M${cx - 14} ${r1(cuello)}L${cx - 14} 160C${cx - 20} 166 ${cx - 34} 171 ${cx - 52} 176L${cx - 52} 200L${cx + 52} 200L${cx + 52} 176C${cx + 34} 171 ${cx + 20} 166 ${cx + 14} 160L${cx + 14} ${r1(cuello)}Z" ${piel} ${trazo}/>`,
+    `<path d="M${cx - 14} ${r1(cuello)}L${cx - 14} 160C${cx - 20} 166 ${cx - 34} 171 ${cx - 52} 176L${cx - 52} 200L${cx + 52} 200L${cx + 52} 176C${cx + 34} 171 ${cx + 20} 166 ${cx + 14} 160L${cx + 14} ${r1(cuello)}Z" ${PIEL} ${TRAZO}/>`,
+    `<g transform="translate(${dx} ${dy})">`,
+    recogido ? peloRecogidoSvg(forma) : '',
     // Orejas, detrás de la cara.
-    ...[-1, 1].map(
-      (lado) =>
-        `<ellipse cx="${r1(cx + lado * orejaX)}" cy="${r1(orejaY)}" rx="4" ry="8.5" ${piel} ${trazo}/>`,
+    ...[orejas.izquierda, orejas.derecha].map(
+      (x) => `<ellipse cx="${r1(x)}" cy="${r1(orejas.y)}" rx="4" ry="8.5" ${PIEL} ${TRAZO}/>`,
     ),
-    `<path class="contorno" transform="translate(${dx} ${dy})" d="${contornoCara(forma)}" ${piel} ${trazo}/>`,
+    `<path class="contorno" d="${contornoCara(forma)}" ${PIEL} ${TRAZO}/>`,
+    pendientes ? pendienteSvg(pendientes, forma) : '',
+    gafas ? gafasSvg(gafas, forma) : '',
+    gorro ? gorroSvg(forma) : '',
+    '</g>',
     // Sombra suave bajo la barbilla.
-    `<path d="M${cx - 9} ${r1(arriba + largo + 4)}Q${cx} ${r1(arriba + largo + 8)} ${cx + 9} ${r1(arriba + largo + 4)}" fill="none" ${trazo} opacity=".35"/>`,
-    `<g class="tela"><path d="${ESCOTES[escote]}" style="fill: var(--tela, #e2a019)" ${trazo}/>${
-      escote === 'drapeado' ? `<path d="${PLIEGUES}" fill="none" ${trazo} opacity=".4"/>` : ''
+    `<path d="M${cx - 9} ${r1(barbilla + 4)}Q${cx} ${r1(barbilla + 8)} ${cx + 9} ${r1(barbilla + 4)}" fill="none" ${TRAZO} opacity=".35"/>`,
+    `<g class="tela">${escoteSvg(escote)}${
+      escote === 'drapeado' ? `<path d="${PLIEGUES}" fill="none" ${TRAZO} opacity=".4"/>` : ''
     }</g>`,
   ];
-  if (gorro) {
-    const iz = r1(cx - frente - 4);
-    const de = r1(cx + frente + 4);
-    const cima = r1(arriba - 7);
-    partes.push(
-      `<g class="gorro"><path d="M${iz} ${r1(ala)}C${iz - 1} ${r1(arriba - 2)} ${r1(cx - frente * 0.6)} ${cima} ${cx} ${cima}C${r1(cx + frente * 0.6)} ${cima} ${de + 1} ${r1(arriba - 2)} ${de} ${r1(ala)}C${r1(cx + frente * 0.5)} ${r1(ala - 7)} ${r1(cx - frente * 0.5)} ${r1(ala - 7)} ${iz} ${r1(ala)}Z" fill="#ece8e2" ${trazo}/><path d="M${r1(cx - frente - 2)} ${r1(ala - 5)}C${r1(cx - frente * 0.4)} ${r1(ala - 11)} ${r1(cx + frente * 0.4)} ${r1(ala - 11)} ${r1(cx + frente + 2)} ${r1(ala - 5)}" fill="none" ${trazo} opacity=".35"/></g>`,
-    );
-  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" role="img"${
     clase ? ` class="${clase}"` : ''
   }>${partes.join('')}</svg>`;
+};
+
+/** Cota numerada entre dos puntos (la de medidasCaraSvg). */
+const cota = (medida: string, x1: number, y1: number, x2: number, y2: number, n: number) => {
+  const vertical = x1 === x2;
+  const tope = (x: number, y: number) =>
+    vertical
+      ? `M${r1(x - 3)} ${r1(y)}L${r1(x + 3)} ${r1(y)}`
+      : `M${r1(x)} ${r1(y - 3)}L${r1(x)} ${r1(y + 3)}`;
+  const [lx, ly] = vertical ? [x1 + 8, (y1 + y2) / 2] : [x2 + 9, y1];
+  return `<g class="medida" data-medida="${medida}"><path d="M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}${tope(x1, y1)}${tope(x2, y2)}" stroke="#4e2238" stroke-width="1.3" stroke-linecap="round"/><circle cx="${r1(lx)}" cy="${r1(ly)}" r="5.5" fill="#4e2238"/><text x="${r1(lx)}" y="${r1(ly + 3)}" font-size="8" font-weight="700" fill="#fbf4ef" text-anchor="middle">${n}</text></g>`;
+};
+
+/**
+ * Esquema de medidas: el contorno de la forma con las líneas de frente, pómulos y mandíbula
+ * a su altura real y la del largo a la derecha. Lienzo de 162 × 150.
+ */
+export const medidasCaraSvg = (forma: FormaCara, titulo: string, clase?: string) => {
+  const dx = 18;
+  const dy = 10;
+  const anchos = (['frente', 'pomulos', 'mandibula'] as const).map((m, i) => {
+    const y = dy + alturaDe(forma, ALTURA_MEDIDA[m]);
+    const s = semiancho(forma, ALTURA_MEDIDA[m]);
+    return cota(m, dx + ANCHO / 2 - s, y, dx + ANCHO / 2 + s, y, i + 1);
+  });
+  const maximo = Math.max(...[0.25, 0.45, 0.72].map((t) => semiancho(forma, t)));
+  const xl = dx + ANCHO / 2 + maximo + 28;
+  const largo = cota('largo', xl, dy + alturaDe(forma, 0), xl, dy + alturaDe(forma, 1), 4);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 ${ALTO + 2 * dy}" role="img"${
+    clase ? ` class="${clase}"` : ''
+  }><title>${escapar(titulo)}</title><path transform="translate(${dx} ${dy})" d="${contornoCara(forma)}" style="fill: var(--piel, #e8c9ae)" stroke="${TINTA}" stroke-width="1.2"/>${anchos.join('')}${largo}</svg>`;
 };

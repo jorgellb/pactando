@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FORMAS_CARA } from '../test-cara.ts';
-import { caraSvg, contornoCara } from './cara.ts';
+import { caraSvg, contornoCara, medidasCaraSvg, peloRecogido } from './cara.ts';
 
 const numeros = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
 const caja = (d: string) => {
@@ -57,4 +57,39 @@ test('caraSvg cambia el escote y puede llevar el gorro de las pruebas de color',
   assert.notEqual(pico, redondo);
   assert.match(caraSvg({ forma: 'redonda', gorro: true, titulo: 't' }), /class="gorro"/);
   assert.doesNotMatch(caraSvg({ forma: 'redonda', titulo: 't' }), /class="gorro"/);
+});
+
+test('caraSvg puede llevar pendientes, gafas y el pelo recogido', () => {
+  const s = caraSvg({
+    forma: 'corazon',
+    pendientes: 'lagrima',
+    gafas: 'redondas',
+    recogido: true,
+    titulo: 't',
+  });
+  assert.equal(s.match(/class="pendiente"/g)?.length, 2);
+  assert.equal(s.match(/class="cristal"/g)?.length, 2);
+  assert.match(s, /class="pelo"[^>]*var\(--pelo/);
+});
+
+test('medidasCaraSvg marca frente, pómulos, mandíbula y largo sobre el contorno', () => {
+  for (const f of FORMAS_CARA) {
+    const s = medidasCaraSvg(f, 't');
+    for (const medida of ['frente', 'pomulos', 'mandibula', 'largo']) {
+      assert.match(s, new RegExp(`data-medida="${medida}"`), `${f} ${medida}`);
+    }
+    assert.doesNotMatch(s, /NaN|undefined/, f);
+  }
+});
+
+/** Solo las letras de las órdenes de un trazado («MCCCZ»). */
+const ordenes = (d: string) => d.replaceAll(/[^A-Za-z]/g, '');
+
+test('pelo recogido: mismas órdenes en las siete formas, para poder transformarse', () => {
+  const base = ordenes(peloRecogido('ovalada').d);
+  for (const f of FORMAS_CARA) {
+    const p = peloRecogido(f);
+    assert.equal(ordenes(p.d), base, f);
+    assert.ok(Number.isFinite(p.mono.cy), f);
+  }
 });

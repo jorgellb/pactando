@@ -1,0 +1,124 @@
+---
+// Estático: las siete formas de cara con sus cotas. Dibujo y cifras salen de
+// MEDIDAS_TIPO_CARA, las mismas medidas con las que se comprueba el test.
+import { medidasCaraSvg } from '@/estilo/figurin/cara';
+import { FORMAS_CARA, MEDIDAS_TIPO_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+
+const tc = textosEstilo('es').cara;
+const cm = (n: number) => n.toLocaleString('es-ES');
+const formas = FORMAS_CARA.map((f) => {
+  const m = MEDIDAS_TIPO_CARA[f];
+  const nombre = tc.nombres[f];
+  const cifras = [m.frente, m.pomulos, m.mandibula, m.largo];
+  const alt = `Cara ${nombre.toLowerCase()}: frente ${cm(m.frente)} cm, pómulos ${cm(m.pomulos)} cm, mandíbula ${cm(m.mandibula)} cm y largo ${cm(m.largo)} cm.`;
+  return { f, nombre, cifras, svg: medidasCaraSvg(f, alt, 'w-full h-auto') };
+});
+const etiquetas = Object.values(tc.medidas);
+---
+
+<figure class="formas-cara not-prose">
+  <figcaption class="cabecera">
+    <span class="eyebrow text-ciruela">{tc.formasTitulo}</span>
+    <ol class="leyenda">
+      {etiquetas.map((e, i) => (
+        <li>
+          <span class="num">{i + 1}</span>
+          {e}
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+  <ul class="rejilla">
+    {formas.map((x) => (
+      <li style="--piel:#efd3bd">
+        <Fragment set:html={x.svg} />
+        <h4>{x.nombre}</h4>
+        <p class="rasgo">{tc.rasgo[x.f]}</p>
+        <p class="cifras" aria-hidden="true">
+          {x.cifras.map((c, i) => (
+            <span>
+              <span class="num">{i + 1}</span>
+              {cm(c)}
+            </span>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+  <p class="nota">{tc.formasLeyenda}</p>
+</figure>
+
+<style>
+  .formas-cara {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .leyenda,
+  .cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .leyenda li,
+  .cifras > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .rejilla {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+  .rejilla li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+  }
+  h4 {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .rasgo {
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.25rem 0.9rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .nota {
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

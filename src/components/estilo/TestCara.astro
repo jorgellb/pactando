@@ -1,0 +1,515 @@
+---
+// Herramienta: forma de cara con medidas (evaluarCara, la lógica probada) o eligiendo el
+// dibujo más parecido. El resultado muestra la forma, el porqué y sus recomendaciones.
+import { contornoCara } from '@/estilo/figurin/cara';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { textosEstilo } from '@/estilo/textos';
+import Herramienta from './Herramienta.astro';
+import RecomendacionesCara from './RecomendacionesCara.astro';
+
+const tc = textosEstilo('es').cara;
+const tt = tc.test;
+const MEDIDAS = ['frente', 'pomulos', 'mandibula', 'largo'] as const;
+const MENTONES = ['redondeado', 'anguloso', 'puntiagudo'] as const;
+---
+
+<Herramienta id="test-cara" titulo={tt.titulo}>
+  <p class="intro">{tt.intro}</p>
+  <div class="pestanas" role="tablist" aria-label={tt.titulo}>
+    <button
+      type="button"
+      role="tab"
+      id="test-cara-tab-medir"
+      aria-controls="test-cara-medir"
+      aria-selected="true"
+      data-pestana="medir"
+    >
+      {tt.pestanas.medir}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="test-cara-tab-elegir"
+      aria-controls="test-cara-elegir"
+      aria-selected="false"
+      tabindex="-1"
+      data-pestana="elegir"
+    >
+      {tt.pestanas.elegir}
+    </button>
+  </div>
+
+  <form
+    id="test-cara-medir"
+    role="tabpanel"
+    aria-labelledby="test-cara-tab-medir"
+    class="panel"
+    data-panel="medir"
+    novalidate
+  >
+    <p class="ayuda">{tt.medirIntro}</p>
+    <div class="campos">
+      {MEDIDAS.map((m, i) => (
+        <label class="campo">
+          <span class="etiqueta">
+            <span class="num">{i + 1}</span>
+            {tc.medidas[m]}
+          </span>
+          <span class="caja">
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              name={m}
+              aria-describedby="test-cara-error"
+            />
+            <span aria-hidden="true">{tc.unidad}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+    <fieldset class="menton">
+      <legend>{tc.menton.titulo}</legend>
+      <div class="opciones">
+        {MENTONES.map((m) => (
+          <label>
+            <input type="radio" name="menton" value={m} />
+            <span>{tc.menton[m]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p id="test-cara-error" class="error" data-error hidden tabindex="-1"></p>
+    <button type="submit" class="ver">
+      {tt.ver}
+    </button>
+  </form>
+
+  <form
+    id="test-cara-elegir"
+    role="tabpanel"
+    aria-labelledby="test-cara-tab-elegir"
+    class="panel"
+    data-panel="elegir"
+    hidden
+    novalidate
+  >
+    <fieldset>
+      <legend class="ayuda">{tt.elegirIntro}</legend>
+      <div class="siluetas">
+        {FORMAS_CARA.map((f) => (
+          <label>
+            <input type="radio" name="forma" value={f} />
+            <span class="tarjeta">
+              <svg viewBox="-4 -4 108 138" aria-hidden="true">
+                <path d={contornoCara(f)} />
+              </svg>
+              {tc.nombres[f]}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <button type="submit" class="ver" disabled data-ver-elegir>
+      {tt.ver}
+    </button>
+  </form>
+
+  <div class="resultado" data-resultado hidden>
+    <h4 class="titulo" data-titulo tabindex="-1"></h4>
+    <p class="eyebrow mt-4 text-ciruela">{tt.porque}</p>
+    <ul class="motivos" data-motivos></ul>
+    <p class="alternativa" data-alternativa hidden></p>
+    <div class="bloques">
+      {FORMAS_CARA.map((f) => (
+        <section data-forma-resultado={f} hidden>
+          <h5>
+            {tc.nombres[f]}: {tt.recomendaciones.toLowerCase()}
+          </h5>
+          <RecomendacionesCara forma={f} />
+        </section>
+      ))}
+    </div>
+    <p class="orientativo">{tt.orientativo}</p>
+    <button type="button" class="repetir" data-repetir>
+      {tt.repetir}
+    </button>
+  </div>
+  <p slot="resultado" class="sr-only" data-anuncio></p>
+</Herramienta>
+
+<script>
+  import { esFormaCara, evaluarCara, leerCm, type MedidasCara } from '@/estilo/test-cara';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tc = textosEstilo('es').cara;
+  const tt = tc.test;
+  const MEDIDAS = ['frente', 'pomulos', 'mandibula', 'largo'] as const;
+  const MENTONES = new Set(['redondeado', 'anguloso', 'puntiagudo']);
+
+  for (const herramienta of document.querySelectorAll<HTMLElement>('#test-cara')) {
+    const q = <T extends Element>(sel: string) => herramienta.querySelector<T>(sel);
+    const pestanas = [...herramienta.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const paneles = [...herramienta.querySelectorAll<HTMLFormElement>('[role="tabpanel"]')];
+    const medir = q<HTMLFormElement>('[data-panel="medir"]');
+    const elegir = q<HTMLFormElement>('[data-panel="elegir"]');
+    const error = q<HTMLElement>('[data-error]');
+    const verElegir = q<HTMLButtonElement>('[data-ver-elegir]');
+    const resultado = q<HTMLElement>('[data-resultado]');
+    const titulo = q<HTMLElement>('[data-titulo]');
+    const motivos = q<HTMLElement>('[data-motivos]');
+    const alternativa = q<HTMLElement>('[data-alternativa]');
+    const anuncio = q<HTMLElement>('[data-anuncio]');
+
+    const activar = (pestana: HTMLButtonElement, foco: boolean) => {
+      for (const p of pestanas) {
+        const activa = p === pestana;
+        p.setAttribute('aria-selected', String(activa));
+        p.tabIndex = activa ? 0 : -1;
+      }
+      for (const panel of paneles)
+        panel.hidden = panel.id !== pestana.getAttribute('aria-controls');
+      if (foco) pestana.focus();
+    };
+    for (const [i, p] of pestanas.entries()) {
+      p.addEventListener('click', () => activar(p, false));
+      p.addEventListener('keydown', (e) => {
+        const n = pestanas.length;
+        const destino = {
+          ArrowRight: pestanas[(i + 1) % n],
+          ArrowLeft: pestanas[(i - 1 + n) % n],
+          Home: pestanas[0],
+          End: pestanas[n - 1],
+        }[e.key];
+        if (!destino) return;
+        e.preventDefault();
+        activar(destino, true);
+      });
+    }
+
+    /** Marca con aria-invalid los campos que fallan y quita la marca a los demás. */
+    const marcar = (malos: readonly string[]) => {
+      for (const m of MEDIDAS) {
+        const campo = medir?.elements.namedItem(m);
+        if (campo instanceof HTMLInputElement) {
+          campo.setAttribute('aria-invalid', String(malos.includes(m)));
+        }
+      }
+    };
+
+    const mostrarError = (mensaje: string, malos: readonly string[]) => {
+      if (!error) return;
+      marcar(malos);
+      error.textContent = mensaje;
+      error.hidden = false;
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = mensaje;
+      error.focus();
+    };
+
+    const mostrar = (forma: string, otra: string | undefined, lista: string[], texto: string) => {
+      if (!resultado || !esFormaCara(forma)) return;
+      if (error) error.hidden = true;
+      if (titulo) titulo.textContent = texto;
+      motivos?.replaceChildren(
+        ...lista.map((m) => Object.assign(document.createElement('li'), { textContent: m })),
+      );
+      const alt = otra && esFormaCara(otra) ? otra : undefined;
+      if (alternativa) {
+        alternativa.hidden = !alt;
+        alternativa.textContent = alt ? tt.alternativa(tc.nombres[alt]) : '';
+      }
+      for (const el of resultado.querySelectorAll<HTMLElement>('[data-forma-resultado]')) {
+        const f = el.dataset.formaResultado;
+        el.hidden = f !== forma && f !== alt;
+        el.style.order = f === forma ? '0' : '1';
+      }
+      resultado.hidden = false;
+      if (anuncio) anuncio.textContent = texto;
+      titulo?.focus();
+    };
+
+    medir?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const datos = new FormData(medir);
+      const cm = (m: string) => leerCm(String(datos.get(m) ?? ''));
+      const malos = MEDIDAS.filter((m) => {
+        const v = cm(m);
+        return !Number.isFinite(v) || v <= 0 || v > 60;
+      });
+      const menton = String(datos.get('menton') ?? '');
+      if (malos.length > 0 || !MENTONES.has(menton)) {
+        mostrarError(tt.error, malos);
+        return;
+      }
+      const m = {
+        frente: cm('frente'),
+        pomulos: cm('pomulos'),
+        mandibula: cm('mandibula'),
+        largo: cm('largo'),
+        menton,
+      } as MedidasCara;
+      const r = evaluarCara(m);
+      if ('error' in r) {
+        mostrarError(tt.error, MEDIDAS);
+        return;
+      }
+      marcar([]);
+      mostrar(r.forma, r.alternativa, r.motivos, tt.resultadoMedir(tc.nombres[r.forma]));
+    });
+
+    elegir?.addEventListener('change', () => {
+      if (verElegir) verElegir.disabled = !new FormData(elegir).get('forma');
+    });
+    elegir?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = String(new FormData(elegir).get('forma') ?? '');
+      if (!esFormaCara(f)) return;
+      mostrar(f, undefined, [tt.motivoElegir], tt.resultadoElegir(tc.nombres[f]));
+    });
+
+    q<HTMLButtonElement>('[data-repetir]')?.addEventListener('click', () => {
+      medir?.reset();
+      elegir?.reset();
+      if (verElegir) verElegir.disabled = true;
+      if (error) error.hidden = true;
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = '';
+      const visible = paneles.find((p) => !p.hidden);
+      visible?.querySelector<HTMLInputElement>('input')?.focus();
+    });
+
+    herramienta.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .intro,
+  .ayuda {
+    max-width: 40rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .pestanas {
+    margin-top: 1.25rem;
+    display: inline-flex;
+    gap: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-arena);
+    padding: 0.3rem;
+  }
+  [role='tab'] {
+    border-radius: 999px;
+    padding: 0.5rem 1.1rem;
+    font-weight: 600;
+    font-size: 0.93rem;
+  }
+  [role='tab'][aria-selected='true'] {
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  [role='tab']:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .panel {
+    margin-top: 1.5rem;
+  }
+  .campos {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1rem;
+  }
+  .campo {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .caja {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.9rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 28%, transparent);
+    background: white;
+    padding: 0.5rem 0.8rem;
+  }
+  .caja:focus-within {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .caja input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .caja:has(input[aria-invalid='true']) {
+    border-color: var(--color-ciruela);
+  }
+  .menton {
+    margin-top: 1.5rem;
+  }
+  legend {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+  legend.ayuda {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+  .opciones {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .opciones span {
+    display: inline-block;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    padding: 0.4rem 0.95rem;
+    font-size: 0.93rem;
+  }
+  .opciones input:checked + span,
+  .siluetas input:checked + .tarjeta {
+    background: var(--color-indigo);
+    border-color: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .opciones input:focus-visible + span,
+  .siluetas input:focus-visible + .tarjeta {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .siluetas {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.6rem;
+  }
+  .tarjeta {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    border-radius: 1.2rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    padding: 0.8rem 0.5rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .tarjeta svg {
+    width: 3.6rem;
+    height: auto;
+  }
+  .tarjeta path {
+    fill: #efd3bd;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .error {
+    margin-top: 1.25rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--color-ciruela) 12%, var(--color-lienzo));
+    border: 1.5px solid var(--color-ciruela);
+    padding: 0.8rem 1rem;
+    color: var(--color-ciruela);
+  }
+  .error:focus {
+    outline: none;
+  }
+  .ver {
+    margin-top: 1.75rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+  }
+  .ver:disabled {
+    background: color-mix(in oklab, var(--color-indigo) 20%, transparent);
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+    cursor: not-allowed;
+  }
+  .resultado {
+    margin-top: 2.5rem;
+    border-top: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding-top: 2rem;
+  }
+  .titulo {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .titulo:focus {
+    outline: none;
+  }
+  .motivos {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+  }
+  .motivos :global(li)::before {
+    content: '✦ ';
+    color: var(--color-azafran);
+  }
+  .alternativa {
+    margin-top: 1rem;
+    border-radius: 1rem;
+    background: var(--color-arena);
+    padding: 0.8rem 1rem;
+  }
+  .bloques {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  h5 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+  .orientativo {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .repetir {
+    margin-top: 1.25rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+    border: 1.5px solid var(--color-indigo);
+  }
+</style>

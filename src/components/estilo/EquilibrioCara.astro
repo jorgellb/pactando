@@ -1,0 +1,161 @@
+---
+// Animado (CSS): la misma cara con un escote y unos pendientes que repiten su forma y,
+// después, con los que la equilibran. Con movimiento reducido se queda en la segunda.
+import { caraSvg } from '@/estilo/figurin/cara';
+import type { Escote, Pendiente } from '@/estilo/figurin/prendas';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+const tc = textosEstilo('es').cara;
+const eq = tc.equilibrio;
+const PIELES = [
+  { tono: 1, subtono: 'frio', pelo: '#c9a46a', tela: '#7f8f62' },
+  { tono: 9, subtono: 'oliva', pelo: '#1d1512', tela: '#c25a3a' },
+] as const;
+const casos = eq.casos.map((c, i) => {
+  const p = PIELES[i % PIELES.length] ?? PIELES[0];
+  const piel = tonoConSubtono(TONOS_PIEL[p.tono]?.base ?? '#c99a74', p.subtono);
+  const dibujo = (v: { escote: Escote; pendientes: Pendiente }) =>
+    caraSvg({
+      forma: c.forma,
+      recogido: true,
+      escote: v.escote,
+      pendientes: v.pendientes,
+      titulo: c.alt,
+      clase: 'w-full h-auto',
+    });
+  return {
+    pie: c.pie,
+    estilo: `--piel:${piel};--pelo:${p.pelo};--tela:${p.tela};--metal:#e2a019`,
+    antes: dibujo(c.antes),
+    despues: dibujo(c.despues),
+  };
+});
+---
+
+<figure class="equilibrio not-prose">
+  <p class="eyebrow text-ciruela">{eq.titulo}</p>
+  <div class="casos">
+    {casos.map((c) => (
+      <div class="caso" style={c.estilo}>
+        <div class="pila">
+          <div class="capa antes" aria-hidden="true">
+            <Fragment set:html={c.antes} />
+          </div>
+          <div class="capa despues">
+            <Fragment set:html={c.despues} />
+          </div>
+        </div>
+        <p class="etiquetas" aria-hidden="true">
+          <span class="antes">{eq.repite}</span>
+          <span class="despues">{eq.equilibra}</span>
+        </p>
+        <p class="pie">{c.pie}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.equilibrio');
+</script>
+
+<style>
+  .equilibrio {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .casos {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 40rem) {
+    .casos {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .caso {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .pila {
+    display: grid;
+    max-width: 13rem;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: var(--color-lienzo);
+  }
+  .capa {
+    grid-area: 1 / 1;
+    background: var(--color-lienzo);
+  }
+  .despues {
+    animation: equilibrio 8s ease-in-out infinite;
+  }
+  .etiquetas {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--color-ciruela);
+  }
+  .etiquetas span {
+    grid-area: 1 / 1;
+  }
+  .etiquetas .antes {
+    animation: equilibrio-inverso 8s ease-in-out infinite;
+  }
+  .pie {
+    font-size: 0.94rem;
+    color: color-mix(in oklab, var(--color-indigo) 82%, transparent);
+  }
+  @keyframes equilibrio {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    50%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes equilibrio-inverso {
+    0%,
+    38% {
+      opacity: 1;
+    }
+    50%,
+    88% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  .equilibrio[data-fuera] .despues,
+  .equilibrio[data-fuera] .antes {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .despues,
+    .etiquetas .antes {
+      animation: none;
+    }
+    .despues {
+      opacity: 1;
+    }
+    .etiquetas .antes {
+      opacity: 0;
+    }
+  }
+</style>
