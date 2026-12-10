@@ -1,0 +1,168 @@
+---
+// Animado: una aguja recorre la rueda de la mitad cálida a la fría; el centro muestra el color
+// al que apunta. Al lado, cuatro colores en su versión cálida y fría, con nombre.
+import { rotarTono } from '@/estilo/color';
+import { PARES_TEMPERATURA, svgRueda } from '@/estilo/figurin/graficos-color';
+import { textosEstilo } from '@/estilo/textos';
+
+const te = textosEstilo('es').rueda;
+const base = PARES_TEMPERATURA[0].calido.hex;
+// La aguja va de 0° a 180° y vuelve; el centro sigue el tono al que apunta.
+const pasos = Array.from({ length: 13 }, (_, i) => i * 15);
+const keyframes = `@keyframes rueda-centro{${pasos
+  .map((g) => `${Math.round((g / 180) * 1000) / 10}%{fill:${rotarTono(base, g)}}`)
+  .join('')}}`;
+---
+
+<figure class="rueda-temperatura not-prose">
+  <Fragment set:html={`<style>${keyframes}</style>`} />
+  <div class="dibujo">
+    <Fragment set:html={svgRueda()} />
+    <p class="leyenda">
+      <span class="marca calidos"></span>
+      {te.calidos}
+      <span class="marca frios"></span>
+      {te.frios}
+    </p>
+  </div>
+  <figcaption>
+    <p class="eyebrow text-ciruela">{te.pares}</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">{te.calidos}</th>
+          <th scope="col">{te.frios}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {PARES_TEMPERATURA.map((p) => (
+          <tr>
+            <th scope="row">{p.color}</th>
+            <td>
+              <span class="punto" style={`background:${p.calido.hex}`} />
+              {p.calido.nombre}
+            </td>
+            <td>
+              <span class="punto" style={`background:${p.frio.hex}`} />
+              {p.frio.nombre}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </figcaption>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.rueda-temperatura');
+</script>
+
+<style>
+  .rueda-temperatura {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.5rem 2rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 16rem) 1fr;
+    border-radius: 1.75rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 14%, transparent);
+    padding: clamp(1rem, 3vw, 1.75rem);
+  }
+  .dibujo :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .dibujo :global(.aguja) {
+    transform-box: view-box;
+    transform-origin: 130px 130px;
+    animation: rueda-aguja 10s ease-in-out infinite alternate;
+  }
+  .dibujo :global(.centro) {
+    animation: rueda-centro 10s ease-in-out infinite alternate;
+  }
+  @keyframes rueda-aguja {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(180deg);
+    }
+  }
+  .leyenda {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+  .marca {
+    display: inline-block;
+    width: 1.4rem;
+    height: 0.3rem;
+    border-radius: 999px;
+  }
+  .marca.frios {
+    margin-left: 0.8rem;
+    background: var(--color-indigo);
+  }
+  .marca.calidos {
+    background: var(--color-azafran);
+  }
+  table {
+    margin-top: 0.75rem;
+    width: 100%;
+    font-size: 0.95rem;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.4rem 0.5rem 0.4rem 0;
+    text-align: left;
+    vertical-align: middle;
+  }
+  thead th {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  tbody tr + tr {
+    border-top: 1px solid color-mix(in oklab, var(--color-indigo) 12%, transparent);
+  }
+  tbody th {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  .punto {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.45rem;
+    vertical-align: -0.15rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-indigo) 25%, transparent);
+  }
+  .rueda-temperatura[data-fuera] .dibujo :global(.aguja),
+  .rueda-temperatura[data-fuera] .dibujo :global(.centro) {
+    animation-play-state: paused;
+  }
+  @media (max-width: 36rem) {
+    .rueda-temperatura {
+      grid-template-columns: 1fr;
+    }
+    .dibujo {
+      max-width: 15rem;
+      margin-inline: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dibujo :global(.aguja),
+    .dibujo :global(.centro) {
+      animation: none;
+    }
+  }
+</style>

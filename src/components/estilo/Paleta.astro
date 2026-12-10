@@ -1,0 +1,138 @@
+---
+// Una de las 12 paletas: sus colores con nombre, neutros, metales y lo que mejor va lejos de la
+// cara. Los nombres siempre se leen: el color nunca es la única información.
+import { DEGRADADO_METAL, paleta, type SubtipoId } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { id: SubtipoId; titulo?: 'h3' | 'h4' | 'p'; class?: string };
+const { id, titulo: Titulo = 'h3', class: clase } = Astro.props;
+const p = paleta(id);
+const te = textosEstilo('es');
+---
+
+<article
+  class:list={['paleta not-prose', clase]}
+  data-paleta={id}
+  aria-label={te.paleta.etiqueta(p.nombre)}
+>
+  <header>
+    <p class="eyebrow text-ciruela">{te.estaciones[p.estacion]}</p>
+    <Titulo class="mt-1 font-display text-[1.65rem] leading-tight font-medium">{p.nombre}</Titulo>
+    <p class="mt-2 text-[0.98rem] text-indigo/80">{te.descripciones[id]}</p>
+  </header>
+
+  <p class="rotulo">{te.paleta.colores}</p>
+  <ul class="muestras">
+    {p.colores.map((c) => (
+      <li>
+        <span class="muestra" style={`background:${c.hex}`} />
+        <span class="nombre">{c.nombre}</span>
+      </li>
+    ))}
+  </ul>
+
+  <div class="pie">
+    <div>
+      <p class="rotulo">{te.paleta.neutros}</p>
+      <ul class="muestras muestras-pequenas">
+        {p.neutros.map((c) => (
+          <li>
+            <span class="muestra" style={`background:${c.hex}`} />
+            <span class="nombre">{c.nombre}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <p class="rotulo">{te.paleta.metales}</p>
+      <ul class="metales">
+        {p.metales.map((m) => (
+          <li>
+            <span
+              class="metal"
+              style={`background:linear-gradient(135deg, ${DEGRADADO_METAL[m][0]}, ${DEGRADADO_METAL[m][1]} 55%, ${DEGRADADO_METAL[m][0]})`}
+            />
+            {te.metales[m]}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <p class="rotulo">{te.paleta.evitar}</p>
+      <ul class="muestras muestras-pequenas">
+        {p.evitar.map((c) => (
+          <li>
+            <span class="muestra" style={`background:${c.hex}`} />
+            <span class="nombre">{c.nombre}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</article>
+
+<style>
+  .paleta {
+    border-radius: 1.75rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 16%, transparent);
+    padding: clamp(1.1rem, 3.5vw, 1.75rem);
+  }
+  .rotulo {
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .muestras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+    gap: 0.65rem 0.5rem;
+  }
+  .muestras-pequenas {
+    grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr));
+  }
+  .muestras li {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.15;
+  }
+  .muestra {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-indigo) 14%, transparent);
+  }
+  .muestras-pequenas .muestra {
+    aspect-ratio: 3 / 2;
+  }
+  .pie {
+    display: grid;
+    gap: 0 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .metales {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.85rem;
+  }
+  .metales li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .metal {
+    display: inline-block;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-indigo) 25%, transparent);
+  }
+</style>

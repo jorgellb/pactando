@@ -407,3 +407,19 @@ export const paleta = (id: SubtipoId): Paleta => {
 
 export const esSubtipo = (x: unknown): x is SubtipoId =>
   typeof x === 'string' && (SUBTIPOS as readonly string[]).includes(x);
+
+/** Un color concreto de una paleta, por su nombre (falla en build si el nombre cambia). */
+export const colorDe = (id: SubtipoId, nombre: string): Color => {
+  const color = [...paleta(id).colores, ...paleta(id).neutros].find((x) => x.nombre === nombre);
+  if (!color) throw new Error(`No hay «${nombre}» en ${id}`);
+  return color;
+};
+
+/** Brillo de cada metal para dibujarlo: del tono en sombra al tono con luz. */
+export const DEGRADADO_METAL: Record<Metal, [Hex, Hex]> = {
+  oro: ['#b88a2c', '#f2d98c'],
+  plata: ['#8e939b', '#f0f2f4'],
+  'oro-rosa': ['#b9786a', '#f3cbbd'],
+  bronce: ['#8a5a2b', '#d9a86a'],
+  cobre: ['#9c4f2e', '#e8a07a'],
+};

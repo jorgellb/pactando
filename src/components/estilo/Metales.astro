@@ -1,0 +1,21 @@
+---
+// Oro, plata y oro rosa sobre tres tonos de piel.
+import { svgMetales } from '@/estilo/figurin/graficos-color';
+---
+
+<figure class="metales not-prose">
+  <Fragment set:html={svgMetales()} />
+</figure>
+
+<style>
+  .metales {
+    margin-block: 2.5rem;
+    border-radius: 1.75rem;
+    background: var(--color-lienzo);
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+  }
+  .metales :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

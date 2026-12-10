@@ -1,0 +1,39 @@
+---
+// Marco común de las herramientas de «Estilo personal»: título, aviso sin JavaScript y una
+// región que anuncia el resultado. El formulario se muestra cuando su script marca `data-listo`.
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { id: string; titulo: string };
+const { id, titulo } = Astro.props;
+const te = textosEstilo('es');
+---
+
+<section id={id} class="herramienta not-prose" aria-labelledby={`${id}-titulo`}>
+  <p class="eyebrow text-ciruela">{te.herramienta}</p>
+  <h3 id={`${id}-titulo`} class="mt-2 font-display text-[1.9rem] leading-tight font-medium">
+    {titulo}
+  </h3>
+  <noscript>
+    <p class="mt-4 rounded-xl bg-arena px-4 py-3 text-indigo/80">{te.sinJs}</p>
+  </noscript>
+  <div class="herramienta-cuerpo mt-6">
+    <slot />
+  </div>
+  <div class="herramienta-resultado" aria-live="polite">
+    <slot name="resultado" />
+  </div>
+</section>
+
+<style>
+  .herramienta {
+    margin-block: 3rem;
+    border-radius: 2rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    background: var(--color-lienzo);
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+  }
+  .herramienta:not([data-listo]) .herramienta-cuerpo,
+  .herramienta:not([data-listo]) .herramienta-resultado {
+    display: none;
+  }
+</style>

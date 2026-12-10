@@ -1,0 +1,56 @@
+---
+// Escala de tonos de piel del simulador: once tonos por cuatro subtonos.
+import { textosEstilo } from '@/estilo/textos';
+import { SUBTONOS, TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+const te = textosEstilo('es');
+---
+
+<figure class="escala not-prose">
+  <div class="rejilla" role="img" aria-label={te.escalaPiel.etiqueta}>
+    {SUBTONOS.map((s) => (
+      <>
+        <span class="subtono">{te.subtonos[s]}</span>
+        {TONOS_PIEL.map((t) => (
+          <span
+            class="tono"
+            style={`background:${tonoConSubtono(t.base, s)}`}
+            title={`${t.nombre}, ${te.subtonos[s]}`}
+          />
+        ))}
+      </>
+    ))}
+  </div>
+  <figcaption>
+    De izquierda a derecha: {TONOS_PIEL.map((t) => t.nombre).join(', ')}. Cada fila, el mismo tono
+    con otro subtono.
+  </figcaption>
+</figure>
+
+<style>
+  .escala {
+    margin-block: 2.5rem;
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: 3.6rem repeat(11, 1fr);
+    gap: 0.3rem;
+    align-items: center;
+  }
+  .subtono {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .tono {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-indigo) 12%, transparent);
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

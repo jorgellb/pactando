@@ -1,0 +1,15 @@
+---
+// Las tres paletas de una estación, una debajo de otra.
+import { PALETAS, type Estacion } from '@/estilo/paletas';
+import Paleta from './Paleta.astro';
+
+type Props = { estacion: Estacion };
+const { estacion } = Astro.props;
+const paletas = PALETAS.filter((p) => p.estacion === estacion);
+---
+
+<div class="not-prose my-10 grid gap-5">
+  {paletas.map((p) => (
+    <Paleta id={p.id} />
+  ))}
+</div>

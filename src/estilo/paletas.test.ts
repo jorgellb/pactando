@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { aOklab, hexValido, luminancia } from './color.ts';
-import { PALETAS, SUBTIPOS, esSubtipo, paleta, type Paleta } from './paletas.ts';
+import {
+  colorDe,
+  DEGRADADO_METAL,
+  PALETAS,
+  SUBTIPOS,
+  esSubtipo,
+  paleta,
+  type Paleta,
+} from './paletas.ts';
 
 const esperado = (id: string) =>
   /-(clara|claro|profundo)$/.test(id)
@@ -70,4 +78,16 @@ test('esSubtipo reconoce solo los doce ids', () => {
   assert.equal(esSubtipo('otono-calido'), true);
   assert.equal(esSubtipo('otoño-cálido'), false);
   assert.equal(esSubtipo(3), false);
+});
+
+test('colorDe encuentra un color por nombre dentro de su paleta y falla si no existe', () => {
+  assert.equal(colorDe('otono-calido', 'Mostaza').hex, '#c9921e');
+  assert.throws(() => colorDe('otono-calido', 'Fucsia'));
+});
+
+test('cada metal tiene un degradado de dos tonos', () => {
+  for (const [metal, [a, b]] of Object.entries(DEGRADADO_METAL)) {
+    assert.ok(hexValido(a) && hexValido(b), metal);
+    assert.ok(luminancia(b) > luminancia(a), `${metal}: el brillo va de oscuro a claro`);
+  }
 });

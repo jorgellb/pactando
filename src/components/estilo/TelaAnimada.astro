@@ -1,0 +1,127 @@
+---
+// Animado: una tela sube hasta la barbilla y cambia de estación, como en una prueba de color.
+import { caraSvg } from '@/estilo/figurin/cara';
+import { colorDe, paleta, type SubtipoId } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+const te = textosEstilo('es');
+const TELAS: [SubtipoId, string][] = [
+  ['primavera-calida', 'Coral'],
+  ['verano-claro', 'Rosa empolvado'],
+  ['otono-calido', 'Mostaza'],
+  ['invierno-profundo', 'Rojo cereza'],
+];
+const telas = TELAS.map(([id, nombre]) => {
+  const { hex } = colorDe(id, nombre);
+  return { nombre, hex, paleta: paleta(id).nombre };
+});
+const piel = tonoConSubtono(
+  TONOS_PIEL.find((t) => t.nombre === 'Canela')?.base ?? '#9a6c4b',
+  'neutro',
+);
+const [c1, c2, c3, c4] = telas.map((t) => t.hex);
+const keyframes = `@keyframes tela-ciclo{0%,24.9%{--tela-ciclo:${c1}}25%,49.9%{--tela-ciclo:${c2}}50%,74.9%{--tela-ciclo:${c3}}75%,100%{--tela-ciclo:${c4}}}`;
+---
+
+<figure class="tela-animada not-prose" style={`--piel:${piel};--tela-ciclo:${c1}`}>
+  <Fragment set:html={`<style>${keyframes}</style>`} />
+  <div class="lienzo">
+    <Fragment
+      set:html={caraSvg({ forma: 'ovalada', gorro: true, titulo: te.telaAnimada.etiqueta })}
+    />
+  </div>
+  <figcaption>
+    <ol>
+      {telas.map((t) => (
+        <li>
+          <span class="punto" style={`background:${t.hex}`} />
+          {t.nombre} <span class="paleta">· {t.paleta}</span>
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.tela-animada');
+</script>
+
+<style>
+  @property --tela-ciclo {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #f2735a;
+  }
+  .tela-animada {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 15rem) 1fr;
+    border-radius: 1.75rem;
+    background: var(--color-arena);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    --tela: var(--tela-ciclo);
+    animation: tela-ciclo 12s linear infinite;
+  }
+  .lienzo :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .lienzo :global(.tela) {
+    animation: tela-sube 3s ease-in-out infinite;
+  }
+  @keyframes tela-sube {
+    0% {
+      transform: translateY(46px);
+    }
+    20%,
+    84% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(46px);
+    }
+  }
+  ol {
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.98rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .punto {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-indigo) 25%, transparent);
+  }
+  .paleta {
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .tela-animada[data-fuera],
+  .tela-animada[data-fuera] .lienzo :global(.tela) {
+    animation-play-state: paused;
+  }
+  @media (max-width: 30rem) {
+    .tela-animada {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .lienzo {
+      width: 12rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tela-animada,
+    .tela-animada .lienzo :global(.tela) {
+      animation: none;
+    }
+  }
+</style>

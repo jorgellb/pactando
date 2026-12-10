@@ -1,14 +1,227 @@
 ---
 title: 'Colorimetría: descubre qué colores te favorecen'
-description: 'Guía de colorimetría por estaciones: subtono, claridad, intensidad y contraste, las 12 paletas y un test para descubrir la tuya, con simulador de telas.'
+seoTitle: 'Colorimetría: qué colores te favorecen y test de paleta'
+description: 'Guía de colorimetría: subtono, claridad, intensidad y contraste, las 12 paletas por estaciones, un test para descubrir la tuya y un simulador de telas.'
 pubDate: 2026-12-10
 orden: 1
-tags: ['colorimetria', 'color']
-terminos: ['lino']
+tags: ['colorimetria', 'color', 'paletas']
+terminos: ['lino', 'gasa']
 resumen:
-  - 'Borrador en construcción.'
-  - 'La guía completa llega con su test y su simulador.'
-draft: true
+  - 'La colorimetría busca los colores que armonizan con tu piel, tu pelo y tus ojos: es una orientación, no una norma.'
+  - 'Se basa en cuatro rasgos: subtono (cálido, frío, neutro u oliva), claridad, intensidad y contraste.'
+  - 'Con ellos se forman cuatro estaciones y doce paletas, y en todas caben pieles muy claras y muy oscuras.'
+  - 'El test y el simulador de esta guía te dan una paleta probable; la prueba definitiva es la tela junto a la cara con luz natural.'
+  - 'Tu paleta manda cerca de la cara; lejos de ella puedes llevar lo que quieras.'
+faq:
+  - pregunta: '¿La colorimetría es una ciencia exacta?'
+    respuesta: 'No. Es un sistema práctico para ordenar la mirada: parte de rasgos reales de tu colorido, pero las estaciones y las paletas son una convención. Sirve como orientación y el espejo tiene la última palabra.'
+  - pregunta: '¿Cómo sé si mi subtono es cálido o frío?'
+    respuesta: 'Combina varias pistas con luz natural: el color de las venas de la muñeca, si te favorece más el oro o la plata, el blanco crudo o el puro y cómo reacciona tu piel al sol. Ninguna basta sola; lo fiable es que varias apunten al mismo lado.'
+  - pregunta: '¿Qué es el subtono oliva?'
+    respuesta: 'Es un matiz verdoso o grisáceo bajo la piel, frecuente en pieles mediterráneas, latinas, de Oriente Medio o del sur de Asia. Puede darse en pieles claras y oscuras, y suele encajar en paletas suaves o profundas.'
+  - pregunta: '¿Las pieles oscuras tienen estación?'
+    respuesta: 'Sí, igual que cualquier otra. Las cuatro estaciones incluyen pieles de todos los tonos: lo que las distingue es el subtono, la intensidad y el contraste, no lo clara u oscura que sea la piel.'
+  - pregunta: '¿Tengo que tirar la ropa que no es de mi paleta?'
+    respuesta: 'No. Lleva tus colores cerca de la cara (cuellos, bufandas, blusas) y deja los demás para pantalones, faldas, zapatos o bolsos. Un pañuelo de tu paleta también arregla una prenda que no lo es.'
+  - pregunta: '¿Mi estación puede cambiar con los años?'
+    respuesta: 'El subtono suele mantenerse, pero el pelo canoso, el bronceado o el paso del tiempo cambian la claridad y el contraste. Por eso hay quien pasa a la paleta vecina de su misma estación.'
+  - pregunta: '¿Y si salgo entre dos paletas?'
+    respuesta: 'Es muy común. El test te propone una segunda opción cuando tus respuestas están reñidas: prueba telas de las dos junto a la cara y quédate con la que te ilumine más.'
+draft: false
 ---
 
-Borrador. Una blusa de lino en el color adecuado cambia la cara.
+import DimensionesColor from '@/components/estilo/DimensionesColor.astro';
+import EscalaPiel from '@/components/estilo/EscalaPiel.astro';
+import Metales from '@/components/estilo/Metales.astro';
+import PaletasEstacion from '@/components/estilo/PaletasEstacion.astro';
+import RuedaTemperatura from '@/components/estilo/RuedaTemperatura.astro';
+import SimuladorTelas from '@/components/estilo/SimuladorTelas.astro';
+import TelaAnimada from '@/components/estilo/TelaAnimada.astro';
+import TestColor from '@/components/estilo/TestColor.astro';
+
+La colorimetría es una forma de descubrir qué colores armonizan con tu piel, tu pelo y tus ojos. Mira cuatro rasgos —subtono, claridad, intensidad y contraste— y con ellos te sitúa en una de cuatro estaciones y doce paletas. No es una ciencia exacta: es una manera ordenada de mirarte al espejo.
+
+## Qué es la colorimetría y para qué sirve
+
+La colorimetría aplicada a la imagen personal parte de una observación sencilla: hay colores que, puestos junto a la cara, hacen que la piel se vea más uniforme y luminosa, y otros que marcan ojeras, rojeces o un tono apagado. No se trata de que un color sea bonito o feo, sino de cómo conversa con el tuyo.
+
+Para ordenar esa conversación, el método analiza tu colorido natural y lo compara con familias de colores que comparten rasgos. El resultado es una paleta: un conjunto de colores que tienden a favorecerte. Sirve para comprar con más acierto, para que el armario combine solo y para entender por qué una blusa que te encanta en la percha te apaga en la foto.
+
+Su gran ventaja es práctica. Cuando sabes qué tonos te sientan bien, te equivocas menos, compras menos y lo que compras lo usas más. Encaja con la filosofía de [comprar menos y elegir mejor](/diario/comprar-menos-elegir-mejor/).
+
+## Lo que la colorimetría no es
+
+La colorimetría no es un veredicto ni una lista de prohibiciones. Las estaciones y las paletas son una convención que se ha ido afinando con los años, no una ley de la naturaleza. Dos personas que se dedican a esto pueden ver a la misma mujer en paletas vecinas, y las dos tener sus razones.
+
+Tampoco decide tu estilo. Puedes ser una otoño profundo y vestir boho, minimalista o romántico; la paleta solo te dice qué matices de cada color te favorecen más. Y no manda lejos de la cara: unos pantalones, unos zapatos o un bolso apenas influyen en cómo se ve tu piel.
+
+Por último, no es un sistema solo para pieles claras. En cada estación caben pieles de porcelana y pieles de ébano. Lo que distingue a una primavera de un invierno no es lo clara u oscura que sea, sino el matiz, la intensidad y el contraste de su colorido. Esta guía está hecha para que te sirva sea cual sea tu tono.
+
+## Las cuatro dimensiones del color personal
+
+Todo el método se apoya en cuatro rasgos de tu colorido. Entenderlos es más útil que memorizar paletas, porque te permite razonar con cualquier color que encuentres en una tienda.
+
+<DimensionesColor />
+
+### Subtono
+
+Es la temperatura que asoma bajo el tono de tu piel. Puede ser **cálido** (dorado, melocotón), **frío** (rosado, azulado), **neutro** (sin una inclinación clara) u **oliva** (un matiz verdoso o grisáceo). El subtono es independiente de lo clara u oscura que sea la piel: hay pieles muy oscuras de subtono frío y pieles muy claras de subtono cálido.
+
+### Claridad
+
+También se llama valor. Es cuánta luz tiene el conjunto formado por tu piel, tu pelo y tus ojos. Una persona de piel clara y pelo rubio tiene una claridad alta; una de piel profunda y pelo negro, una claridad baja. Las paletas claras y profundas nacen de este rasgo.
+
+### Intensidad
+
+Indica si te favorecen los colores vivos y saturados o los suaves y empolvados. Hay rostros que piden un fucsia limpio y otros a los que ese mismo fucsia se les come; con una versión más grisácea, en cambio, se iluminan.
+
+### Contraste personal
+
+Es la diferencia entre tu piel, tu pelo y tus ojos. Mucho contraste (pelo muy oscuro y piel clara, o pelo blanco y piel oscura) aguanta combinaciones con contraste; poco contraste se ve mejor con conjuntos de una misma gama.
+
+## Cálido y frío no van por colores, van por matices
+
+Uno de los errores más comunes es pensar que hay colores cálidos y colores fríos, sin más: el rojo cálido, el azul frío. En la práctica, casi cualquier color tiene una versión cálida y otra fría. Un rojo tomate lleva amarillo y es cálido; un rojo frambuesa lleva azul y es frío. Un verde oliva es cálido y un esmeralda, frío.
+
+<RuedaTemperatura />
+
+Por eso, cuando alguien dice «el rojo no me sienta bien», a menudo lo que no le sienta es un rojo concreto. La colorimetría te ayuda a encontrar tu versión de cada color en lugar de renunciar a familias enteras.
+
+Para distinguir la temperatura de un color, compáralo con otro de la misma familia: el que tira hacia el amarillo o el naranja es el cálido; el que tira hacia el azul o el violeta es el frío. Con un poco de práctica se ve a simple vista, y la rueda de arriba resume la idea: la aguja recorre la mitad cálida y la mitad fría, y el centro muestra cómo cambia el matiz.
+
+## Cómo saber tu subtono en casa
+
+Hay cuatro pruebas clásicas que puedes hacer con luz natural, cerca de una ventana y sin maquillaje. Ninguna es infalible, pero juntas dan una buena pista.
+
+1. **Las venas.** Mira el interior de la muñeca. Se suele decir que si las ves verdosas tu subtono tiende a cálido, y si las ves azuladas o moradas, a frío. En pieles oscuras las venas se distinguen peor y esta prueba pierde valor.
+2. **El metal.** Prueba una joya de oro y otra de plata junto a la cara. Si el oro te da luz y la plata te apaga, apunta a cálido; si es al revés, a frío. Si los dos te quedan igual de bien, quizá seas neutra.
+3. **El blanco.** Ponte una prenda de blanco puro y luego una de blanco roto o crudo. El crudo suele favorecer a los subtonos cálidos y el blanco puro, a los fríos.
+4. **El sol.** Si tu piel se dora con facilidad, suele ser cálida; si se pone rosada o se quema antes de broncearse, fría. Si se oscurece sin apenas quemarse, esta pista no decide y conviene fijarse en las demás.
+
+## Por qué ninguna prueba basta por sí sola
+
+Cada prueba tiene su trampa. La luz de la habitación cambia el color de las venas. El oro que tienes puede ser muy amarillo o muy rosado. Tu blanco puro puede estar algo amarillento por los lavados. Y la reacción al sol depende tanto del subtono como de lo clara u oscura que sea la piel.
+
+Además, muchas personas tienen subtono neutro u oliva, y en ellas las pruebas dan resultados mezclados. Eso no significa que estés haciendo algo mal: significa que tu colorido no se inclina mucho hacia ningún lado, y que tus mejores colores estarán cerca de la frontera entre cálido y frío.
+
+Lo fiable es la coincidencia: si tres o cuatro pistas apuntan al mismo lado, puedes confiar en ellas. Si se reparten, céntrate en la intensidad y la claridad, que suelen ser más fáciles de ver, y prueba las dos paletas vecinas que te proponga el test. Y recuerda que el maquillaje, el autobronceador o un tinte reciente pueden despistarte.
+
+## La prueba de la tela bajo la barbilla
+
+La forma más directa de ver un color es ponértelo junto a la cara. En las sesiones de colorimetría se hace con telas grandes que se colocan sobre los hombros, de una en una, mientras se cubre el pelo con un gorro o una toalla neutra para que no influya. Lo que se mira no es la tela, sino lo que le pasa a la piel.
+
+<TelaAnimada />
+
+Con un color que te favorece, la piel se ve más uniforme, las ojeras se suavizan y los ojos parecen más brillantes. Con uno que no, puede aparecer una sombra bajo la barbilla, la piel se ve más cetrina o más rojiza, o el color «llega antes» que tu cara: es lo primero que se ve.
+
+Puedes hacerlo en casa con ropa, pañuelos o incluso toallas de colores. Hazlo de día, junto a una ventana, sin maquillaje y con el pelo recogido o tapado. Compara siempre de dos en dos: es mucho más fácil decidir entre dos telas que juzgar una sola.
+
+Mientras tanto, el simulador te deja jugar con la idea: elige un tono de piel, su subtono y una tela de cualquiera de las doce paletas.
+
+<SimuladorTelas />
+
+## Test: descubre tu paleta probable
+
+Este test reúne las pruebas anteriores y otras sobre tu pelo, tu piel y tus ojos. Con tus respuestas calcula tus tres rasgos principales —temperatura, claridad e intensidad— y te propone la paleta que mejor encaja. Si tus respuestas están reñidas entre dos, te lo dice y te sugiere la segunda.
+
+<TestColor />
+
+Tómate el resultado como un punto de partida. Lo ideal es que, con la paleta delante, hagas la prueba de la tela con algunos de sus colores y con algunos de la paleta vecina. Lo que veas en el espejo, con buena luz, vale más que cualquier cuestionario.
+
+## Las cuatro estaciones y sus doce paletas
+
+El sistema de estaciones agrupa los coloridos por sus rasgos dominantes. **Primavera** y **otoño** son cálidas; **verano** e **invierno**, frías. La primavera es cálida y luminosa; el otoño, cálido y más apagado o profundo; el verano, frío y suave; el invierno, frío y con contraste.
+
+Cada estación se divide en tres subtipos según el rasgo que más pesa. Así salen las doce paletas: primavera clara, cálida y brillante; verano claro, frío y suave; otoño suave, cálido y profundo; invierno profundo, frío y brillante. Las paletas vecinas se tocan: una primavera clara está muy cerca de un verano claro, y un otoño profundo, de un invierno profundo.
+
+Los colores concretos de cada paleta varían según quién las proponga. Las de esta guía siguen la convención más extendida de doce estaciones, y cada una incluye sus colores, sus neutros, sus metales y tres colores que suelen ir mejor lejos de la cara.
+
+Una idea importante antes de verlas: todas las estaciones incluyen pieles de todos los tonos. Esta es la escala de piel que usa el simulador, con sus cuatro subtonos.
+
+<EscalaPiel />
+
+## Primavera: clara, cálida y brillante
+
+La primavera es cálida, luminosa y limpia. Sus colores parecen tener luz dentro: melocotón, coral, amarillo, verde manzana, turquesa. Le sientan los colores claros o vivos y suele apagarse con los tonos muy oscuros, grisáceos o polvorientos.
+
+- **Primavera clara**: la más delicada, con colores claros y tiernos.
+- **Primavera cálida**: la más dorada, con corales, mostazas claras y verdes hierba.
+- **Primavera brillante**: la más intensa, con colores saturados que piden protagonismo.
+
+Hay primaveras de piel muy clara con pecas y pelo cobrizo, y primaveras de piel morena u oscura con un brillo dorado en la piel y ojos luminosos. Lo que las une es ese matiz cálido y la viveza de su colorido, no el tono de piel. En una piel profunda, los colores brillantes de la primavera brillante suelen lucir especialmente bien.
+
+<PaletasEstacion estacion="primavera" />
+
+## Verano: claro, frío y suave
+
+El verano es frío y suave, con poco o medio contraste. Sus colores parecen vistos a través de una gasa: rosas empolvados, lavandas, azules grisáceos, verdes azulados. Le favorecen los tonos frescos y algo apagados, y suele endurecerse con el negro puro y los naranjas intensos.
+
+- **Verano claro**: pasteles fríos y luminosos.
+- **Verano frío**: la temperatura más fría, con frambuesas, azules y verdes azulados.
+- **Verano suave**: colores grisáceos y empolvados, muy elegantes.
+
+Los veranos no son solo rubias de piel rosada. También hay veranos de piel oscura con un matiz frío y rasgos suaves, a quienes los grises azulados, los rosas apagados y los azules medios les sientan de maravilla. En ellas, el contraste suave entre piel, pelo y ojos es la pista que más ayuda.
+
+<PaletasEstacion estacion="verano" />
+
+## Otoño: suave, cálido y profundo
+
+El otoño es cálido y algo apagado o profundo, como un bosque en octubre: mostaza, óxido, teja, caqui, verde oliva, azul petróleo. Le favorecen los colores ricos y especiados, y suele apagarse con los pasteles fríos y los colores eléctricos.
+
+- **Otoño suave**: tostados, salvias y caquis apagados, sin estridencias.
+- **Otoño cálido**: el más dorado, con mostaza, óxido y verde oliva.
+- **Otoño profundo**: el más oscuro, con burdeos, chocolate y verde bosque.
+
+Es una estación muy frecuente en pieles con subtono oliva o dorado, de claras a muy oscuras. Muchas pieles morenas mediterráneas, latinas o del sur de Asia encuentran aquí sus mejores colores, y las pieles muy oscuras de matiz cálido lucen especialmente los tonos del otoño profundo.
+
+<PaletasEstacion estacion="otono" />
+
+## Invierno: profundo, frío y brillante
+
+El invierno es frío y tiene contraste. Sus colores son limpios e intensos: rojo cereza, fucsia, azul cobalto, esmeralda, negro, blanco óptico. Le sientan los colores puros y los contrastes marcados, y suele apagarse con los tonos tostados, los dorados y los colores polvorientos.
+
+- **Invierno profundo**: frío y oscuro, con ciruela, marino y verde pino.
+- **Invierno frío**: la temperatura más fría, sin rastro de dorado.
+- **Invierno brillante**: el contraste al máximo, con colores eléctricos y helados.
+
+Muchas pieles muy oscuras de subtono frío son inviernos: el blanco óptico, el fucsia o el cobalto resaltan junto a ellas como en pocas pieles. También son inviernos muchas pieles claras de pelo muy oscuro, por el fuerte contraste entre ambos.
+
+<PaletasEstacion estacion="invierno" />
+
+## Colorimetría en pieles oscuras y morenas
+
+Durante mucho tiempo, los ejemplos de colorimetría se hicieron casi siempre con pieles claras, y eso ha dejado la idea equivocada de que las pieles oscuras «son todas otoño» o «todas invierno». No es así. Una piel oscura puede tener subtono cálido, frío, neutro u oliva, y puede tener mucho o poco contraste con su pelo y sus ojos.
+
+En pieles profundas, algunas pistas funcionan peor: las venas se ven menos y la piel rara vez se quema con el sol. Por eso conviene apoyarse más en el metal, en el blanco y, sobre todo, en la prueba de la tela. También ayuda fijarse en el matiz de la piel en zonas sin sol, como el interior del brazo.
+
+En el test, la pregunta del sol tiene una respuesta pensada para las pieles que casi nunca se queman, y no empuja hacia ningún lado. En el simulador, la escala llega hasta los tonos más profundos, con sus cuatro subtonos, para que puedas probar cualquier paleta sobre una piel parecida a la tuya.
+
+## Oro, plata u oro rosa: los metales
+
+Los metales son el accesorio que más cerca está de la cara, y siguen la misma lógica que los colores. El **oro** amarillo suele favorecer a las paletas cálidas; la **plata**, a las frías; y el **oro rosa** queda a medio camino, por eso funciona bien en muchas pieles neutras y en las paletas claras.
+
+<Metales />
+
+El bronce y el cobre, más terrosos, acompañan bien a los otoños. Si tu subtono es neutro, tienes suerte: casi cualquier metal te sienta bien, y puedes mezclarlos. Y si tienes joyas de un metal que no es el tuyo, no pasa nada: unos pendientes con piedra de tu paleta o un collar más largo, que quede lejos de la cara, suavizan la diferencia.
+
+## Cómo usar tu paleta sin vaciar el armario
+
+Saber tu paleta no significa tirar nada. La regla más útil es sencilla: **tus colores cerca de la cara; los demás, lejos**. Blusas, camisas, jerséis, bufandas, pañuelos y pendientes en tus colores; pantalones, faldas, zapatos y bolsos, en lo que te apetezca.
+
+Si tienes una prenda que te encanta pero te apaga, ponle un intermediario: un pañuelo, un collar o una camisa de tu paleta debajo del jersey. El color que toca la cara es el que manda. Lo mismo vale para los estampados: si el fondo es de tu paleta, el resto importa menos.
+
+A la hora de comprar, piensa en tu paleta como un filtro, no como una cárcel. Empieza por los neutros —el abrigo, la chaqueta, los básicos— en los de tu paleta, y el resto combinará casi solo. Para construir esa base, la guía de [prendas básicas de un armario boho](/guias/prendas-basicas-armario-boho/) te da una lista de partida.
+
+## Colorimetría y estilo boho
+
+El boho es un estilo especialmente agradecido con la colorimetría, porque vive de tejidos naturales y tintes con matiz: el lino crudo, la gasa estampada, el crochet, el ante. Muchos de sus colores clásicos —mostaza, teja, oliva, camel, terracota— son de otoño, y por eso el [boho de otoño e invierno](/guias/boho-chic-otono-invierno/) parece hecho a medida para las paletas cálidas y profundas.
+
+Pero no hay un solo boho. Una primavera puede llevarlo en coral, melocotón y turquesa; un verano, en blancos suaves, lavandas y azules desvaídos; un invierno, en un caftán fucsia o un paisley sobre fondo negro. Si quieres repasar las claves del estilo, empieza por [qué es el boho chic](/guias/que-es-el-estilo-boho-chic/) y tradúcelas después a tu paleta.
+
+## Un poco de historia
+
+La idea de relacionar los colores con las personas viene de la teoría del color de principios del siglo XX, pero la colorimetría tal y como la conocemos se popularizó a principios de los años 80, con libros de divulgación que ordenaban los coloridos en cuatro estaciones. Fue entonces cuando el análisis con telas junto a la cara se hizo conocido fuera de los estudios de imagen.
+
+Con el tiempo, el sistema de cuatro estaciones se quedó corto para mucha gente que no encajaba del todo en ninguna, y se fue subdividiendo. De ahí salieron los sistemas de doce estaciones, como el de esta guía, y otros con más subtipos todavía. Todos comparten la misma base: temperatura, claridad e intensidad.
+
+Que existan varios sistemas es, en el fondo, una buena noticia. Recuerda que se trata de una herramienta para mirarte con más atención, no de una etiqueta que tengas que defender.

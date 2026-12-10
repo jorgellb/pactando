@@ -122,7 +122,8 @@
     @apply underline decoration-azafran decoration-2 underline-offset-4 transition-colors hover:text-ciruela hover:decoration-ciruela;
   }
 
-  /* Texto largo de artículos: prose de Tailwind con la tipografía de la revista. */
+  /* Texto largo de artículos: prose de Tailwind con la tipografía de la revista.
+     Los gráficos y herramientas incrustados llevan `not-prose` y quedan fuera. */
   .prosa {
     @apply prose prose-lg max-w-none;
     --tw-prose-body: var(--color-indigo);
@@ -137,29 +138,29 @@
     --tw-prose-th-borders: var(--color-indigo);
     --tw-prose-td-borders: color-mix(in oklab, var(--color-indigo) 18%, transparent);
   }
-  .prosa :where(h2) {
+  .prosa :where(h2:not(.not-prose *)) {
     @apply mt-14 mb-4 text-3xl leading-tight font-medium md:text-[2.15rem];
   }
-  .prosa :where(h3) {
+  .prosa :where(h3:not(.not-prose *)) {
     @apply mt-10 text-2xl font-medium;
   }
-  .prosa :where(p:first-of-type)::first-letter {
+  .prosa :where(p:first-of-type:not(.not-prose *))::first-letter {
     @apply float-left mt-1 mr-1.5 font-display text-[4.6rem] leading-[0.8] font-semibold text-ciruela;
   }
-  .prosa :where(a) {
+  .prosa :where(a:not(.not-prose *)) {
     @apply decoration-azafran decoration-2 underline-offset-4 transition-colors hover:text-ciruela;
   }
-  .prosa :where(a.enlace-glosario) {
+  .prosa :where(a.enlace-glosario:not(.not-prose *)) {
     text-decoration-style: dotted;
     @apply decoration-ciruela-claro;
   }
-  .prosa :where(table) {
+  .prosa :where(table:not(.not-prose *)) {
     @apply text-base;
   }
-  .prosa :where(thead th) {
+  .prosa :where(thead th:not(.not-prose *)) {
     @apply font-display text-lg font-medium;
   }
-  .prosa :where(blockquote) {
+  .prosa :where(blockquote:not(.not-prose *)) {
     @apply font-display text-2xl font-normal not-italic;
   }
 }

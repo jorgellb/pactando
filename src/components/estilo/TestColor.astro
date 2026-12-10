@@ -1,0 +1,285 @@
+---
+// Herramienta: las ocho preguntas del test de colorimetría. El resultado se calcula en el
+// navegador con la misma lógica probada (evaluarColor) y se muestra con su paleta.
+import { SUBTIPOS } from '@/estilo/paletas';
+import { MINIMO_RESPUESTAS, PREGUNTAS_COLOR } from '@/estilo/test-color';
+import { textosEstilo } from '@/estilo/textos';
+import Herramienta from './Herramienta.astro';
+import Paleta from './Paleta.astro';
+
+const te = textosEstilo('es');
+const tt = te.test;
+---
+
+<Herramienta id="test-color" titulo={tt.titulo}>
+  <form class="test" data-test-color novalidate>
+    <p class="intro">{tt.intro}</p>
+    {PREGUNTAS_COLOR.map((p, i) => (
+      <fieldset>
+        <legend>
+          <span class="num">{i + 1}</span>
+          {tt.preguntas[p.id].enunciado}
+        </legend>
+        <div class="opciones">
+          {p.opciones.map((o) => (
+            <label>
+              <input type="radio" name={p.id} value={o.id} />
+              <span>{(tt.preguntas[p.id].opciones as Record<string, string>)[o.id]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <div class="enviar">
+      <button type="submit" disabled data-ver aria-describedby="test-color-progreso">
+        {tt.ver}
+      </button>
+      <p id="test-color-progreso" data-progreso>
+        {tt.progreso(0, PREGUNTAS_COLOR.length, MINIMO_RESPUESTAS)}
+      </p>
+    </div>
+  </form>
+
+  <div class="resultado" data-resultado hidden>
+    <h4 class="titulo" data-titulo tabindex="-1"></h4>
+    <p class="eyebrow mt-4 text-ciruela">{tt.porque}</p>
+    <ul class="motivos" data-motivos></ul>
+    <p class="alternativa" data-alternativa hidden></p>
+    <div class="paletas">
+      {SUBTIPOS.map((id) => (
+        <div data-paleta-resultado={id} hidden>
+          <Paleta id={id} titulo="p" />
+        </div>
+      ))}
+    </div>
+    <p class="orientativo">{tt.orientativo}</p>
+    <button type="button" class="repetir" data-repetir>
+      {tt.repetir}
+    </button>
+  </div>
+  <p slot="resultado" class="sr-only" data-anuncio></p>
+</Herramienta>
+
+<script>
+  import { paleta } from '@/estilo/paletas';
+  import {
+    evaluarColor,
+    MINIMO_RESPUESTAS,
+    PREGUNTAS_COLOR,
+    type RespuestasColor,
+  } from '@/estilo/test-color';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tt = textosEstilo('es').test;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-test-color]')) {
+    const herramienta = form.closest<HTMLElement>('.herramienta');
+    const q = <T extends Element>(sel: string) => herramienta?.querySelector<T>(sel) ?? null;
+    const boton = q<HTMLButtonElement>('[data-ver]');
+    const progreso = q<HTMLElement>('[data-progreso]');
+    const resultado = q<HTMLElement>('[data-resultado]');
+    const titulo = q<HTMLElement>('[data-titulo]');
+    const motivos = q<HTMLElement>('[data-motivos]');
+    const alternativa = q<HTMLElement>('[data-alternativa]');
+    const anuncio = q<HTMLElement>('[data-anuncio]');
+
+    const respuestas = (): RespuestasColor => {
+      const datos = new FormData(form);
+      return Object.fromEntries(
+        PREGUNTAS_COLOR.flatMap((p) => {
+          const v = datos.get(p.id);
+          return typeof v === 'string' ? [[p.id, v]] : [];
+        }),
+      );
+    };
+
+    const actualizar = () => {
+      const n = Object.keys(respuestas()).length;
+      if (boton) boton.disabled = n < MINIMO_RESPUESTAS;
+      if (progreso)
+        progreso.textContent = tt.progreso(n, PREGUNTAS_COLOR.length, MINIMO_RESPUESTAS);
+    };
+
+    form.addEventListener('change', actualizar);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = respuestas();
+      if (Object.keys(r).length < MINIMO_RESPUESTAS || !resultado) return;
+      const res = evaluarColor(r);
+      const nombre = paleta(res.principal).nombre;
+      if (titulo) titulo.textContent = tt.resultado(nombre);
+      if (motivos) {
+        motivos.replaceChildren(
+          ...res.motivos.map((m) =>
+            Object.assign(document.createElement('li'), { textContent: m }),
+          ),
+        );
+      }
+      if (alternativa) {
+        alternativa.hidden = !res.alternativa;
+        alternativa.textContent = res.alternativa
+          ? tt.alternativa(paleta(res.alternativa).nombre)
+          : '';
+      }
+      for (const el of resultado.querySelectorAll<HTMLElement>('[data-paleta-resultado]')) {
+        el.hidden = el.dataset.paletaResultado !== res.principal;
+      }
+      resultado.hidden = false;
+      if (anuncio) anuncio.textContent = tt.resultado(nombre);
+      titulo?.focus();
+    });
+
+    q<HTMLButtonElement>('[data-repetir]')?.addEventListener('click', () => {
+      form.reset();
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = '';
+      actualizar();
+      form.querySelector<HTMLInputElement>('input')?.focus();
+    });
+
+    actualizar();
+    herramienta?.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 40rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  fieldset {
+    margin-top: 1.5rem;
+  }
+  legend {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  .num {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    transform: translateY(-0.1rem);
+  }
+  .opciones {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .opciones label {
+    position: relative;
+    cursor: pointer;
+  }
+  .opciones input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .opciones span {
+    display: inline-block;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 22%, transparent);
+    padding: 0.4rem 0.95rem;
+    font-size: 0.93rem;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .opciones label:hover span {
+    border-color: var(--color-ciruela);
+  }
+  .opciones input:checked + span {
+    background: var(--color-indigo);
+    border-color: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .opciones input:focus-visible + span {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .enviar {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  button {
+    border-radius: 999px;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+  }
+  [data-ver] {
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+  }
+  [data-ver]:disabled {
+    background: color-mix(in oklab, var(--color-indigo) 20%, transparent);
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+    cursor: not-allowed;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  [data-progreso] {
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .resultado {
+    margin-top: 2.5rem;
+    border-top: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding-top: 2rem;
+  }
+  .titulo {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .titulo:focus {
+    outline: none;
+  }
+  .motivos {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+  }
+  .motivos :global(li)::before {
+    content: '✦ ';
+    color: var(--color-azafran);
+  }
+  .alternativa {
+    margin-top: 1rem;
+    border-radius: 1rem;
+    background: var(--color-arena);
+    padding: 0.8rem 1rem;
+  }
+  .paletas {
+    margin-top: 1.5rem;
+  }
+  .orientativo {
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .repetir {
+    margin-top: 1.25rem;
+    border: 1.5px solid var(--color-indigo);
+  }
+</style>
