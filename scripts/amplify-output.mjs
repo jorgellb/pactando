@@ -24,8 +24,11 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  // img-src admite blob: porque las herramientas de Estilo personal enseñan la foto que elige
+  // la lectora (prueba con tu foto, comprobador de color) y pintan la carta de estilo desde una
+  // URL local del navegador. Esas URL solo las crea la propia página; nada se descarga de fuera.
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; " +
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; " +
     "script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; " +
     "frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
 };
