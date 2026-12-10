@@ -9,6 +9,7 @@ import { PALETAS, type SubtipoId } from '@/estilo/paletas';
 import { CORTE_IDS, CORTES } from '@/estilo/pelo';
 import { VARIABLES_RETRATO, estiloRetrato } from '@/estilo/retrato/colores';
 import {
+  complementos,
   conPaleta,
   describir,
   ESTADO_INICIAL,
@@ -18,7 +19,8 @@ import {
   variablesDe,
   type EstadoProbador,
 } from '@/estilo/retrato/probador';
-import { retratoSvg } from '@/estilo/retrato/retrato';
+import { CUELLOS, retratoSvg } from '@/estilo/retrato/retrato';
+import { TIPOS_GAFAS, TIPOS_PENDIENTE } from '@/estilo/figurin/prendas';
 import { FORMAS_CARA } from '@/estilo/test-cara';
 import { textosEstilo } from '@/estilo/textos';
 import { SUBTONOS, TONOS_PIEL } from '@/estilo/tonos-piel';
@@ -52,6 +54,9 @@ const base = paletaInicial
   : ESTADO_INICIAL;
 const estado: EstadoProbador = paletaInicial ? conPaleta(base, paletaInicial) : base;
 const comparar = modo === 'color';
+const opcionesCuello = CUELLOS;
+const opcionesPendientes = ['ninguno', ...TIPOS_PENDIENTE] as const;
+const opcionesGafas = ['ninguna', ...TIPOS_GAFAS] as const;
 const { a, b } = variablesDe(estado);
 const soloTela = (c: typeof b) =>
   `--tela-luz: ${c['--tela-luz']}; --tela: ${c['--tela']}; --tela-sombra: ${c['--tela-sombra']}`;
@@ -64,6 +69,7 @@ const svg = (sufijo: string) =>
     corte: estado.corte,
     id: `${id}-${sufijo}`,
     titulo: tp.retrato,
+    ...complementos(estado),
   });
 const nombreHex = (hex: string) =>
   PALETAS.flatMap((p) => [...p.colores, ...p.neutros, ...p.evitar]).find((c) => c.hex === hex)
@@ -140,6 +146,12 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
           <span data-pausa-texto>{tp.pausar}</span>
         </button>
       </div>
+      <p class="llevar-fila">
+        <button type="button" class="pausa" data-llevar hidden>
+          {tp.llevar}
+        </button>
+        <span data-llevado aria-live="polite"></span>
+      </p>
     </div>
 
     <div class="mandos" data-mandos>
@@ -309,6 +321,63 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
             ))}
           </div>
         </fieldset>
+        <div class="complementos">
+          <button type="button" class="favorecen" data-favorecen>
+            {tp.favorecen}
+          </button>
+          <p class="nota-mandos">{tp.favorecenPista}</p>
+          <fieldset>
+            <legend>{tp.cuello}</legend>
+            <div class="fila">
+              {opcionesCuello.map((c) => (
+                <label class="pastilla">
+                  <input
+                    type="radio"
+                    name={`${id}-cuello`}
+                    data-campo="cuello"
+                    value={c}
+                    checked={c === estado.cuello}
+                  />
+                  <span>{tp.nombresCuello[c]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{tp.pendientes}</legend>
+            <div class="fila">
+              {opcionesPendientes.map((c) => (
+                <label class="pastilla">
+                  <input
+                    type="radio"
+                    name={`${id}-pendientes`}
+                    data-campo="pendientes"
+                    value={c}
+                    checked={c === estado.pendientes}
+                  />
+                  <span>{tp.nombresPendientes[c]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{tp.gafas}</legend>
+            <div class="fila">
+              {opcionesGafas.map((c) => (
+                <label class="pastilla">
+                  <input
+                    type="radio"
+                    name={`${id}-gafas`}
+                    data-campo="gafas"
+                    value={c}
+                    checked={c === estado.gafas}
+                  />
+                  <span>{tp.nombresGafas[c]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </div>
 
       <div
@@ -403,21 +472,29 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
   import { fichaGuardada } from '@/estilo/cliente/ficha';
   import { esSubtipo } from '@/estilo/paletas';
   import { esCorte } from '@/estilo/pelo';
+  import { guardarEnFicha } from '@/estilo/cliente/ficha';
   import {
     aplicarFicha,
+    complementos,
     conPaleta,
     describir,
+    esCuello,
+    esOpcionGafas,
+    esOpcionPendientes,
+    favorecedores,
     nombreDe,
     RECORRIDO,
     variablesDe,
     type EstadoProbador,
   } from '@/estilo/retrato/probador';
+  import { paleta } from '@/estilo/paletas';
   import { retratoSvg } from '@/estilo/retrato/retrato';
   import { esFormaCara } from '@/estilo/test-cara';
   import { textosEstilo } from '@/estilo/textos';
   import { SUBTONOS, type Subtono } from '@/estilo/tonos-piel';
 
-  const tp = textosEstilo('es').probador;
+  const te = textosEstilo('es');
+  const tp = te.probador;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const PASO_MS = 4200;
   const FUNDIDO_MS = 650;
@@ -449,6 +526,7 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
           corte: e.corte,
           id: `${id}-${k}${n}`,
           titulo: tp.retrato,
+          ...complementos(e),
         });
         return d;
       };
@@ -488,6 +566,9 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
         corte: e.corte,
         forma: e.forma,
         paleta: e.paleta,
+        cuello: e.cuello,
+        pendientes: e.pendientes,
+        gafas: e.gafas,
       };
       for (const [campo, valor] of Object.entries(valores)) {
         for (const i of campos(campo)) i.checked = i.value === valor;
@@ -501,8 +582,35 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
       }
     };
 
+    // «Llevar a mi ficha»: solo cuando la lectora ha tocado el retrato y no coincide con su ficha.
+    let tocado = false;
+    const llevar = raiz.querySelector<HTMLButtonElement>('[data-llevar]');
+    const llevado = raiz.querySelector<HTMLElement>('[data-llevado]');
+    const actualizarLlevar = () => {
+      const f = fichaGuardada();
+      const igual = f?.subtipo === estado.paleta && f?.forma === estado.forma;
+      if (llevar) llevar.hidden = !tocado || igual;
+    };
+    const tocar = () => {
+      tocado = true;
+      if (llevado) llevado.textContent = '';
+    };
+    mandos.addEventListener('change', tocar);
+    llevar?.addEventListener('click', () => {
+      if (!guardarEnFicha({ subtipo: estado.paleta, forma: estado.forma })) return;
+      if (llevado) {
+        llevado.textContent = tp.llevado(
+          paleta(estado.paleta).nombre,
+          te.cara.nombres[estado.forma],
+        );
+      }
+      actualizarLlevar();
+    });
+
     const aplicar = (nuevo: EstadoProbador, { anunciar = true } = {}) => {
-      const cambiaForma = nuevo.forma !== estado.forma || nuevo.corte !== estado.corte;
+      const cambiaForma = (['forma', 'corte', 'cuello', 'pendientes', 'gafas'] as const).some(
+        (k) => nuevo[k] !== estado[k],
+      );
       if (cambiaForma) {
         // Los juegos anteriores (incluido alguno que aún estuviera entrando) se quedan debajo
         // y se retiran cuando el nuevo ya es opaco.
@@ -526,6 +634,7 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
       pintar(nuevo);
       sincronizar(nuevo);
       if (anunciar) pie.textContent = describir(nuevo);
+      actualizarLlevar();
     };
 
     // Pestañas: clic o flechas.
@@ -576,6 +685,12 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
           return esFormaCara(v) && aplicar({ ...estado, forma: v });
         case 'paleta':
           return esSubtipo(v) && aplicar(conPaleta(estado, v));
+        case 'cuello':
+          return esCuello(v) && aplicar({ ...estado, cuello: v });
+        case 'pendientes':
+          return esOpcionPendientes(v) && aplicar({ ...estado, pendientes: v });
+        case 'gafas':
+          return esOpcionGafas(v) && aplicar({ ...estado, gafas: v });
         case 'tela':
           return aplicar(
             lado === 'b' && comparar ? { ...estado, telaB: v } : { ...estado, tela: v },
@@ -590,10 +705,17 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
       }
     });
 
+    raiz.querySelector<HTMLButtonElement>('[data-favorecen]')?.addEventListener('click', () => {
+      tocar();
+      raiz.dispatchEvent(new Event('pcm:tocado'));
+      aplicar(favorecedores(estado));
+    });
+
     // La flor de las estaciones (u otra herramienta) puede vestir el retrato con una paleta.
     document.addEventListener('pcm:paleta', (ev) => {
       const v = ev instanceof CustomEvent ? ev.detail : undefined;
       if (esSubtipo(v)) {
+        tocar();
         raiz.dispatchEvent(new Event('pcm:tocado'));
         aplicar(conPaleta(estado, v));
       }
@@ -782,6 +904,44 @@ const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((
   }
   .pausa:hover {
     border-color: var(--color-indigo);
+  }
+  .llevar-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .llevar-fila:has([data-llevar][hidden]):has([data-llevado]:empty) {
+    display: none;
+  }
+  .complementos {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .favorecen {
+    justify-self: start;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .favorecen:hover {
+    background: var(--color-ciruela);
+  }
+  .favorecen:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .nota-mandos {
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
   }
 
   .mandos {

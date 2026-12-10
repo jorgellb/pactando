@@ -2,13 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hexValido } from '../color.ts';
 import { paleta } from '../paletas.ts';
+import { FORMAS_CARA } from '../test-cara.ts';
+import { textosEstilo } from '../textos.ts';
 import { TONOS_PIEL } from '../tonos-piel.ts';
 import { VARIABLES_RETRATO } from './colores.ts';
 import {
   aplicarFicha,
+  complementos,
   conPaleta,
   describir,
+  esCuello,
+  esOpcionGafas,
+  esOpcionPendientes,
   ESTADO_INICIAL,
+  favorecedores,
   OJOS,
   PELOS,
   RECORRIDO,
@@ -72,4 +79,61 @@ test('la descripción nombra piel, subtono y tela', () => {
   assert.ok(tono && t.includes(tono.nombre), t);
   assert.match(t, /subtono/);
   assert.ok(t.includes(paleta(ESTADO_INICIAL.paleta).nombre), t);
+});
+
+test('el retrato empieza con la tela drapeada, pendientes de lágrima y sin gafas', () => {
+  for (const e of [ESTADO_INICIAL, ...RECORRIDO]) {
+    assert.equal(e.cuello, 'drapeado');
+    assert.equal(e.pendientes, 'lagrima');
+    assert.equal(e.gafas, 'ninguna');
+  }
+});
+
+test('«los que favorecen» viste el escote, los pendientes y las gafas que la guía da a esa cara', () => {
+  const te = textosEstilo('es');
+  for (const forma of FORMAS_CARA) {
+    const e = favorecedores({ ...ESTADO_INICIAL, forma, gafas: 'ninguna' });
+    const d = te.recomendacionesCara[forma].dibujo;
+    assert.equal(e.cuello, d.escote, forma);
+    assert.equal(e.pendientes, d.pendientes, forma);
+    assert.equal(e.gafas, d.gafas, forma);
+    assert.equal(e.forma, forma);
+    assert.equal(e.tela, ESTADO_INICIAL.tela);
+  }
+});
+
+test('cambiar de paleta conserva los complementos', () => {
+  const e = conPaleta(
+    { ...ESTADO_INICIAL, cuello: 'alto', pendientes: 'aro', gafas: 'aviador' },
+    'invierno-frio',
+  );
+  assert.deepEqual([e.cuello, e.pendientes, e.gafas], ['alto', 'aro', 'aviador']);
+});
+
+test('los valores de los complementos se validan', () => {
+  assert.ok(esCuello('pico') && esCuello('alto'));
+  assert.ok(!esCuello('tortuga') && !esCuello(undefined));
+  assert.ok(esOpcionPendientes('ninguno') && esOpcionPendientes('aro'));
+  assert.ok(!esOpcionPendientes('pulsera'));
+  assert.ok(esOpcionGafas('ninguna') && esOpcionGafas('ojo-de-gato'));
+  assert.ok(!esOpcionGafas('monoculo'));
+});
+
+test('complementos traduce el estado a las opciones del retrato', () => {
+  assert.deepEqual(
+    complementos({ ...ESTADO_INICIAL, cuello: 'pico', pendientes: 'ninguno', gafas: 'ninguna' }),
+    {
+      cuello: 'pico',
+      pendientes: null,
+      gafas: null,
+    },
+  );
+  assert.deepEqual(
+    complementos({ ...ESTADO_INICIAL, cuello: 'alto', pendientes: 'aro', gafas: 'aviador' }),
+    {
+      cuello: 'alto',
+      pendientes: 'aro',
+      gafas: 'aviador',
+    },
+  );
 });

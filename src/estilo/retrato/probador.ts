@@ -3,12 +3,14 @@
 // dibujo, sin JavaScript) y el navegador (cada cambio).
 import type { Hex } from '../color.ts';
 import type { Ficha } from '../ficha.ts';
+import { TIPOS_GAFAS, TIPOS_PENDIENTE, type Gafas, type Pendiente } from '../figurin/prendas.ts';
 import { paleta, type Metal, type SubtipoId } from '../paletas.ts';
 import type { CorteId } from '../pelo.ts';
 import type { FormaCara } from '../test-cara.ts';
 import { textosEstilo } from '../textos.ts';
 import { TONOS_PIEL, tonoConSubtono, type Subtono } from '../tonos-piel.ts';
 import { coloresRetrato, type VariableRetrato } from './colores.ts';
+import { CUELLOS, type Cuello } from './retrato.ts';
 
 export type EstadoProbador = {
   tono: string;
@@ -22,7 +24,16 @@ export type EstadoProbador = {
   tela: Hex;
   telaB: Hex;
   metal: Metal;
+  cuello: Cuello;
+  pendientes: Pendiente | 'ninguno';
+  gafas: Gafas | 'ninguna';
 };
+
+export const esCuello = (x: unknown): x is Cuello => (CUELLOS as readonly unknown[]).includes(x);
+export const esOpcionPendientes = (x: unknown): x is EstadoProbador['pendientes'] =>
+  x === 'ninguno' || (TIPOS_PENDIENTE as readonly unknown[]).includes(x);
+export const esOpcionGafas = (x: unknown): x is EstadoProbador['gafas'] =>
+  x === 'ninguna' || (TIPOS_GAFAS as readonly unknown[]).includes(x);
 
 type Muestra = { nombre: string; hex: Hex };
 
@@ -59,12 +70,17 @@ const colorN = (id: SubtipoId, k: number): Hex => {
 const lejos = (id: SubtipoId): Hex => paleta(id).evitar[0]?.hex ?? '#808080';
 const metal = (id: SubtipoId): Metal => paleta(id).metales[0] ?? 'oro';
 
-type Base = Omit<EstadoProbador, 'tela' | 'telaB' | 'metal'> & { color: number };
+type Base = Omit<EstadoProbador, 'tela' | 'telaB' | 'metal' | 'cuello' | 'pendientes' | 'gafas'> & {
+  color: number;
+};
 const montar = ({ color, ...e }: Base): EstadoProbador => ({
   ...e,
   tela: colorN(e.paleta, color),
   telaB: lejos(e.paleta),
   metal: metal(e.paleta),
+  cuello: 'drapeado',
+  pendientes: 'lagrima',
+  gafas: 'ninguna',
 });
 
 /**
@@ -177,6 +193,19 @@ export const conPaleta = (e: EstadoProbador, id: SubtipoId): EstadoProbador => (
   telaB: lejos(id),
   metal: metal(id),
 });
+
+/** Opciones de retratoSvg que salen del estado: cuello, pendientes y gafas (o ninguno). */
+export const complementos = (e: EstadoProbador) => ({
+  cuello: e.cuello,
+  pendientes: e.pendientes === 'ninguno' ? null : e.pendientes,
+  gafas: e.gafas === 'ninguna' ? null : e.gafas,
+});
+
+/** El escote, los pendientes y las gafas que la guía de forma de cara recomienda a esa cara. */
+export const favorecedores = (e: EstadoProbador): EstadoProbador => {
+  const d = textosEstilo('es').recomendacionesCara[e.forma].dibujo;
+  return { ...e, cuello: d.escote, pendientes: d.pendientes, gafas: d.gafas };
+};
 
 /** Lo guardado en la ficha manda: su paleta y su forma de cara. */
 export const aplicarFicha = (e: EstadoProbador, f: Partial<Ficha>): EstadoProbador => {

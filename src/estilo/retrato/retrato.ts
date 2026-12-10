@@ -5,13 +5,29 @@
 // piel, pelo o tela, y cambiar de color no obliga a redibujar.
 import { alturaDe, contornoCara, escapar, r1, semiancho, TINTA } from '../figurin/cabeza.ts';
 import { peinadoCapas } from '../figurin/peinados.ts';
-import { orejasDe } from '../figurin/prendas.ts';
+import {
+  gafasSvg,
+  orejasDe,
+  pendienteSvg,
+  type Gafas,
+  type Pendiente,
+} from '../figurin/prendas.ts';
 import type { CorteId } from '../pelo.ts';
 import type { FormaCara } from '../test-cara.ts';
+
+/** Escote de la tela: los cinco de la guía y un cuello alto. */
+export const CUELLOS = ['drapeado', 'redondo', 'pico', 'barco', 'cuadrado', 'alto'] as const;
+export type Cuello = (typeof CUELLOS)[number];
 
 export type OpcionesRetrato = {
   forma: FormaCara;
   corte: CorteId;
+  /** Por defecto, la tela drapeada. */
+  cuello?: Cuello;
+  /** Por defecto, de lágrima; null, sin pendientes. Solo se ven si el corte deja ver las orejas. */
+  pendientes?: Pendiente | null;
+  /** Por defecto, sin gafas. */
+  gafas?: Gafas | null;
   /** Prefijo de los identificadores internos: único por retrato en la página. */
   id: string;
   titulo: string;
@@ -280,14 +296,26 @@ const pelo = (
   return conDegradado.replace(/<\/g>$/, `${hebras}${brillos}</g>`);
 };
 
-/** Pendientes de lágrima que se mecen; solo si el corte deja ver las orejas. */
-const pendientes = (id: string, forma: FormaCara) => {
+/**
+ * Pendientes: los de lágrima se mecen; los demás son los del figurín, pintados con el metal del
+ * retrato. Solo se dibujan si el corte deja ver las orejas.
+ */
+const pendientes = (id: string, forma: FormaCara, tipo: Pendiente) => {
   const o = orejasDe(forma);
   const y = o.y + 7.5;
   const uno = (x: number, k: number) =>
     `<g class="r-pendiente" style="transform-origin: ${n(x)}px ${n(y)}px; --retraso: ${k * -0.7}s"><circle cx="${n(x)}" cy="${n(y)}" r="1.6" fill="url(#${id}-metal)"/><path d="M${n(x)} ${n(y + 1.5)}V${n(y + 7)}" stroke="url(#${id}-metal)" stroke-width=".7"/><path d="M${n(x)} ${n(y + 7)}C${n(x + 3)} ${n(y + 11)} ${n(x + 3)} ${n(y + 15)} ${n(x)} ${n(y + 15)}C${n(x - 3)} ${n(y + 15)} ${n(x - 3)} ${n(y + 11)} ${n(x)} ${n(y + 7)}Z" fill="url(#${id}-metal)" ${estilo({ stroke: v('--metal-sombra'), 'stroke-width': 0.4 })}/></g>`;
-  return `<g data-capa="pendientes">${uno(o.izquierda, 0)}${uno(o.derecha, 1)}</g>`;
+  const dibujo =
+    tipo === 'lagrima'
+      ? `${uno(o.izquierda, 0)}${uno(o.derecha, 1)}`
+      : pendienteSvg(tipo, forma)
+          .replaceAll('style="fill: var(--metal, #e2a019)"', `fill="url(#${id}-metal)"`)
+          .replaceAll(`stroke="${TINTA}"`, estilo({ stroke: v('--metal-sombra') }));
+  return `<g data-capa="pendientes" data-tipo="${tipo}">${dibujo}</g>`;
 };
+
+const gafas = (forma: FormaCara, tipo: Gafas) =>
+  `<g data-capa="gafas" data-tipo="${tipo}">${gafasSvg(tipo, forma)}</g>`;
 
 /** Punto de una curva cúbica. */
 const cubica = (a: P, b: P, c: P, d: P, t: number): P => {
@@ -298,17 +326,72 @@ const cubica = (a: P, b: P, c: P, d: P, t: number): P => {
   ];
 };
 
-/** La tela sobre los hombros: pliegues, trama de lino y un ribete de ganchillo en el escote. */
-const tela = (id: string) => {
-  const iz: P = [CX - 64, 178];
-  const de: P = [CX + 64, 178];
-  const fondo: P = [CX, 206];
-  const tramos: [P, P, P, P][] = [
-    [iz, [CX - 42, 200], [CX - 18, 206], fondo],
-    [fondo, [CX + 18, 206], [CX + 42, 200], de],
+type Tramo = [P, P, P, P];
+const recta = (a: P, b: P): Tramo => [
+  a,
+  [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3],
+  [a[0] + ((b[0] - a[0]) * 2) / 3, a[1] + ((b[1] - a[1]) * 2) / 3],
+  b,
+];
+/** Curva simétrica en U de (CX - ancho, arriba) a (CX + ancho, arriba) pasando por (CX, fondo). */
+const enU = (ancho: number, arriba: number, fondo: number, abre = 0.66, plano = 0.28): Tramo[] => {
+  const iz: P = [CX - ancho, arriba];
+  const de: P = [CX + ancho, arriba];
+  const f: P = [CX, fondo];
+  const bajo = arriba + (fondo - arriba) * 0.8;
+  return [
+    [iz, [CX - ancho * abre, bajo], [CX - ancho * plano, fondo], f],
+    [f, [CX + ancho * plano, fondo], [CX + ancho * abre, bajo], de],
   ];
-  const escote = `M${iz[0]} ${iz[1]}C${CX - 42} 200 ${CX - 18} 206 ${fondo[0]} ${fondo[1]}C${CX + 18} 206 ${CX + 42} 200 ${de[0]} ${de[1]}`;
-  const contorno = `${escote}C${CX + 88} 171 ${CX + 110} 180 ${CX + 124} 197L${CX + 134} ${BASE + 2}L${CX - 134} ${BASE + 2}L${CX - 124} 197C${CX - 110} 180 ${CX - 88} 171 ${iz[0]} ${iz[1]}Z`;
+};
+
+/** Borde del escote de cada cuello, de izquierda a derecha, en curvas cúbicas. */
+const ESCOTE: Record<Cuello, Tramo[]> = {
+  drapeado: [
+    [
+      [CX - 64, 178],
+      [CX - 42, 200],
+      [CX - 18, 206],
+      [CX, 206],
+    ],
+    [
+      [CX, 206],
+      [CX + 18, 206],
+      [CX + 42, 200],
+      [CX + 64, 178],
+    ],
+  ],
+  redondo: enU(38, 172, 192),
+  pico: [recta([CX - 40, 172], [CX, 214]), recta([CX, 214], [CX + 40, 172])],
+  barco: enU(74, 180, 188, 0.7, 0.35),
+  cuadrado: [
+    recta([CX - 40, 172], [CX - 38, 198]),
+    recta([CX - 38, 198], [CX + 38, 198]),
+    recta([CX + 38, 198], [CX + 40, 172]),
+  ],
+  alto: enU(19, 146, 149, 0.7, 0.3),
+};
+
+/**
+ * La tela sobre los hombros: pliegues, trama de lino y, según el cuello, un ribete de ganchillo
+ * en el escote o los canalés de un cuello alto.
+ */
+const tela = (id: string, cuello: Cuello) => {
+  const tramos = ESCOTE[cuello];
+  const iz = tramos[0]?.[0] ?? [CX - 64, 178];
+  const de = tramos.at(-1)?.[3] ?? [CX + 64, 178];
+  const escote = `M${n(iz[0])} ${n(iz[1])}${tramos.map(([, b, c, d]) => `C${n(b[0])} ${n(b[1])} ${n(c[0])} ${n(c[1])} ${n(d[0])} ${n(d[1])}`).join('')}`;
+  // Del escote a los hombros: el cuello alto baja pegado al cuello antes de abrirse.
+  const alHombro =
+    cuello === 'alto'
+      ? (s: number) =>
+          `C${CX + s * 20} 160 ${CX + s * 42} 170 ${CX + s * 78} 180C${CX + s * 100} 186 ${CX + s * 112} 190 ${CX + s * 124} 197`
+      : (s: number) => `C${CX + s * 88} 171 ${CX + s * 110} 180 ${CX + s * 124} 197`;
+  const desdeHombroIz =
+    cuello === 'alto'
+      ? `C${CX - 112} 190 ${CX - 100} 186 ${CX - 78} 180C${CX - 42} 170 ${CX - 20} 160 ${n(iz[0])} ${n(iz[1])}`
+      : `C${CX - 110} 180 ${CX - 88} 171 ${n(iz[0])} ${n(iz[1])}`;
+  const contorno = `${escote}${alHombro(1)}L${CX + 134} ${BASE + 2}L${CX - 134} ${BASE + 2}L${CX - 124} 197${desdeHombroIz}Z`;
   const pliegue = (x: number, y: number, abre: number, ancho: number) =>
     `M${x} ${y}C${n(x + abre * 0.2)} ${n(y + 30)} ${n(x + abre * 0.6)} ${n(y + 60)} ${n(x + abre)} ${BASE + 2}L${n(x + abre + ancho)} ${BASE + 2}C${n(x + abre * 0.6 + ancho * 0.6)} ${n(y + 58)} ${n(x + abre * 0.2 + ancho * 0.3)} ${n(y + 28)} ${n(x + ancho * 0.15)} ${y}Z`;
   const sombras = [
@@ -325,9 +408,10 @@ const tela = (id: string) => {
     pliegue(CX + 52, 194, 30, 8),
   ].join('');
   // Ribete: medias lunas a lo largo del escote, abombadas hacia la cara.
+  const ultimo = tramos.length - 1;
   const puntos = tramos.flatMap(([a, b, c, d], k) =>
     Array.from({ length: 12 }, (_, i) => cubica(a, b, c, d, (i + (k ? 1 : 0)) / 12)).concat(
-      k ? [d] : [],
+      k === ultimo && k > 0 ? [d] : [],
     ),
   );
   const ondas = puntos
@@ -338,19 +422,34 @@ const tela = (id: string) => {
       return `M${n(q[0])} ${n(q[1])}A${n(r)} ${n(r)} 0 0 1 ${n(p[0])} ${n(p[1])}`;
     })
     .join('');
+  // Cuello alto: canalés verticales sobre el cuello en vez de ribete.
+  const canales = Array.from({ length: 7 }, (_, i) => {
+    const x = CX - 15 + i * 5;
+    return `M${x} 150L${n(x + (x - CX) * 0.12)} 166`;
+  }).join('');
+  const borde = cuello === 'alto' ? canales : ondas;
   const hombro = `M${CX - 120} 200C${CX - 104} 184 ${CX - 86} 178 ${CX - 70} 180M${CX + 120} 200C${CX + 104} 184 ${CX + 86} 178 ${CX + 70} 180`;
-  return `<g data-capa="tela" class="r-tela">
+  return `<g data-capa="tela" data-cuello="${cuello}" class="r-tela">
 <path d="${contorno}" fill="url(#${id}-tela)" ${estilo({ stroke: v('--tela-sombra'), 'stroke-width': 0.8 })}/>
 <path d="${sombras}" ${estilo({ fill: v('--tela-sombra'), opacity: 0.55 })}/>
 <path d="${luces}" ${estilo({ fill: v('--tela-luz'), opacity: 0.45 })}/>
 <path d="${contorno}" fill="url(#${id}-tejido)"/>
 <path d="${hombro}" fill="none" ${estilo({ stroke: v('--tela-luz'), 'stroke-width': 3, opacity: 0.5, 'stroke-linecap': 'round' })}/>
-<path d="${ondas}" fill="none" ${estilo({ stroke: v('--tela-luz'), 'stroke-width': 1.2 })}/>
+<path d="${borde}" fill="none" ${estilo({ stroke: v('--tela-luz'), 'stroke-width': 1.2 })}/>
 <path d="${escote}" fill="none" ${estilo({ stroke: v('--tela-sombra'), 'stroke-width': 0.9 })}/>
 </g>`;
 };
 
-export const retratoSvg = ({ forma, corte, id, titulo, clase }: OpcionesRetrato): string => {
+export const retratoSvg = ({
+  forma,
+  corte,
+  id,
+  titulo,
+  clase,
+  cuello = 'drapeado',
+  pendientes: tipoPendientes = 'lagrima',
+  gafas: tipoGafas = null,
+}: OpcionesRetrato): string => {
   const capas = peinadoCapas(corte, forma);
   const o = orejasDe(forma);
   const orejas = capas.orejas
@@ -374,9 +473,10 @@ ${collar(id)}
 ${modelado(id, forma)}
 <g clip-path="url(#${id}-barbilla)"><ellipse cx="${CX}" cy="${n(alturaDe(forma, 1) + 6)}" rx="34" ry="18" fill="url(#${id}-reflejo)"/></g></g>
 ${rasgos(id, forma)}
+${tipoGafas ? gafas(forma, tipoGafas) : ''}
 <g data-capa="pelo-delante">${pelo(id, capas.delante, forma, 'delante', RIZADOS.has(corte))}</g>
-${capas.orejas ? pendientes(id, forma) : ''}
-${tela(id)}
+${capas.orejas && tipoPendientes ? pendientes(id, forma, tipoPendientes) : ''}
+${tela(id, cuello)}
 <g data-capa="cristal" class="r-cristal"><path d="M-40 -100L-10 -100L-130 ${BASE}L-160 ${BASE}Z" fill="#fff" opacity=".1"/><path d="M-2 -100L4 -100L-116 ${BASE}L-122 ${BASE}Z" fill="#fff" opacity=".14"/></g>
 </g>
 </svg>`;

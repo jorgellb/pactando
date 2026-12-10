@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { contornoCara } from '../figurin/cabeza.ts';
+import { TIPOS_GAFAS, TIPOS_PENDIENTE } from '../figurin/prendas.ts';
 import { CORTE_IDS } from '../pelo.ts';
 import { FORMAS_CARA } from '../test-cara.ts';
-import { retratoSvg } from './retrato.ts';
+import { CUELLOS, retratoSvg } from './retrato.ts';
 
 test('cada forma de cara con cada corte da un retrato sin valores rotos', () => {
   for (const forma of FORMAS_CARA) {
@@ -53,4 +54,50 @@ test('el moño deja ver las orejas y los pendientes; una melena los tapa', () =>
   assert.match(mono, /data-capa="pendientes"/);
   assert.doesNotMatch(melena, /data-capa="pendientes"/);
   for (const s of [mono, melena]) assert.match(s, /data-capa="collar"/);
+});
+
+test('cada cuello dibuja un escote distinto y deja el retrato sano', () => {
+  const telas = new Set<string>();
+  for (const cuello of CUELLOS) {
+    const s = retratoSvg({ forma: 'ovalada', corte: 'mono-alto', id: 'r', titulo: 'x', cuello });
+    assert.doesNotMatch(s, /NaN|undefined|Infinity/, cuello);
+    assert.match(s, new RegExp(`data-cuello="${cuello}"`));
+    telas.add(s.slice(s.indexOf('data-capa="tela"')));
+  }
+  assert.equal(telas.size, CUELLOS.length);
+  // Sin elegir, la tela drapeada de siempre.
+  assert.match(
+    retratoSvg({ forma: 'ovalada', corte: 'pixie', id: 'r', titulo: 'x' }),
+    /data-cuello="drapeado"/,
+  );
+});
+
+test('pendientes y gafas a elección, con referencias que existen', () => {
+  for (const pendientes of TIPOS_PENDIENTE) {
+    for (const gafas of TIPOS_GAFAS) {
+      const s = retratoSvg({
+        forma: 'corazon',
+        corte: 'mono-alto',
+        id: 'p',
+        titulo: 'x',
+        pendientes,
+        gafas,
+      });
+      assert.doesNotMatch(s, /NaN|undefined|Infinity/);
+      assert.match(s, new RegExp(`data-capa="pendientes" data-tipo="${pendientes}"`));
+      assert.match(s, new RegExp(`data-capa="gafas" data-tipo="${gafas}"`));
+      assert.doesNotMatch(s, /var\(--metal, /, 'el metal usa el degradado del retrato');
+      const ids = [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] ?? '');
+      for (const [, ref] of s.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref ?? ''), ref);
+    }
+  }
+  const sin = retratoSvg({
+    forma: 'corazon',
+    corte: 'mono-alto',
+    id: 'p',
+    titulo: 'x',
+    pendientes: null,
+  });
+  assert.doesNotMatch(sin, /data-capa="pendientes"/);
+  assert.doesNotMatch(sin, /data-capa="gafas"/);
 });
