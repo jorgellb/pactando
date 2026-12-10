@@ -1,0 +1,18 @@
+---
+import PruebaFoto from '@/components/estilo/PruebaFoto.astro';
+import { herramienta, herramientaUrl } from '@/lib/estilo';
+import PaginaEstilo from '@/vistas/PaginaEstilo.astro';
+
+const h = herramienta('prueba-con-tu-foto');
+---
+
+<PaginaEstilo
+  path={herramientaUrl(h.slug)}
+  title={h.titulo}
+  h1={'La prueba de la tela <span class="italica-wonk text-ciruela">con tu foto</span>'}
+  description={h.descripcion}
+  eyebrow="Para probarte colores"
+  lede="Es la prueba de las telas bajo la barbilla, pero con una foto tuya: elige dos colores de cualquier paleta y mira con cuál se te ve mejor la cara. La foto no sale de tu dispositivo."
+>
+  <PruebaFoto id="prueba-foto" />
+</PaginaEstilo>

@@ -268,6 +268,41 @@ const es = {
     textoCompartir: 'Mi carta de estilo, de Pactando con la Moda',
     error: 'No se ha podido crear la imagen en este navegador. Prueba a imprimirla.',
   },
+  fotoTela: {
+    elegir: 'Elegir una foto',
+    otra: 'Cambiar de foto',
+    quitar: 'Quitar la foto',
+    privacidad:
+      'La foto se queda en tu dispositivo: no se sube a ningún sitio ni se guarda. Al cerrar o recargar la página, desaparece.',
+    vacio:
+      'Elige una foto tuya de frente, con la cara y el cuello a la vista. Puedes hacerla ahora con la cámara.',
+    noImagen:
+      'Ese archivo no es una imagen que el navegador pueda abrir. Prueba con una foto JPG o PNG.',
+    izquierda: 'Tela de la izquierda',
+    derecha: 'Tela de la derecha',
+    paleta: 'Paleta',
+    color: 'Color',
+    deFicha: 'de tu ficha',
+    unaSola: 'Una sola tela',
+    capucha: 'Tapar el pelo con una capucha gris',
+    colocar: 'Colocar la tela',
+    colocarPista:
+      'Arrastra sobre la foto para llevar la tela bajo tu barbilla, o usa estos controles.',
+    horizontal: 'A los lados',
+    altura: 'Altura (barbilla)',
+    anchura: 'Ancho de hombros',
+    separacion: 'Separación entre telas',
+    consejosTitulo: 'Cómo sacarle partido',
+    consejos: [
+      'Luz de día, de frente y cerca de una ventana. Sin flash ni bombillas amarillas.',
+      'Sin maquillaje o con muy poco, y el pelo recogido (o pon la capucha gris).',
+      'Mira tu cara, no la tela: ¿la piel se ve más uniforme y las ojeras más suaves, o la tela se ve antes que tú?',
+      'Compara siempre de dos en dos y cambia de lado las telas: el ojo se acostumbra al primer color.',
+      'La cámara y la pantalla cambian los colores. Tómalo como una pista, no como un diagnóstico.',
+    ],
+    estado: (a: string, b: string | null) =>
+      b ? `A la izquierda, ${a}; a la derecha, ${b}.` : `Tela: ${a}.`,
+  },
   test: {
     titulo: 'Test: ¿cuál es tu paleta?',
     intro:

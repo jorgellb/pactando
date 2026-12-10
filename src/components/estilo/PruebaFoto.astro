@@ -1,0 +1,708 @@
+---
+// «La prueba de la tela con tu foto»: la lectora elige una foto suya, que se muestra desde una
+// URL local del navegador (nunca se sube ni se guarda), y encima se pinta en SVG una tela de un
+// color de cualquier paleta bajo la barbilla, partida en dos para comparar dos colores.
+import { AJUSTE_INICIAL, capuchaPath, telaPath } from '@/estilo/tela-foto';
+import { PALETAS } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+import { HUB_ESTILO } from '@/lib/estilo';
+
+type Props = { id: string };
+const { id } = Astro.props;
+const te = textosEstilo('es');
+const tf = te.fotoTela;
+const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((e) => ({
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e),
+}));
+const lados = [
+  { lado: 'a', titulo: tf.izquierda },
+  { lado: 'b', titulo: tf.derecha },
+] as const;
+// Ilustración del estado vacío, con la misma geometría que la tela de verdad.
+const W = 300;
+const H = 340;
+const demo = { ...AJUSTE_INICIAL, y: 0.6 };
+---
+
+<section id={id} class="tela-foto not-prose" data-tela-foto data-base={`${HUB_ESTILO}paletas/`}>
+  <noscript>
+    <p>{te.sinJs}</p>
+  </noscript>
+  <div class="escenario">
+    <div class="marco">
+      <div class="vacio" data-vacio>
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <path
+            d={capuchaPath(demo, W, H)}
+            fill-rule="evenodd"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-dasharray="6 7"
+            opacity=".35"
+          ></path>
+          <path d={telaPath(demo, W, H)} fill="currentColor" opacity=".14"></path>
+        </svg>
+        <p>{tf.vacio}</p>
+        <label class="boton principal" for={`${id}-archivo`}>
+          {tf.elegir}
+        </label>
+      </div>
+      <div class="foto" data-foto hidden>
+        <img data-img alt="" />
+        <svg data-capa aria-hidden="true"></svg>
+        <span class="etiqueta izq" data-etiqueta="a"></span>
+        <span class="etiqueta der" data-etiqueta="b"></span>
+        <button type="button" class="asa asa-tela" data-asa="tela" aria-label={tf.colocar}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path>
+          </svg>
+        </button>
+        <button type="button" class="asa asa-corte" data-asa="corte" aria-label={tf.separacion}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <input id={`${id}-archivo`} class="sr-only" type="file" accept="image/*" data-archivo />
+    <p class="privacidad">{tf.privacidad}</p>
+    <p class="estado" data-estado aria-live="polite"></p>
+    <p class="error" data-error role="alert" hidden>
+      {tf.noImagen}
+    </p>
+  </div>
+
+  <div class="mandos" data-mandos>
+    {lados.map(({ lado, titulo }) => (
+      <fieldset class="lado" data-lado={lado}>
+        <legend>{titulo}</legend>
+        <label>
+          <span class="mini">{tf.paleta}</span>
+          <select data-paleta={lado}>
+            {estaciones.map((e) => (
+              <optgroup label={e.nombre}>
+                {e.paletas.map((p) => (
+                  <option value={p.id}>{p.nombre}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <span class="mini">{tf.color}</span>
+        <ul class="muestras" data-muestras={lado} />
+        <a class="enlace ver" data-ver={lado} href={`${HUB_ESTILO}paletas/`}>
+          {te.paginaPaleta.verPaleta} →
+        </a>
+      </fieldset>
+    ))}
+    <div class="opciones">
+      <label>
+        <input type="checkbox" data-una /> {tf.unaSola}
+      </label>
+      <label>
+        <input type="checkbox" data-capucha /> {tf.capucha}
+      </label>
+    </div>
+    <fieldset class="colocar" data-colocar hidden>
+      <legend>{tf.colocar}</legend>
+      <p class="pista">{tf.colocarPista}</p>
+      <label>
+        <span class="mini">{tf.anchura}</span>
+        <input type="range" min="20" max="160" step="1" data-ajuste="ancho" />
+      </label>
+      <label>
+        <span class="mini">{tf.altura}</span>
+        <input type="range" min="10" max="95" step="1" data-ajuste="y" />
+      </label>
+      <label>
+        <span class="mini">{tf.horizontal}</span>
+        <input type="range" min="0" max="100" step="1" data-ajuste="x" />
+      </label>
+      <label data-control-corte>
+        <span class="mini">{tf.separacion}</span>
+        <input type="range" min="5" max="95" step="1" data-corte />
+      </label>
+      <div class="acciones">
+        <label class="boton" for={`${id}-archivo`}>
+          {tf.otra}
+        </label>
+        <button type="button" class="boton" data-quitar>
+          {tf.quitar}
+        </button>
+      </div>
+    </fieldset>
+  </div>
+
+  <aside class="consejos">
+    <h3>{tf.consejosTitulo}</h3>
+    <ul>
+      {tf.consejos.map((c) => (
+        <li>{c}</li>
+      ))}
+    </ul>
+  </aside>
+</section>
+
+<script>
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
+  import { esSubtipo, paleta, type Color, type SubtipoId } from '@/estilo/paletas';
+  import { ORDEN_FLOR } from '@/estilo/retrato/flor';
+  import {
+    AJUSTE_INICIAL,
+    capuchaPath,
+    limitarAjuste,
+    plieguesPaths,
+    telaPath,
+    type Ajuste,
+  } from '@/estilo/tela-foto';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tf = textosEstilo('es').fotoTela;
+  const NS = 'http://www.w3.org/2000/svg';
+  type Lado = 'a' | 'b';
+
+  const nodo = (tag: string, attrs: Record<string, string | number>) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-tela-foto]')) {
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
+    const archivo = $<HTMLInputElement>('[data-archivo]');
+    const img = $<HTMLImageElement>('[data-img]');
+    const capa = $<SVGSVGElement>('[data-capa]');
+    const foto = $<HTMLElement>('[data-foto]');
+    const vacio = $<HTMLElement>('[data-vacio]');
+    const estado = $<HTMLElement>('[data-estado]');
+    const error = $<HTMLElement>('[data-error]');
+    if (!archivo || !img || !capa || !foto || !vacio || !estado || !error) continue;
+    const uid = raiz.id || 'tela-foto';
+    const base = raiz.dataset.base ?? '';
+
+    const propia = fichaGuardada()?.subtipo;
+    const inicialA: SubtipoId = propia ?? 'verano-suave';
+    const inicialB: SubtipoId =
+      ORDEN_FLOR[(ORDEN_FLOR.indexOf(inicialA) + 6) % ORDEN_FLOR.length] ?? 'otono-calido';
+    const primero = (id: SubtipoId): Color => paleta(id).colores[0] ?? { nombre: '', hex: '#888' };
+
+    const st = {
+      ajuste: { ...AJUSTE_INICIAL } as Ajuste,
+      corte: 0.5,
+      una: false,
+      capucha: false,
+      url: '',
+      ancho: 1000,
+      alto: 1000,
+      lados: {
+        a: { paleta: inicialA, color: primero(inicialA) },
+        b: { paleta: inicialB, color: primero(inicialB) },
+      } as Record<Lado, { paleta: SubtipoId; color: Color }>,
+    };
+
+    // ---- Muestras de color de cada lado -------------------------------------------------
+    const pintarMuestras = (lado: Lado) => {
+      const ul = $<HTMLUListElement>(`[data-muestras="${lado}"]`);
+      const sel = $<HTMLSelectElement>(`[data-paleta="${lado}"]`);
+      const ver = $<HTMLAnchorElement>(`[data-ver="${lado}"]`);
+      if (!ul || !sel) return;
+      const { paleta: id, color } = st.lados[lado];
+      sel.value = id;
+      if (ver) ver.href = `${base}${id}/`;
+      const p = paleta(id);
+      const grupos: Array<[Color[], boolean]> = [
+        [p.colores, false],
+        [p.neutros, false],
+        [p.evitar, true],
+      ];
+      ul.replaceChildren(
+        ...grupos.flatMap(([lista, lejos]) =>
+          lista.map((c) => {
+            const li = document.createElement('li');
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = lejos ? 'muestra lejos' : 'muestra';
+            b.style.setProperty('--c', c.hex);
+            b.title = c.nombre;
+            b.setAttribute('aria-label', c.nombre);
+            b.setAttribute('aria-pressed', String(c.hex === color.hex));
+            b.addEventListener('click', () => {
+              st.lados[lado].color = c;
+              pintarMuestras(lado);
+              pintar();
+            });
+            li.append(b);
+            return li;
+          }),
+        ),
+      );
+    };
+
+    // ---- La capa SVG sobre la foto ------------------------------------------------------
+    const pintar = () => {
+      const { ancho: w, alto: h, ajuste: a } = st;
+      const corteX = st.una ? w : st.corte * w;
+      const grosor = Math.max(w, h) * 0.004;
+      capa.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      capa.setAttribute('preserveAspectRatio', 'none');
+      const defs = nodo('defs', {});
+      const clip = (cid: string, x: number, ancho: number) => {
+        const c = nodo('clipPath', { id: cid });
+        c.append(nodo('rect', { x, y: 0, width: Math.max(0, ancho), height: h }));
+        return c;
+      };
+      const grad = nodo('linearGradient', { id: `${uid}-luz`, x1: 0, y1: 0, x2: 0, y2: 1 });
+      grad.append(
+        nodo('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0.12 }),
+        nodo('stop', { offset: 0.5, 'stop-color': '#000', 'stop-opacity': 0 }),
+        nodo('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': 0.22 }),
+      );
+      defs.append(clip(`${uid}-izq`, 0, corteX), clip(`${uid}-der`, corteX, w - corteX), grad);
+      const d = telaPath(a, w, h);
+      const hijos: Element[] = [defs];
+      if (st.capucha) {
+        hijos.push(
+          nodo('path', { d: capuchaPath(a, w, h), fill: '#8f8a85', 'fill-rule': 'evenodd' }),
+        );
+      }
+      hijos.push(nodo('path', { d, fill: st.lados.a.color.hex, 'clip-path': `url(#${uid}-izq)` }));
+      if (!st.una) {
+        hijos.push(
+          nodo('path', { d, fill: st.lados.b.color.hex, 'clip-path': `url(#${uid}-der)` }),
+        );
+      }
+      hijos.push(nodo('path', { d, fill: `url(#${uid}-luz)` }));
+      const pliegues = nodo('g', {
+        fill: 'none',
+        stroke: '#000',
+        'stroke-opacity': 0.13,
+        'stroke-width': grosor * 2.5,
+        'stroke-linecap': 'round',
+      });
+      for (const pd of plieguesPaths(a, w, h)) pliegues.append(nodo('path', { d: pd }));
+      hijos.push(pliegues);
+      if (!st.una) {
+        hijos.push(
+          nodo('line', {
+            x1: corteX,
+            y1: 0,
+            x2: corteX,
+            y2: h,
+            stroke: '#fff',
+            'stroke-width': grosor,
+            'stroke-opacity': 0.9,
+          }),
+        );
+      }
+      capa.replaceChildren(...hijos);
+
+      // Asas y etiquetas, en porcentajes sobre la foto.
+      const asaTela = $<HTMLElement>('[data-asa="tela"]');
+      const asaCorte = $<HTMLElement>('[data-asa="corte"]');
+      asaTela?.style.setProperty('left', `${a.x * 100}%`);
+      asaTela?.style.setProperty('top', `${a.y * 100}%`);
+      asaCorte?.style.setProperty('left', `${st.corte * 100}%`);
+      asaCorte?.toggleAttribute('hidden', st.una);
+      const etA = $<HTMLElement>('[data-etiqueta="a"]');
+      const etB = $<HTMLElement>('[data-etiqueta="b"]');
+      if (etA) etA.textContent = st.lados.a.color.nombre;
+      if (etB) {
+        etB.textContent = st.lados.b.color.nombre;
+        etB.hidden = st.una;
+      }
+      $<HTMLElement>('[data-control-corte]')?.toggleAttribute('hidden', st.una);
+      $<HTMLElement>('[data-lado="b"]')?.toggleAttribute('hidden', st.una);
+
+      // Controles en sincronía con el estado.
+      for (const r of raiz.querySelectorAll<HTMLInputElement>('[data-ajuste]')) {
+        const k = r.dataset.ajuste as keyof Ajuste;
+        r.value = String(Math.round(a[k] * 100));
+      }
+      const rc = $<HTMLInputElement>('[data-corte]');
+      if (rc) rc.value = String(Math.round(st.corte * 100));
+      estado.textContent = st.url
+        ? tf.estado(st.lados.a.color.nombre, st.una ? null : st.lados.b.color.nombre)
+        : '';
+    };
+
+    // ---- La foto: solo una URL local, que se revoca al cambiarla o al salir --------------
+    const soltar = () => {
+      if (st.url) URL.revokeObjectURL(st.url);
+      st.url = '';
+      img.removeAttribute('src');
+      foto.hidden = true;
+      vacio.hidden = false;
+      $<HTMLElement>('[data-colocar]')?.setAttribute('hidden', '');
+      archivo.value = '';
+      pintar();
+    };
+    archivo.addEventListener('change', () => {
+      const f = archivo.files?.[0];
+      if (!f) return;
+      error.hidden = true;
+      if (st.url) URL.revokeObjectURL(st.url);
+      st.url = URL.createObjectURL(f);
+      img.src = st.url;
+    });
+    img.addEventListener('load', () => {
+      st.ancho = img.naturalWidth || 1000;
+      st.alto = img.naturalHeight || 1000;
+      st.ajuste = { ...AJUSTE_INICIAL };
+      foto.hidden = false;
+      vacio.hidden = true;
+      $<HTMLElement>('[data-colocar]')?.removeAttribute('hidden');
+      pintar();
+    });
+    img.addEventListener('error', () => {
+      if (!st.url) return;
+      soltar();
+      error.hidden = false;
+    });
+    $<HTMLButtonElement>('[data-quitar]')?.addEventListener('click', soltar);
+    addEventListener('pagehide', () => {
+      if (st.url) URL.revokeObjectURL(st.url);
+    });
+
+    // ---- Mandos ---------------------------------------------------------------------------
+    for (const lado of ['a', 'b'] as const) {
+      $<HTMLSelectElement>(`[data-paleta="${lado}"]`)?.addEventListener('change', (ev) => {
+        const v = (ev.target as HTMLSelectElement).value;
+        if (!esSubtipo(v)) return;
+        st.lados[lado] = { paleta: v, color: primero(v) };
+        pintarMuestras(lado);
+        pintar();
+      });
+      pintarMuestras(lado);
+    }
+    $<HTMLInputElement>('[data-una]')?.addEventListener('change', (ev) => {
+      st.una = (ev.target as HTMLInputElement).checked;
+      pintar();
+    });
+    $<HTMLInputElement>('[data-capucha]')?.addEventListener('change', (ev) => {
+      st.capucha = (ev.target as HTMLInputElement).checked;
+      pintar();
+    });
+    for (const r of raiz.querySelectorAll<HTMLInputElement>('[data-ajuste]')) {
+      r.addEventListener('input', () => {
+        const k = r.dataset.ajuste as keyof Ajuste;
+        st.ajuste = limitarAjuste({ ...st.ajuste, [k]: Number(r.value) / 100 });
+        pintar();
+      });
+    }
+    $<HTMLInputElement>('[data-corte]')?.addEventListener('input', (ev) => {
+      st.corte = Number((ev.target as HTMLInputElement).value) / 100;
+      pintar();
+    });
+
+    // ---- Asas: arrastre con el dedo o el ratón, y flechas del teclado ---------------------
+    const fraccion = (ev: PointerEvent) => {
+      const r = foto.getBoundingClientRect();
+      return {
+        x: Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)),
+        y: Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height)),
+      };
+    };
+    const mover = (asa: string, x: number, y: number) => {
+      if (asa === 'corte') st.corte = Math.min(0.95, Math.max(0.05, x));
+      else st.ajuste = limitarAjuste({ ...st.ajuste, x, y });
+      pintar();
+    };
+    for (const asa of raiz.querySelectorAll<HTMLButtonElement>('[data-asa]')) {
+      const cual = asa.dataset.asa ?? 'tela';
+      asa.addEventListener('pointerdown', (ev) => {
+        asa.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+      });
+      asa.addEventListener('pointermove', (ev) => {
+        if (!asa.hasPointerCapture(ev.pointerId)) return;
+        const f = fraccion(ev);
+        mover(cual, f.x, f.y);
+      });
+      asa.addEventListener('keydown', (ev) => {
+        const paso = ev.shiftKey ? 0.05 : 0.01;
+        const dx = { ArrowLeft: -paso, ArrowRight: paso }[ev.key] ?? 0;
+        const dy = { ArrowUp: -paso, ArrowDown: paso }[ev.key] ?? 0;
+        if (!dx && !dy) return;
+        ev.preventDefault();
+        if (cual === 'corte') mover(cual, st.corte + dx, 0);
+        else mover(cual, st.ajuste.x + dx, st.ajuste.y + dy);
+      });
+    }
+
+    pintar();
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style is:global>
+  .tela-foto {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .tela-foto {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .tela-foto .consejos {
+      grid-column: 1 / -1;
+    }
+  }
+  .tela-foto:not([data-listo]) .mandos,
+  .tela-foto:not([data-listo]) .vacio .boton {
+    display: none;
+  }
+  .tela-foto .marco {
+    border-radius: 2rem;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--color-lienzo) 70%, var(--color-arena, #f1e3d8));
+    border: 1px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    box-shadow: 0 24px 40px color-mix(in oklab, var(--color-ciruela) 14%, transparent);
+  }
+  .tela-foto .vacio {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 2.5rem 1.5rem 2.75rem;
+    text-align: center;
+    color: var(--color-indigo);
+  }
+  .tela-foto .vacio svg {
+    width: min(70%, 15rem);
+    height: auto;
+  }
+  .tela-foto .vacio p {
+    max-width: 26rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .tela-foto .vacio[hidden],
+  .tela-foto .foto[hidden],
+  .tela-foto [hidden] {
+    display: none;
+  }
+  /* La caja de la foto mide justo lo que la imagen, para que la capa SVG case con ella. */
+  .tela-foto .foto {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+    line-height: 0;
+  }
+  .tela-foto .foto img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 80vh;
+  }
+  .tela-foto [data-capa] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .tela-foto .etiqueta {
+    position: absolute;
+    bottom: 1rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.88);
+    color: var(--color-indigo);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .tela-foto .etiqueta.izq {
+    left: 1rem;
+  }
+  .tela-foto .etiqueta.der {
+    right: 1rem;
+  }
+  .tela-foto .asa {
+    position: absolute;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-indigo);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+    touch-action: none;
+    cursor: grab;
+  }
+  .tela-foto .asa:active {
+    cursor: grabbing;
+  }
+  .tela-foto .asa svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tela-foto .asa-corte {
+    top: 18%;
+  }
+  .tela-foto .asa:focus-visible,
+  .tela-foto button:focus-visible,
+  .tela-foto select:focus-visible,
+  .tela-foto input[type='range']:focus-visible,
+  .tela-foto .boton:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .tela-foto:has([data-archivo]:focus-visible) label[for] {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .tela-foto .privacidad {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .tela-foto .estado {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+  .tela-foto .error {
+    margin-top: 0.5rem;
+    color: #9b1c31;
+  }
+  .tela-foto .mandos {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .tela-foto fieldset {
+    border: 1px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    border-radius: 1.5rem;
+    padding: 1.1rem 1.25rem 1.3rem;
+    background: var(--color-lienzo);
+  }
+  .tela-foto legend {
+    padding: 0 0.4rem;
+    font-family: var(--font-display, serif);
+    font-size: 1.3rem;
+  }
+  .tela-foto .mini {
+    display: block;
+    margin: 0.75rem 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  .tela-foto select {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    background: var(--color-lienzo);
+    font-weight: 600;
+  }
+  .tela-foto .muestras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .tela-foto .muestra {
+    position: relative;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    background: var(--c);
+    box-shadow:
+      inset 0 -4px 6px rgb(0 0 0 / 0.15),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 18%, transparent);
+  }
+  .tela-foto .muestra.lejos::after {
+    content: '';
+    position: absolute;
+    inset: 45% -2px auto;
+    height: 2px;
+    background: var(--color-lienzo);
+    transform: rotate(-45deg);
+  }
+  .tela-foto .muestra[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 3px var(--color-lienzo),
+      0 0 0 5px var(--color-indigo);
+  }
+  .tela-foto .ver {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .tela-foto .opciones {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .tela-foto .opciones label {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    font-weight: 600;
+  }
+  .tela-foto .opciones input {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--color-ciruela);
+  }
+  .tela-foto .pista {
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .tela-foto input[type='range'] {
+    width: 100%;
+    accent-color: var(--color-ciruela);
+  }
+  .tela-foto .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+  .tela-foto .boton {
+    display: inline-flex;
+    padding: 0.75rem 1.3rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 30%, transparent);
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .tela-foto .boton:hover {
+    border-color: var(--color-indigo);
+  }
+  .tela-foto .boton.principal {
+    background: var(--color-indigo);
+    border-color: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .tela-foto .boton.principal:hover {
+    background: var(--color-ciruela);
+  }
+  .tela-foto .consejos {
+    border-radius: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    background: color-mix(in oklab, var(--color-azafran) 10%, var(--color-lienzo));
+  }
+  .tela-foto .consejos h3 {
+    font-family: var(--font-display, serif);
+    font-size: 1.6rem;
+  }
+  .tela-foto .consejos ul {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+</style>
