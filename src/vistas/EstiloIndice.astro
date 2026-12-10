@@ -9,7 +9,13 @@ import Lamina from '@/components/Lamina.astro';
 import { ogDe } from '@/i18n/rutas';
 import Pagina from '@/layouts/Pagina.astro';
 import { textosEstilo } from '@/estilo/textos';
-import { getGuiasEstilo, guiaEstiloUrl, HUB_ESTILO } from '@/lib/estilo';
+import {
+  getGuiasEstilo,
+  guiaEstiloUrl,
+  HERRAMIENTAS_ESTILO,
+  herramientaUrl,
+  HUB_ESTILO,
+} from '@/lib/estilo';
 
 const te = textosEstilo('es');
 const guias = await getGuiasEstilo();
@@ -50,6 +56,24 @@ const guias = await getGuiasEstilo();
       Doce paletas, <span class="italica-wonk text-ciruela">una flor</span>
     </h2>
     <FlorEstaciones id="flor-portada" guia={guiaEstiloUrl('colorimetria')} class="mt-10" />
+  </section>
+  <section class="mb-20" aria-labelledby="herramientas-titulo">
+    <h2 id="herramientas-titulo" class="font-display text-4xl leading-tight font-medium">
+      Herramientas para <span class="italica-wonk text-ciruela">el día a día</span>
+    </h2>
+    <ul class="mt-8 grid gap-6 md:grid-cols-2">
+      {HERRAMIENTAS_ESTILO.map((h) => (
+        <li>
+          <a
+            href={herramientaUrl(h.slug)}
+            class="group block h-full rounded-[2rem] border border-indigo/15 bg-lienzo p-7 transition-colors hover:border-ciruela"
+          >
+            <span class="block font-display text-2xl group-hover:underline">{h.titulo}</span>
+            <span class="mt-3 block text-indigo/75">{h.descripcion}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
   <FichaEstilo />
   <ol class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -78,17 +78,17 @@ const jsonLd = graph(
     <Breadcrumbs lang={lang} crumbs={crumbs} />
     <header class="mt-8 max-w-4xl">
       <p class="eyebrow text-ciruela">
-        <a href={HUB_ESTILO} class="hover:underline">{te.seccion}</a>
-        {
-          eyebrow && (
-            <>
-              <span aria-hidden="true" class="mx-2 text-azafran">
-                ✦
-              </span>
-              <span>{eyebrow}</span>
-            </>
-          )
-        }
+        <a href={HUB_ESTILO} class="hover:underline">
+          {te.seccion}
+        </a>
+        {eyebrow && (
+          <>
+            <span aria-hidden="true" class="mx-2 text-azafran">
+              ✦
+            </span>
+            <span>{eyebrow}</span>
+          </>
+        )}
       </p>
       <h1 class="mt-4 text-[2.6rem] leading-[1.02] font-medium tracking-tight md:text-[4.2rem]">
         <Fragment set:html={h1 ?? title} />
@@ -98,12 +98,10 @@ const jsonLd = graph(
     <div class="mt-12">
       <slot />
     </div>
-    {
-      nota && (
-        <p class="mt-16 max-w-3xl rounded-2xl border border-azafran/50 bg-lienzo px-6 py-4 text-[0.95rem] text-indigo/80">
-          {te.nota}
-        </p>
-      )
-    }
+    {nota && (
+      <p class="mt-16 max-w-3xl rounded-2xl border border-azafran/50 bg-lienzo px-6 py-4 text-[0.95rem] text-indigo/80">
+        {te.nota}
+      </p>
+    )}
   </div>
 </Base>

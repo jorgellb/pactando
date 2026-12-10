@@ -14,7 +14,13 @@ import {
   temaUrl,
   terminoUrl,
 } from '@/lib/content';
-import { getGuiasEstilo, guiaEstiloUrl, HUB_ESTILO } from '@/lib/estilo';
+import {
+  getGuiasEstilo,
+  guiaEstiloUrl,
+  HERRAMIENTAS_ESTILO,
+  herramientaUrl,
+  HUB_ESTILO,
+} from '@/lib/estilo';
 import { renderOg, type OgInput } from '@/lib/og';
 import { textosEstilo } from '@/estilo/textos';
 
@@ -115,6 +121,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
       titulo: g.data.title,
       eyebrow: `${te.seccion} · ${g.data.orden} / 5`,
       seed: guiaEstiloUrl(g),
+      paleta: 'ciruela' as const,
+    })),
+    ...HERRAMIENTAS_ESTILO.map((h) => ({
+      path: herramientaUrl(h.slug),
+      titulo: h.titulo,
+      eyebrow: `${te.seccion} · Herramienta`,
+      seed: herramientaUrl(h.slug),
       paleta: 'ciruela' as const,
     })),
   );

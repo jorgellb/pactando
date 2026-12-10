@@ -177,7 +177,8 @@ const es = {
       fuera: 'No es de tu paleta',
     },
     explicaciones: {
-      dentro: (c: string) => `Es casi igual que «${c}», uno de tus colores. Pruébatelo cerca de la cara.`,
+      dentro: (c: string) =>
+        `Es casi igual que «${c}», uno de tus colores. Pruébatelo cerca de la cara.`,
       cerca: (c: string) =>
         `Recuerda a «${c}», pero no es igual. Pruébatelo junto a la cara con buena luz: puede funcionar.`,
       lejos: (c: string) =>

@@ -34,22 +34,10 @@ export const HERRAMIENTAS_ESTILO = [
       'Comprueba si el color de una prenda está en tu paleta: con una foto, con el cuentagotas o eligiéndolo a mano. Todo se hace en tu móvil.',
   },
   {
-    slug: 'prueba-con-tu-foto',
-    titulo: 'La prueba de la tela con tu foto',
-    descripcion:
-      'Pon una foto tuya y prueba telas de cualquier paleta bajo la barbilla, de dos en dos. La foto no sale de tu dispositivo.',
-  },
-  {
     slug: 'armario-capsula',
     titulo: 'Tu armario cápsula',
     descripcion:
       'Una lista de prendas básicas en los colores de tu paleta y pensada para tu silueta, con conjuntos que puedes probar y marcar como «ya lo tengo».',
-  },
-  {
-    slug: 'mi-carta-de-estilo',
-    titulo: 'Tu carta de estilo',
-    descripcion:
-      'Tu paleta, tu forma de cara, tu silueta y tus cortes en una tarjeta para guardar en el móvil, imprimir o compartir.',
   },
 ] as const;
 export type HerramientaEstilo = (typeof HERRAMIENTAS_ESTILO)[number]['slug'];

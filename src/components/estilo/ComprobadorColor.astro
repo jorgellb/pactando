@@ -25,47 +25,52 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
   data-base={`${HUB_ESTILO}paletas/`}
   aria-label={te.flor.titulo}
 >
-  <noscript><p class="aviso">{te.sinJs}</p></noscript>
+  <noscript>
+    <p class="aviso">{te.sinJs}</p>
+  </noscript>
   <div class="rejilla" data-cuerpo>
     <div class="entrada">
       <label class="campo-paleta">
         <span class="mini">{tc.paleta}</span>
         <select data-paleta>
           {!fija && <option value="">{tc.sinPaleta}</option>}
-          {
-            estaciones.map((e) => (
-              <optgroup label={e.nombre}>
-                {e.paletas.map((p) => (
-                  <option value={p.id} selected={p.id === fija}>
-                    {p.nombre}
-                  </option>
-                ))}
-              </optgroup>
-            ))
-          }
+          {estaciones.map((e) => (
+            <optgroup label={e.nombre}>
+              {e.paletas.map((p) => (
+                <option value={p.id} selected={p.id === fija}>
+                  {p.nombre}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </select>
-        <span class="de-ficha" data-de-ficha hidden>{tc.deFicha}</span>
+        <span class="de-ficha" data-de-ficha hidden>
+          {tc.deFicha}
+        </span>
       </label>
 
       <div class="modos" role="tablist" aria-label={tc.elegido}>
-        {
-          modos.map((m, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-modo-${m}`}
-              aria-controls={`${id}-panel-${m}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              tabindex={i === 0 ? 0 : -1}
-              data-modo={m}
-            >
-              {tc.modos[m]}
-            </button>
-          ))
-        }
+        {modos.map((m, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-modo-${m}`}
+            aria-controls={`${id}-panel-${m}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-modo={m}
+          >
+            {tc.modos[m]}
+          </button>
+        ))}
       </div>
 
-      <div role="tabpanel" id={`${id}-panel-foto`} aria-labelledby={`${id}-modo-foto`} data-panel="foto">
+      <div
+        role="tabpanel"
+        id={`${id}-panel-foto`}
+        aria-labelledby={`${id}-modo-foto`}
+        data-panel="foto"
+      >
         <label class="boton-foto" data-boton-foto>
           <input type="file" accept="image/*" capture="environment" data-archivo class="sr-only" />
           <span aria-hidden="true">📷</span>
@@ -77,10 +82,13 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
             tabindex="0"
             role="img"
             aria-label={tc.fotoAlt}
-            aria-describedby={`${id}-ayuda-foto`}></canvas>
+            aria-describedby={`${id}-ayuda-foto`}
+          ></canvas>
           <span class="mira" data-mira hidden></span>
         </div>
-        <p class="ayuda" id={`${id}-ayuda-foto`}>{tc.fotoAyuda}</p>
+        <p class="ayuda" id={`${id}-ayuda-foto`}>
+          {tc.fotoAyuda}
+        </p>
       </div>
 
       <div
@@ -90,12 +98,24 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
         data-panel="cuentagotas"
         hidden
       >
-        <button type="button" class="boton" data-cuentagotas hidden>{tc.cuentagotas}</button>
-        <p class="ayuda" data-ayuda-cuentagotas>{tc.cuentagotasAyuda}</p>
-        <p class="ayuda" data-sin-cuentagotas hidden>{tc.sinCuentagotas}</p>
+        <button type="button" class="boton" data-cuentagotas hidden>
+          {tc.cuentagotas}
+        </button>
+        <p class="ayuda" data-ayuda-cuentagotas>
+          {tc.cuentagotasAyuda}
+        </p>
+        <p class="ayuda" data-sin-cuentagotas hidden>
+          {tc.sinCuentagotas}
+        </p>
       </div>
 
-      <div role="tabpanel" id={`${id}-panel-mano`} aria-labelledby={`${id}-modo-mano`} data-panel="mano" hidden>
+      <div
+        role="tabpanel"
+        id={`${id}-panel-mano`}
+        aria-labelledby={`${id}-modo-mano`}
+        data-panel="mano"
+        hidden
+      >
         <div class="mano">
           <input type="color" value="#a0522d" data-selector aria-label={tc.elegido} />
           <label class="hex">
@@ -112,7 +132,9 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
             />
           </label>
         </div>
-        <p class="error" id={`${id}-hex-error`} data-hex-error hidden>{tc.hexError}</p>
+        <p class="error" id={`${id}-hex-error`} data-hex-error hidden>
+          {tc.hexError}
+        </p>
       </div>
     </div>
 
@@ -134,7 +156,9 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
       <div class="recientes" data-bloque-recientes hidden>
         <p class="mini">
           {tc.recientes}
-          <button type="button" class="vaciar" data-vaciar>{tc.vaciar}</button>
+          <button type="button" class="vaciar" data-vaciar>
+            {tc.vaciar}
+          </button>
         </p>
         <ul data-recientes></ul>
       </div>
@@ -173,7 +197,8 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
       selPaleta.value = ficha.subtipo;
       $<HTMLElement>('[data-de-ficha]')?.removeAttribute('hidden');
     }
-    const paletaElegida = (): SubtipoId | null => (esSubtipo(selPaleta.value) ? selPaleta.value : null);
+    const paletaElegida = (): SubtipoId | null =>
+      esSubtipo(selPaleta.value) ? selPaleta.value : null;
 
     const muestra = (hex: string, nombre: string, href?: string) => {
       const li = document.createElement('li');
@@ -204,7 +229,9 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
       );
       if (otras) {
         otras.replaceChildren(
-          ...candidatas.slice(0, 4).map((o) => muestra(o.color.hex, paleta(o.id).nombre, `${base}${o.id}/`)),
+          ...candidatas
+            .slice(0, 4)
+            .map((o) => muestra(o.color.hex, paleta(o.id).nombre, `${base}${o.id}/`)),
         );
       }
       $<HTMLElement>('[data-bloque-otras]')?.toggleAttribute('hidden', candidatas.length === 0);
@@ -220,7 +247,8 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
       resultado.dataset.estado = r.veredicto;
       if (veredicto) veredicto.textContent = tc.veredictos[r.veredicto];
       const referencia = r.veredicto === 'lejos' ? r.evitarCercano : r.parecidos[0];
-      if (explicacion) explicacion.textContent = tc.explicaciones[r.veredicto](referencia?.nombre ?? '');
+      if (explicacion)
+        explicacion.textContent = tc.explicaciones[r.veredicto](referencia?.nombre ?? '');
       lista?.replaceChildren(...r.parecidos.map((c) => muestra(c.hex, c.nombre)));
       $<HTMLElement>('[data-bloque-parecidos]')?.removeAttribute('hidden');
     };
@@ -332,11 +360,21 @@ const modos = ['foto', 'cuentagotas', 'mano'] as const;
     const tomar = () => {
       if (!lienzo || !datos || !mira) return;
       const radio = Math.max(3, Math.round(Math.min(lienzo.width, lienzo.height) * 0.012));
-      const hex = muestrear(datos.data, datos.width, datos.height, punto.x * datos.width, punto.y * datos.height, radio);
+      const hex = muestrear(
+        datos.data,
+        datos.width,
+        datos.height,
+        punto.x * datos.width,
+        punto.y * datos.height,
+        radio,
+      );
       mira.hidden = false;
       mira.style.left = `${punto.x * 100}%`;
       mira.style.top = `${punto.y * 100}%`;
-      lienzo.setAttribute('aria-description', tc.zona(Math.round(punto.x * 100), Math.round(punto.y * 100)));
+      lienzo.setAttribute(
+        'aria-description',
+        tc.zona(Math.round(punto.x * 100), Math.round(punto.y * 100)),
+      );
       if (hex) elegir(hex);
     };
 
