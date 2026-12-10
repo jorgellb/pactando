@@ -1,0 +1,477 @@
+---
+// Armario cápsula: prendas básicas en los colores de una paleta, con el corte de la silueta,
+// casillas de «ya lo tengo» guardadas en el navegador y conjuntos 60-30-10 sobre un figurín.
+// La lista sale pintada del servidor para la paleta inicial; el script la rehace al cambiar.
+import { capsulaDe, conjuntosDe, type Zona } from '@/estilo/capsula';
+import { figurinSvg } from '@/estilo/figurin/prendas';
+import { PALETAS, type SubtipoId } from '@/estilo/paletas';
+import { SILUETAS } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { id: string; paleta?: SubtipoId; class?: string };
+const { id, paleta: inicial = 'otono-calido', class: clase } = Astro.props;
+const te = textosEstilo('es');
+const ta = te.armario;
+const capsula = capsulaDe(inicial);
+const conjuntos = conjuntosDe(capsula);
+const primero = conjuntos[0];
+const zonas: Zona[] = ['base', 'color', 'acento'];
+const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((e) => ({
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e),
+}));
+const vars = (k: typeof primero) =>
+  k ? `--c1: ${k.base.color.hex}; --c2: ${k.principal.color.hex}; --c3: ${k.acento.color.hex}` : '';
+const textoConjunto = (k: typeof primero) =>
+  k
+    ? ta.conjunto(
+        ta.prendaEn(k.base.nombre, k.base.color.nombre),
+        ta.prendaEn(k.principal.nombre, k.principal.color.nombre),
+        ta.prendaEn(k.acento.nombre, k.acento.color.nombre),
+      )
+    : '';
+---
+
+<section
+  id={id}
+  class:list={['armario not-prose', clase]}
+  data-armario
+  data-inicial={inicial}
+  aria-label={te.armario.conjuntos}
+>
+  <div class="elegir">
+    <label>
+      <span class="mini">{ta.paleta}</span>
+      <select data-paleta>
+        {
+          estaciones.map((e) => (
+            <optgroup label={e.nombre}>
+              {e.paletas.map((p) => (
+                <option value={p.id} selected={p.id === inicial}>
+                  {p.nombre}
+                </option>
+              ))}
+            </optgroup>
+          ))
+        }
+      </select>
+    </label>
+    <label>
+      <span class="mini">{ta.silueta}</span>
+      <select data-silueta>
+        <option value="">{ta.sinSilueta}</option>
+        {SILUETAS.map((s) => <option value={s}>{te.cuerpo.nombres[s]}</option>)}
+      </select>
+    </label>
+    <p class="de-ficha" data-de-ficha hidden>{ta.deFicha}</p>
+  </div>
+
+  <div class="rejilla">
+    <div class="lista">
+      <p class="progreso" data-progreso aria-live="polite" hidden></p>
+      {
+        zonas.map((z) => (
+          <fieldset data-zona={z}>
+            <legend>
+              <span class="titulo">{ta.zonas[z].titulo}</span>
+              <span class="pista">{ta.zonas[z].pista}</span>
+            </legend>
+            <ul data-prendas={z}>
+              {capsula
+                .filter((x) => x.zona === z)
+                .map((x) => (
+                  <li>
+                    <label>
+                      <input type="checkbox" value={x.id} data-tengo disabled />
+                      <span class="punto" style={`background: ${x.color.hex}`} aria-hidden="true" />
+                      <span class="texto">
+                        <span class="nombre">{x.nombre}</span>
+                        <span class="color">{x.color.nombre}</span>
+                        {x.nota && <span class="nota">{x.nota}</span>}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+            </ul>
+          </fieldset>
+        ))
+      }
+      <p class="guardado" data-guardado hidden>
+        {ta.guardado}
+        <button type="button" data-borrar>{ta.borrar}</button>
+      </p>
+    </div>
+
+    <figure class="conjuntos">
+      <figcaption>
+        <span class="mini">{ta.conjuntos}</span>
+        <span class="pista">{ta.conjuntosPista}</span>
+      </figcaption>
+      <div class="figura" data-figura style={vars(primero)}>
+        <Fragment set:html={figurinSvg({ titulo: ta.figura, id: `${id}-figurin` })} />
+      </div>
+      <p class="descripcion" data-descripcion aria-live="polite">{textoConjunto(primero)}</p>
+      <div class="botones" data-botones hidden>
+        <button type="button" data-paso="-1" aria-label={ta.anterior}>←</button>
+        <span data-numero>{ta.numero(1, conjuntos.length)}</span>
+        <button type="button" data-paso="1">{ta.siguiente} →</button>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import {
+    capsulaDe,
+    CLAVE_ARMARIO,
+    conjuntosDe,
+    leerArmario,
+    type Conjunto,
+    type Prenda,
+    type PrendaId,
+  } from '@/estilo/capsula';
+  import { fichaGuardada } from '@/estilo/cliente/ficha';
+  import { esSubtipo } from '@/estilo/paletas';
+  import { esSilueta } from '@/estilo/test-cuerpo';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const ta = textosEstilo('es').armario;
+
+  const leerTengo = (): Set<PrendaId> => {
+    try {
+      return new Set(leerArmario(localStorage.getItem(CLAVE_ARMARIO))?.tengo ?? []);
+    } catch {
+      return new Set();
+    }
+  };
+  const guardarTengo = (tengo: Set<PrendaId>) => {
+    try {
+      localStorage.setItem(CLAVE_ARMARIO, JSON.stringify({ v: 1, tengo: [...tengo] }));
+    } catch {
+      // Sin almacenamiento (modo privado estricto): la lista dura lo que dure la página.
+    }
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-armario]')) {
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
+    const selPaleta = $<HTMLSelectElement>('[data-paleta]');
+    const selSilueta = $<HTMLSelectElement>('[data-silueta]');
+    const figura = $<HTMLElement>('[data-figura]');
+    if (!selPaleta || !selSilueta || !figura) continue;
+
+    // Lo que trae la URL manda; si no, la ficha.
+    const url = new URLSearchParams(location.search);
+    const ficha = fichaGuardada();
+    const pUrl = url.get('paleta');
+    const sUrl = url.get('silueta');
+    if (esSubtipo(pUrl)) selPaleta.value = pUrl;
+    else if (ficha?.subtipo) selPaleta.value = ficha.subtipo;
+    if (esSilueta(sUrl)) selSilueta.value = sUrl;
+    else if (ficha?.silueta) selSilueta.value = ficha.silueta;
+    if (!esSubtipo(pUrl) && (ficha?.subtipo || ficha?.silueta)) {
+      $<HTMLElement>('[data-de-ficha]')?.removeAttribute('hidden');
+    }
+
+    let tengo = leerTengo();
+    let capsula: Prenda[] = [];
+    let conjuntos: Conjunto[] = [];
+    let k = 0;
+
+    const prendaEn = (x: Prenda) => ta.prendaEn(x.nombre, x.color.nombre);
+
+    const pintarConjunto = () => {
+      const c = conjuntos[k];
+      if (!c) return;
+      figura.style.setProperty('--c1', c.base.color.hex);
+      figura.style.setProperty('--c2', c.principal.color.hex);
+      figura.style.setProperty('--c3', c.acento.color.hex);
+      const d = $<HTMLElement>('[data-descripcion]');
+      if (d) d.textContent = ta.conjunto(prendaEn(c.base), prendaEn(c.principal), prendaEn(c.acento));
+      const n = $<HTMLElement>('[data-numero]');
+      if (n) n.textContent = ta.numero(k + 1, conjuntos.length);
+    };
+
+    const pintarProgreso = () => {
+      const p = $<HTMLElement>('[data-progreso]');
+      const n = capsula.filter((x) => tengo.has(x.id)).length;
+      if (p) {
+        p.hidden = false;
+        p.textContent = `${ta.progreso(n, capsula.length)}. ${ta.falta(capsula.length - n)}`;
+      }
+    };
+
+    const pintarLista = () => {
+      for (const ul of raiz.querySelectorAll<HTMLUListElement>('[data-prendas]')) {
+        ul.replaceChildren(
+          ...capsula
+            .filter((x) => x.zona === ul.dataset.prendas)
+            .map((x) => {
+              const li = document.createElement('li');
+              const label = document.createElement('label');
+              const caja = document.createElement('input');
+              caja.type = 'checkbox';
+              caja.value = x.id;
+              caja.dataset.tengo = '';
+              caja.checked = tengo.has(x.id);
+              caja.setAttribute('aria-label', `${ta.tengo}: ${x.nombre}`);
+              const punto = document.createElement('span');
+              punto.className = 'punto';
+              punto.style.background = x.color.hex;
+              const texto = document.createElement('span');
+              texto.className = 'texto';
+              const nombre = document.createElement('span');
+              nombre.className = 'nombre';
+              nombre.textContent = x.nombre;
+              const color = document.createElement('span');
+              color.className = 'color';
+              color.textContent = x.color.nombre;
+              texto.append(nombre, color);
+              if (x.nota) {
+                const nota = document.createElement('span');
+                nota.className = 'nota';
+                nota.textContent = x.nota;
+                texto.append(nota);
+              }
+              label.append(caja, punto, texto);
+              li.append(label);
+              return li;
+            }),
+        );
+      }
+    };
+
+    const rehacer = () => {
+      const p = selPaleta.value;
+      if (!esSubtipo(p)) return;
+      const s = selSilueta.value;
+      capsula = capsulaDe(p, esSilueta(s) ? s : undefined);
+      conjuntos = conjuntosDe(capsula);
+      k = 0;
+      pintarLista();
+      pintarProgreso();
+      pintarConjunto();
+    };
+
+    raiz.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (t === selPaleta || t === selSilueta) {
+        $<HTMLElement>('[data-de-ficha]')?.setAttribute('hidden', '');
+        rehacer();
+        return;
+      }
+      if (t instanceof HTMLInputElement && t.hasAttribute('data-tengo')) {
+        const pid = t.value as PrendaId;
+        if (t.checked) tengo.add(pid);
+        else tengo.delete(pid);
+        guardarTengo(tengo);
+        pintarProgreso();
+      }
+    });
+    $<HTMLButtonElement>('[data-borrar]')?.addEventListener('click', () => {
+      tengo = new Set();
+      guardarTengo(tengo);
+      pintarLista();
+      pintarProgreso();
+    });
+    for (const b of raiz.querySelectorAll<HTMLButtonElement>('[data-paso]')) {
+      b.addEventListener('click', () => {
+        const paso = Number(b.dataset.paso);
+        k = (k + paso + conjuntos.length) % conjuntos.length;
+        pintarConjunto();
+      });
+    }
+    $<HTMLElement>('[data-botones]')?.removeAttribute('hidden');
+    $<HTMLElement>('[data-guardado]')?.removeAttribute('hidden');
+    rehacer();
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .armario {
+    container-type: inline-size;
+  }
+  .elegir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+  .elegir label {
+    display: grid;
+    min-width: 14rem;
+  }
+  .mini {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  select {
+    padding: 0.7rem 0.9rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    background: var(--color-lienzo);
+    font-weight: 600;
+  }
+  select:focus-visible,
+  button:focus-visible,
+  input:focus-visible + .punto {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .de-ficha {
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .rejilla {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  @container (min-width: 50rem) {
+    .rejilla {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .conjuntos {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .progreso {
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  fieldset {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 14%, transparent);
+  }
+  legend {
+    display: contents;
+  }
+  legend .titulo {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+  }
+  .pista {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.88rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  @container (min-width: 34rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  ul :global(label) {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
+    border-radius: 1rem;
+    cursor: pointer;
+  }
+  ul :global(label:hover) {
+    background: var(--color-arena-claro);
+  }
+  ul :global(input) {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: none;
+    accent-color: var(--color-indigo);
+  }
+  ul :global(.punto) {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 0.6rem;
+    box-shadow:
+      inset 0 -5px 8px rgb(0 0 0 / 0.14),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 15%, transparent);
+  }
+  ul :global(.texto) {
+    display: grid;
+    line-height: 1.25;
+  }
+  ul :global(.nombre) {
+    font-weight: 600;
+  }
+  ul :global(input:checked ~ .texto .nombre) {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-azafran);
+    text-decoration-thickness: 2px;
+  }
+  ul :global(.color),
+  ul :global(.nota) {
+    font-size: 0.82rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .guardado {
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-indigo) 70%, transparent);
+  }
+  .guardado button {
+    margin-left: 0.5rem;
+    text-decoration: underline;
+  }
+  .conjuntos {
+    padding: 1.5rem;
+    border-radius: 2rem;
+    background: var(--color-lienzo);
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 14%, transparent);
+  }
+  .figura {
+    display: grid;
+    place-items: center;
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background: var(--color-arena-claro);
+    --piel: #c99a74;
+  }
+  .figura :global(svg) {
+    height: 22rem;
+    width: auto;
+  }
+  .figura :global([data-proporcion] *) {
+    transition: fill 0.4s;
+  }
+  .descripcion {
+    margin-top: 1rem;
+    min-height: 3em;
+  }
+  .botones {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1rem;
+  }
+  .botones button {
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    font-weight: 600;
+  }
+  .botones button:last-child {
+    margin-left: auto;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .botones span {
+    font-size: 0.85rem;
+  }
+</style>

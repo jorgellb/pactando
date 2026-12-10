@@ -195,6 +195,32 @@ const es = {
     zona: (x: number, y: number) => `Zona elegida en el ${x} % del ancho y el ${y} % del alto`,
     fotoAlt: 'Foto de la prenda; toca para coger su color',
   },
+  armario: {
+    paleta: 'Paleta',
+    silueta: 'Silueta',
+    sinSilueta: 'Sin elegir',
+    deFicha: 'Tomadas de tu ficha',
+    zonas: {
+      base: { titulo: 'La base', pista: 'Neutros que combinan con todo: el 60 % del armario.' },
+      color: { titulo: 'El color', pista: 'Tus colores, para llevar cerca de la cara: el 30 %.' },
+      acento: { titulo: 'Los acentos', pista: 'Detalles que rematan: el 10 %.' },
+    },
+    tengo: 'Ya lo tengo',
+    progreso: (n: number, total: number) => `Tienes ${n} de ${total} prendas`,
+    falta: (n: number) => (n === 0 ? '¡Tu cápsula está completa!' : `Te faltan ${n}.`),
+    conjuntos: 'Conjuntos con tu cápsula',
+    conjuntosPista:
+      'Cada conjunto sigue la regla 60-30-10: un neutro de base, una prenda de color y un acento.',
+    anterior: 'Conjunto anterior',
+    siguiente: 'Otro conjunto',
+    conjunto: (base: string, principal: string, acento: string) =>
+      `${base}, con ${principal.charAt(0).toLowerCase()}${principal.slice(1)} y ${acento.charAt(0).toLowerCase()}${acento.slice(1)}.`,
+    prendaEn: (prenda: string, color: string) => `${prenda} en ${color.toLowerCase()}`,
+    figura: 'Figura vestida con el conjunto: base, prenda de color y acento',
+    numero: (i: number, n: number) => `${i} de ${n}`,
+    guardado: 'Tu lista se guarda solo en este navegador.',
+    borrar: 'Desmarcar todo',
+  },
   test: {
     titulo: 'Test: ¿cuál es tu paleta?',
     intro:

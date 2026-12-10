@@ -1,0 +1,18 @@
+---
+import ArmarioCapsula from '@/components/estilo/ArmarioCapsula.astro';
+import { herramienta, herramientaUrl } from '@/lib/estilo';
+import PaginaEstilo from '@/vistas/PaginaEstilo.astro';
+
+const h = herramienta('armario-capsula');
+---
+
+<PaginaEstilo
+  path={herramientaUrl(h.slug)}
+  title={h.titulo}
+  h1={'Tu armario <span class="italica-wonk text-ciruela">cápsula</span>'}
+  description={h.descripcion}
+  eyebrow="Armario"
+  lede="Dieciocho prendas básicas en los colores de tu paleta, con el corte que suele favorecer a tu silueta. Marca las que ya tienes y prueba conjuntos con ellas."
+>
+  <ArmarioCapsula id="armario" />
+</PaginaEstilo>
