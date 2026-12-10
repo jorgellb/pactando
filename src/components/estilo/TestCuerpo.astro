@@ -1,0 +1,348 @@
+---
+// Herramienta: silueta por contornos de pecho, cintura y cadera (evaluarCuerpo) y, si se da
+// la altura, notas de proporción (notasAltura). Ambas son la lógica probada de test-cuerpo.
+import { SILUETAS } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+import Herramienta from './Herramienta.astro';
+import RecomendacionesCuerpo from './RecomendacionesCuerpo.astro';
+
+const tc = textosEstilo('es').cuerpo;
+const tt = tc.test;
+const MEDIDAS = ['busto', 'cintura', 'cadera'] as const;
+const OPCIONALES = ['altura', 'entrepierna'] as const;
+---
+
+<Herramienta id="test-cuerpo" titulo={tt.titulo}>
+  <form class="test" data-test-cuerpo novalidate>
+    <p class="intro">{tt.intro}</p>
+    <div class="campos">
+      {MEDIDAS.map((m, i) => (
+        <label class="campo">
+          <span class="etiqueta">
+            <span class="num">{i + 1}</span>
+            {tc.medidas[m]}
+          </span>
+          <span class="caja">
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              name={m}
+              aria-describedby="test-cuerpo-error"
+            />
+            <span aria-hidden="true">{tc.unidad}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+    <fieldset class="opcional">
+      <legend>{tt.opcionalTitulo}</legend>
+      <div class="campos">
+        {OPCIONALES.map((m, i) => (
+          <label class="campo">
+            <span class="etiqueta">
+              <span class="num">{i + 4}</span>
+              {tc.opcionales[m]}
+            </span>
+            <span class="caja">
+              <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                name={m}
+                aria-describedby="test-cuerpo-error"
+              />
+              <span aria-hidden="true">{tc.unidad}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p id="test-cuerpo-error" class="error" data-error hidden tabindex="-1"></p>
+    <button type="submit" class="ver">
+      {tt.ver}
+    </button>
+  </form>
+
+  <div class="resultado" data-resultado hidden>
+    <h4 class="titulo" data-titulo tabindex="-1"></h4>
+    <p class="eyebrow mt-4 text-ciruela">{tt.porque}</p>
+    <ul class="motivos" data-motivos></ul>
+    <div class="altura" data-altura hidden>
+      <p class="eyebrow text-ciruela">{tt.alturaTitulo}</p>
+      <p data-nota-altura></p>
+      <p data-nota-proporcion hidden></p>
+      <p>
+        <a href="/guias/tipos-de-tacones-guia/">{tt.tacones}</a>
+      </p>
+    </div>
+    {SILUETAS.map((s) => (
+      <section data-silueta-resultado={s} hidden>
+        <h5>
+          {tc.nombres[s]}: {tt.recomendaciones.toLowerCase()}
+        </h5>
+        <RecomendacionesCuerpo silueta={s} />
+      </section>
+    ))}
+    <p class="orientativo">{tt.orientativo}</p>
+    <button type="button" class="repetir" data-repetir>
+      {tt.repetir}
+    </button>
+  </div>
+  <p slot="resultado" class="sr-only" data-anuncio></p>
+</Herramienta>
+
+<script>
+  import { leerCm } from '@/estilo/test-cara';
+  import { evaluarCuerpo, notasAltura } from '@/estilo/test-cuerpo';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const te = textosEstilo('es');
+  const tc = te.cuerpo;
+  const tt = tc.test;
+  const CAMPOS = ['busto', 'cintura', 'cadera', 'altura', 'entrepierna'] as const;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-test-cuerpo]')) {
+    const herramienta = form.closest<HTMLElement>('.herramienta');
+    const q = <T extends Element>(sel: string) => herramienta?.querySelector<T>(sel) ?? null;
+    const error = q<HTMLElement>('[data-error]');
+    const resultado = q<HTMLElement>('[data-resultado]');
+    const titulo = q<HTMLElement>('[data-titulo]');
+    const motivos = q<HTMLElement>('[data-motivos]');
+    const altura = q<HTMLElement>('[data-altura]');
+    const notaAltura = q<HTMLElement>('[data-nota-altura]');
+    const notaProporcion = q<HTMLElement>('[data-nota-proporcion]');
+    const anuncio = q<HTMLElement>('[data-anuncio]');
+
+    const marcar = (malos: readonly string[]) => {
+      for (const c of CAMPOS) {
+        const campo = form.elements.namedItem(c);
+        if (campo instanceof HTMLInputElement) {
+          campo.setAttribute('aria-invalid', String(malos.includes(c)));
+        }
+      }
+    };
+
+    const fallar = (malos: readonly string[]) => {
+      marcar(malos);
+      if (error) {
+        error.textContent = tt.error;
+        error.hidden = false;
+        error.focus();
+      }
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = tt.error;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      const texto = (c: string) => String(datos.get(c) ?? '').trim();
+      const cm = (c: string) => leerCm(texto(c));
+      const medidas = { busto: cm('busto'), cintura: cm('cintura'), cadera: cm('cadera') };
+      const r = evaluarCuerpo(medidas);
+      if ('error' in r) {
+        fallar(
+          (['busto', 'cintura', 'cadera'] as const).filter(
+            (c) => !(medidas[c] >= 40 && medidas[c] <= 200),
+          ),
+        );
+        return;
+      }
+      // La altura es opcional; la entrepierna solo cuenta si hay altura.
+      let notas: ReturnType<typeof notasAltura> | undefined;
+      if (texto('altura') !== '') {
+        const entrepierna = texto('entrepierna') === '' ? undefined : cm('entrepierna');
+        notas = notasAltura(cm('altura'), entrepierna);
+        if ('error' in notas) {
+          fallar(entrepierna === undefined ? ['altura'] : ['altura', 'entrepierna']);
+          return;
+        }
+      } else if (texto('entrepierna') !== '') {
+        fallar(['altura']);
+        return;
+      }
+      marcar([]);
+      if (error) error.hidden = true;
+      const nombre = tc.nombres[r.silueta];
+      if (titulo) titulo.textContent = tt.resultado(nombre);
+      motivos?.replaceChildren(
+        ...r.motivos.map((m) => Object.assign(document.createElement('li'), { textContent: m })),
+      );
+      if (altura) altura.hidden = !notas;
+      if (notas && !('error' in notas)) {
+        if (notaAltura) notaAltura.textContent = te.notasAltura[notas.altura];
+        if (notaProporcion) {
+          notaProporcion.hidden = !notas.proporcion;
+          notaProporcion.textContent = notas.proporcion
+            ? te.notasAltura.proporcion[notas.proporcion]
+            : '';
+        }
+      }
+      for (const el of herramienta?.querySelectorAll<HTMLElement>('[data-silueta-resultado]') ??
+        []) {
+        el.hidden = el.dataset.siluetaResultado !== r.silueta;
+      }
+      if (resultado) resultado.hidden = false;
+      if (anuncio) anuncio.textContent = tt.resultado(nombre);
+      titulo?.focus();
+    });
+
+    q<HTMLButtonElement>('[data-repetir]')?.addEventListener('click', () => {
+      form.reset();
+      marcar([]);
+      if (error) error.hidden = true;
+      if (resultado) resultado.hidden = true;
+      if (anuncio) anuncio.textContent = '';
+      form.querySelector<HTMLInputElement>('input')?.focus();
+    });
+
+    herramienta?.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .intro {
+    max-width: 40rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .campos {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1rem;
+  }
+  .campo {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .caja {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.9rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 28%, transparent);
+    background: white;
+    padding: 0.5rem 0.8rem;
+  }
+  .caja:focus-within {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .caja input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .caja:has(input[aria-invalid='true']) {
+    border-color: var(--color-ciruela);
+  }
+  .opcional {
+    margin-top: 1.75rem;
+  }
+  legend {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+  .error {
+    margin-top: 1.25rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--color-ciruela) 12%, var(--color-lienzo));
+    border: 1.5px solid var(--color-ciruela);
+    padding: 0.8rem 1rem;
+    color: var(--color-ciruela);
+  }
+  .error:focus {
+    outline: none;
+  }
+  .ver,
+  .repetir {
+    margin-top: 1.75rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.6rem;
+    font-weight: 600;
+  }
+  .ver {
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+  }
+  .repetir {
+    margin-top: 1.25rem;
+    border: 1.5px solid var(--color-indigo);
+  }
+  button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 3px;
+  }
+  .resultado {
+    margin-top: 2.5rem;
+    border-top: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding-top: 2rem;
+  }
+  .titulo {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ciruela);
+  }
+  .titulo:focus {
+    outline: none;
+  }
+  .motivos {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+  }
+  .motivos :global(li)::before {
+    content: '✦ ';
+    color: var(--color-azafran);
+  }
+  .altura {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    background: var(--color-arena);
+    padding: 1rem 1.2rem;
+  }
+  .altura a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-azafran);
+    text-underline-offset: 0.2em;
+  }
+  section {
+    margin-top: 1.75rem;
+  }
+  h5 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+  .orientativo {
+    margin-top: 0.5rem;
+    font-size: 0.92rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

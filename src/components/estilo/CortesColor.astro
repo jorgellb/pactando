@@ -1,0 +1,80 @@
+---
+// Animado (SMIL): el cambio de color entre la parte de arriba y la de abajo sube de la cadera
+// a la cintura y la llave de la derecha mide cómo crece la parte de las piernas. Empieza en
+// la cintura, así que en pausa (fuera de pantalla o con movimiento reducido) se ve ese estado.
+import { ALTURAS_SILUETA, siluetaSvg } from '@/estilo/figurin/silueta';
+import { textosEstilo } from '@/estilo/textos';
+
+const tc = textosEstilo('es').cuerpo.cortes;
+const h = ALTURAS_SILUETA;
+const ALTO = h.cintura - 4;
+const BAJO = h.cadera + 6;
+const tiempos = '0;.4;.5;.9;1';
+const curvas = '0 0 1 1;.45 0 .55 1;0 0 1 1;.45 0 .55 1';
+const valores = (f: (y: number) => number | string) =>
+  [ALTO, ALTO, BAJO, BAJO, ALTO].map(f).join(';');
+const animar = (atributo: string, f: (y: number) => number | string) =>
+  `<animate attributeName="${atributo}" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="${tiempos}" keySplines="${curvas}" values="${valores(f)}"/>`;
+const llave = (y: number) =>
+  `M108 ${y}L108 ${h.suelo}M104 ${y}L112 ${y}M104 ${h.suelo}L112 ${h.suelo}`;
+const ropa = [
+  `<rect x="0" y="30" width="120" height="${ALTO - 30}" style="fill: var(--color-arriba)">${animar('height', (y) => y - 30)}</rect>`,
+  `<rect x="0" y="${ALTO}" width="120" height="${300 - ALTO}" style="fill: var(--color-abajo)">${animar('y', (y) => y)}${animar('height', (y) => 300 - y)}</rect>`,
+].join('');
+const encima = `<path d="${llave(ALTO)}" fill="none" stroke="#e2a019" stroke-width="2" stroke-linecap="round">${animar('d', llave)}</path>`;
+const svg = siluetaSvg({
+  silueta: 'X',
+  titulo: tc.alt,
+  id: 'cortes-color',
+  ropa,
+  encima,
+  clase: 'w-full h-auto',
+});
+---
+
+<figure
+  class="cortes-color not-prose"
+  style="--piel:#7b4f33;--pelo:#141010;--color-arriba:#e2a019;--color-abajo:#4e2238"
+>
+  <div class="lienzo">
+    <Fragment set:html={svg} />
+  </div>
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tc.titulo}</span>
+    <span class="pie">{tc.pie}</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.cortes-color');
+</script>
+
+<style>
+  .cortes-color {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .cortes-color {
+      grid-template-columns: minmax(8rem, 11rem) 1fr;
+    }
+  }
+  .lienzo {
+    max-width: 11rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .pie {
+    color: color-mix(in oklab, var(--color-indigo) 82%, transparent);
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+// Estático: dónde medir el cuerpo. Cintas en pecho, cintura y cadera, y flechas de altura
+// y entrepierna; la numeración coincide con la de los pasos.
+import { ALTURAS_SILUETA, anchosSilueta, siluetaSvg } from '@/estilo/figurin/silueta';
+import { textosEstilo } from '@/estilo/textos';
+
+const tc = textosEstilo('es').cuerpo;
+const a = anchosSilueta('H');
+const h = ALTURAS_SILUETA;
+const CINTA = '#e2a019';
+const insignia = (x: number, y: number, n: number) =>
+  `<circle cx="${x}" cy="${y}" r="5.5" fill="#4e2238"/><text x="${x}" y="${y + 3}" font-size="8" font-weight="700" fill="#fbf4ef" text-anchor="middle">${n}</text>`;
+const cintas = (['busto', 'cintura', 'cadera'] as const)
+  .map((m, i) => {
+    const w = a[m] + 1.5;
+    return `<ellipse cx="60" cy="${h[m]}" rx="${w.toFixed(1)}" ry="3.2" fill="none" stroke="${CINTA}" stroke-width="2"/>${insignia(60 + w + 11, h[m], i + 1)}`;
+  })
+  .join('');
+const flecha = (x: number, y1: number, y2: number) =>
+  `<path d="M${x} ${y1}L${x} ${y2}M${x - 3} ${y1 + 5}L${x} ${y1}L${x + 3} ${y1 + 5}M${x - 3} ${y2 - 5}L${x} ${y2}L${x + 3} ${y2 - 5}" fill="none" stroke="#4e2238" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const encima = [
+  cintas,
+  `<path d="M2 ${h.suelo + 0.5}L118 ${h.suelo + 0.5}" stroke="#232b5e" stroke-width="1" opacity=".4"/>`,
+  flecha(10, h.cabeza - 8, h.suelo),
+  insignia(10, (h.cabeza + h.suelo) / 2, 4),
+  `<path d="M61 ${h.entrepierna + 3}L100 ${h.entrepierna + 3}" stroke="#4e2238" stroke-width=".8" stroke-dasharray="1.5 2"/>`,
+  flecha(104, h.entrepierna + 3, h.suelo),
+  insignia(104, (h.entrepierna + h.suelo) / 2 + 20, 5),
+].join('');
+const alt = `Figura con cinco medidas numeradas: ${tc.pasos.map((p, i) => `${i + 1}, ${p.medida.toLowerCase()}`).join('; ')}.`;
+const svg = siluetaSvg({ silueta: 'H', titulo: alt, encima, clase: 'w-full h-auto' });
+---
+
+<figure class="medir not-prose" style="--piel:#a87452;--pelo:#2a1d17">
+  <div class="dibujo">
+    <Fragment set:html={svg} />
+  </div>
+  <div>
+    <p class="eyebrow text-ciruela">{tc.medirTitulo}</p>
+    <ol class="pasos">
+      {tc.pasos.map((p, i) => (
+        <li>
+          <span class="num">{i + 1}</span>
+          <p>
+            <strong>{p.medida}.</strong> {p.texto}
+          </p>
+        </li>
+      ))}
+    </ol>
+    <figcaption class="nota">{tc.medirNota}</figcaption>
+  </div>
+</figure>
+
+<style>
+  .medir {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    border-radius: 2rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 15%, transparent);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .medir {
+      grid-template-columns: minmax(9rem, 13rem) 1fr;
+      align-items: center;
+    }
+  }
+  .dibujo {
+    max-width: 13rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .pasos {
+    margin-top: 0.8rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .pasos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    align-items: start;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .nota {
+    margin-top: 1.1rem;
+    border-radius: 1rem;
+    background: var(--color-arena-claro);
+    padding: 0.8rem 1rem;
+    font-size: 0.92rem;
+  }
+</style>

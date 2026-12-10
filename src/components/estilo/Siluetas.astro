@@ -1,0 +1,139 @@
+---
+// Estático: las cinco siluetas con cotas de pecho, cintura y cadera. Dibujos y cifras salen
+// de MEDIDAS_TIPO_CUERPO, las mismas medidas con las que se comprueba el test.
+import { siluetaSvg } from '@/estilo/figurin/silueta';
+import { MEDIDAS_TIPO_CUERPO, SILUETAS } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+import { TONOS_PIEL, tonoConSubtono, SUBTONOS } from '@/estilo/tonos-piel';
+
+const tc = textosEstilo('es').cuerpo;
+const cm = (n: number) => n.toLocaleString('es-ES');
+const TONOS = [1, 4, 6, 8, 10];
+const PELOS = ['#7a3b22', '#1d1512', '#c9a46a', '#2a1d17', '#141010'];
+const siluetas = SILUETAS.map((s, i) => {
+  const m = MEDIDAS_TIPO_CUERPO[s];
+  const piel = tonoConSubtono(
+    TONOS_PIEL[TONOS[i] ?? 5]?.base ?? '#c99a74',
+    SUBTONOS[i % 4] ?? 'neutro',
+  );
+  const alt = `${tc.nombres[s]}: pecho ${cm(m.busto)} cm, cintura ${cm(m.cintura)} cm y cadera ${cm(m.cadera)} cm.`;
+  return {
+    s,
+    cifras: [m.busto, m.cintura, m.cadera],
+    estilo: `--piel:${piel};--pelo:${PELOS[i] ?? '#3b2a20'}`,
+    svg: siluetaSvg({ silueta: s, titulo: alt, conMarcas: true, clase: 'w-full h-auto' }),
+  };
+});
+const etiquetas = Object.values(tc.medidas);
+---
+
+<figure class="siluetas not-prose">
+  <figcaption class="cabecera">
+    <span class="eyebrow text-ciruela">{tc.siluetasTitulo}</span>
+    <ol class="leyenda">
+      {etiquetas.map((e, i) => (
+        <li>
+          <span class="num">{i + 1}</span>
+          {e}
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+  <ul class="rejilla">
+    {siluetas.map((x) => (
+      <li style={x.estilo}>
+        <div class="dibujo">
+          <Fragment set:html={x.svg} />
+        </div>
+        <h4>
+          <span class="letra">{x.s}</span>
+        </h4>
+        <p class="rasgo">{tc.rasgo[x.s]}</p>
+        <p class="cifras" aria-hidden="true">
+          {x.cifras.map((c, i) => (
+            <span>
+              <span class="num">{i + 1}</span>
+              {cm(c)}
+            </span>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+  <p class="nota">{tc.siluetasLeyenda}</p>
+</figure>
+
+<style>
+  .siluetas {
+    margin-block: 2.5rem;
+    border-radius: 2rem;
+    background: var(--color-arena-claro);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .leyenda,
+  .cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .leyenda li,
+  .cifras > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    background: var(--color-ciruela);
+    color: var(--color-lienzo);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .rejilla {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 1.75rem 1rem;
+  }
+  .rejilla li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+  }
+  .dibujo {
+    max-width: 9.5rem;
+  }
+  .letra {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .rasgo {
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .cifras {
+    gap: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .nota {
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+</style>

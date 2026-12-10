@@ -1,0 +1,93 @@
+---
+// Ideas de una silueta: la lógica de fondo, su figura con cotas y los cinco apartados.
+// La usan la guía y el test.
+import { siluetaSvg } from '@/estilo/figurin/silueta';
+import { SILUETAS, type Silueta } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+import { SUBTONOS, TONOS_PIEL, tonoConSubtono } from '@/estilo/tonos-piel';
+
+type Props = { silueta: Silueta };
+const { silueta } = Astro.props;
+const te = textosEstilo('es');
+const tc = te.cuerpo;
+const r = te.recomendacionesCuerpo[silueta];
+const i = SILUETAS.indexOf(silueta);
+const TONOS = [9, 2, 7, 0, 5];
+const PELOS = ['#141010', '#7a3b22', '#2a1d17', '#c9a46a', '#3b2a20'];
+const piel = tonoConSubtono(
+  TONOS_PIEL[TONOS[i] ?? 5]?.base ?? '#c99a74',
+  SUBTONOS[(i + 1) % SUBTONOS.length] ?? 'neutro',
+);
+const svg = siluetaSvg({
+  silueta,
+  titulo: tc.dibujo(tc.nombres[silueta]),
+  conMarcas: true,
+  clase: 'w-full h-auto',
+});
+const aspectos = (['arriba', 'abajo', 'vestidos', 'tejidos', 'destacar'] as const).map((a) => ({
+  titulo: tc.aspectos[a],
+  texto: r[a],
+}));
+---
+
+<div class="recomendaciones not-prose" style={`--piel:${piel};--pelo:${PELOS[i] ?? '#3b2a20'}`}>
+  <div class="dibujo">
+    <Fragment set:html={svg} />
+  </div>
+  <div>
+    <p class="objetivo">{r.objetivo}</p>
+    <dl>
+      {aspectos.map((a) => (
+        <div>
+          <dt>{a.titulo}</dt>
+          <dd>{a.texto}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</div>
+
+<style>
+  .recomendaciones {
+    margin-block: 1.75rem 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    .recomendaciones {
+      grid-template-columns: minmax(7rem, 10rem) 1fr;
+    }
+  }
+  .dibujo {
+    max-width: 10rem;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 1.5rem;
+    background: var(--color-arena);
+    padding: 0.75rem 0.5rem;
+  }
+  .objetivo {
+    border-left: 3px solid var(--color-azafran);
+    padding-left: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  dl {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  dd {
+    margin-top: 0.15rem;
+    line-height: 1.55;
+  }
+</style>

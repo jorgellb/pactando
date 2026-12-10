@@ -1,0 +1,156 @@
+---
+// Animado (CSS): la misma figura con un corte de color a la cadera y, después, vestida de
+// un solo color con una chaqueta larga abierta que dibuja una franja vertical.
+import { ALTURAS_SILUETA, siluetaSvg } from '@/estilo/figurin/silueta';
+import { textosEstilo } from '@/estilo/textos';
+
+const tl = textosEstilo('es').cuerpo.linea;
+const h = ALTURAS_SILUETA;
+const rect = (x: number, y: number, w: number, alto: number, color: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${alto}" style="fill: ${color}"/>`;
+const ARRIBA = 'var(--color-arriba)';
+const ABAJO = 'var(--color-abajo)';
+const corte = [rect(0, 30, 120, h.cadera - 30, ARRIBA), rect(0, h.cadera, 120, 160, ABAJO)].join(
+  '',
+);
+const columna = [
+  rect(0, 30, 120, 260, ABAJO),
+  rect(0, h.hombros - 2, 55, h.rodilla - h.hombros, ARRIBA),
+  rect(65, h.hombros - 2, 55, h.rodilla - h.hombros, ARRIBA),
+].join('');
+const bajo = `<path d="M0 ${h.rodilla - 2}L120 ${h.rodilla - 2}" stroke="#232b5e" stroke-width="1" opacity=".5"/><path d="M55 ${h.hombros}L55 ${h.rodilla - 2}M65 ${h.hombros}L65 ${h.rodilla - 2}" stroke="#232b5e" stroke-width="1" opacity=".5"/>`;
+const flecha = `<g class="guia"><path d="M108 ${h.cabeza - 6}L108 ${h.suelo}M105 ${h.cabeza - 1}L108 ${h.cabeza - 6}L111 ${h.cabeza - 1}M105 ${h.suelo - 5}L108 ${h.suelo}L111 ${h.suelo - 5}" fill="none" stroke="#e2a019" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const antes = siluetaSvg({
+  silueta: 'H',
+  titulo: tl.alt,
+  id: 'linea-antes',
+  ropa: corte,
+  clase: 'w-full h-auto',
+});
+const despues = siluetaSvg({
+  silueta: 'H',
+  titulo: tl.alt,
+  id: 'linea-despues',
+  ropa: columna + bajo,
+  encima: flecha,
+  clase: 'w-full h-auto',
+});
+---
+
+<figure
+  class="linea-vertical not-prose"
+  style="--piel:#c58c66;--pelo:#3b2a20;--color-arriba:#e2735a;--color-abajo:#232b5e"
+>
+  <div class="pila">
+    <div class="capa antes" aria-hidden="true">
+      <Fragment set:html={antes} />
+    </div>
+    <div class="capa despues">
+      <Fragment set:html={despues} />
+    </div>
+  </div>
+  <figcaption>
+    <span class="eyebrow text-ciruela">{tl.titulo}</span>
+    <span class="etiquetas" aria-hidden="true">
+      <span class="antes">{tl.corta}</span>
+      <span class="despues">{tl.alarga}</span>
+    </span>
+    <span class="pie">{tl.pie}</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { pausarFueraDePantalla } from '@/estilo/cliente/pausa';
+  pausarFueraDePantalla('.linea-vertical');
+</script>
+
+<style>
+  .linea-vertical {
+    margin-block: 2.5rem;
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    border-radius: 2rem;
+    background: var(--color-arena);
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  @media (min-width: 40rem) {
+    .linea-vertical {
+      grid-template-columns: minmax(8rem, 11rem) 1fr;
+    }
+  }
+  .pila {
+    display: grid;
+    max-width: 11rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .capa {
+    grid-area: 1 / 1;
+    background: var(--color-arena);
+  }
+  figcaption {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .etiquetas {
+    display: grid;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--color-ciruela);
+  }
+  .etiquetas span {
+    grid-area: 1 / 1;
+  }
+  .pie {
+    color: color-mix(in oklab, var(--color-indigo) 82%, transparent);
+  }
+  .despues {
+    animation: alternar 8s ease-in-out infinite;
+  }
+  .etiquetas .antes {
+    animation: alternar-inverso 8s ease-in-out infinite;
+  }
+  @keyframes alternar {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    50%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes alternar-inverso {
+    0%,
+    38% {
+      opacity: 1;
+    }
+    50%,
+    88% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  .linea-vertical[data-fuera] .despues,
+  .linea-vertical[data-fuera] .antes {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .despues,
+    .etiquetas .antes {
+      animation: none;
+    }
+    .despues {
+      opacity: 1;
+    }
+    .etiquetas .antes {
+      opacity: 0;
+    }
+  }
+</style>

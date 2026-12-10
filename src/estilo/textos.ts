@@ -4,10 +4,13 @@ import type { Idioma } from '../i18n/idiomas.ts';
 import type { SubtipoId } from './paletas.ts';
 import type { Escote, Gafas, Pendiente } from './figurin/prendas.ts';
 import type { FormaCara, MedidasCara } from './test-cara.ts';
+import type { MedidasCuerpo, Silueta } from './test-cuerpo.ts';
 import type { PreguntaColorId } from './test-color.ts';
 
 const veces = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
 const porCiento = (r: number) => `${Math.round((r - 1) * 100)} %`;
+/** Diferencia entre dos medidas, en tanto por ciento de la segunda. */
+const pct = (a: number, b: number) => `${Math.round(Math.abs(a / b - 1) * 100)} %`;
 
 const es = {
   seccion: 'Estilo personal',
@@ -457,6 +460,224 @@ const es = {
       peinados: string;
     }
   >,
+  /** Cuerpo y proporciones: siluetas, cómo medirse, test, gráficos y notas de altura. */
+  cuerpo: {
+    nombres: {
+      A: 'Silueta A',
+      V: 'Silueta V',
+      H: 'Silueta H',
+      X: 'Silueta X',
+      O: 'Silueta O',
+    } satisfies Record<Silueta, string>,
+    rasgo: {
+      A: 'La cadera es más ancha que el pecho y los hombros.',
+      V: 'Los hombros y el pecho son más anchos que la cadera.',
+      H: 'Pecho, cintura y cadera siguen una línea bastante recta.',
+      X: 'Pecho y cadera parecidos, con la cintura marcada.',
+      O: 'El volumen se concentra en el centro; la cintura apenas se marca.',
+    } satisfies Record<Silueta, string>,
+    medidas: { busto: 'Pecho', cintura: 'Cintura', cadera: 'Cadera' },
+    opcionales: { altura: 'Altura', entrepierna: 'Entrepierna' },
+    unidad: 'cm',
+    siluetasTitulo: 'Las cinco siluetas, con sus medidas',
+    siluetasLeyenda:
+      'Los dibujos guardan la proporción de las medidas que los acompañan, las mismas que usa el test. Son contornos orientativos en centímetros.',
+    pasos: [
+      {
+        medida: 'Pecho',
+        texto:
+          'Contorno por la parte más saliente del pecho, con la cinta horizontal y sin apretar, con un sujetador sin relleno o sin él.',
+      },
+      {
+        medida: 'Cintura',
+        texto:
+          'Contorno por la parte más estrecha del tronco, que suele quedar un poco por encima del ombligo. No metas tripa: respira con normalidad.',
+      },
+      {
+        medida: 'Cadera',
+        texto: 'Contorno por la parte más ancha de las caderas y los glúteos, con los pies juntos.',
+      },
+      {
+        medida: 'Altura',
+        texto:
+          'Descalza, de espaldas a una pared, con la cabeza recta. Marca la altura con un libro apoyado plano sobre la cabeza.',
+      },
+      {
+        medida: 'Entrepierna',
+        texto:
+          'Descalza, de la entrepierna al suelo, por la cara interior de la pierna. Ayuda sujetar un libro entre las piernas, de canto contra la pared, y medir hasta su borde de arriba.',
+      },
+    ],
+    medirTitulo: 'Dónde medir',
+    medirNota:
+      'Mide sobre ropa fina o sin ropa, delante de un espejo para ver que la cinta está horizontal. Lo que cuenta es la proporción entre las medidas, no su valor.',
+    linea: {
+      titulo: 'Una línea vertical que alarga',
+      alt: 'Animación: una figura con camiseta coral y pantalón índigo pasa a vestir todo de índigo con una chaqueta larga abierta en coral, que dibuja una franja vertical en el centro.',
+      corta: 'el corte de color parte la figura',
+      alarga: 'la columna de color la alarga',
+      pie: 'Un mismo color de arriba abajo, o una chaqueta larga abierta, crea una línea vertical continua: la vista la recorre entera y la figura se ve más larga.',
+    },
+    cortes: {
+      titulo: 'Dónde cae el cambio de color',
+      alt: 'Animación: en una figura con la parte de arriba coral y la de abajo índigo, el cambio de color sube de la cadera a la cintura, y la parte índigo, la de las piernas, se alarga.',
+      pie: 'Cuando el cambio de color sube de la cadera a la cintura, las piernas parecen empezar más arriba. Es el efecto del tiro alto y de remeter la parte de arriba.',
+    },
+    test: {
+      titulo: 'Test: ¿cuál es tu silueta?',
+      intro:
+        'Escribe tus contornos de pecho, cintura y cadera en centímetros (por ejemplo, 92,5). Si añades tu altura, y tu entrepierna si la sabes, verás también notas de proporción.',
+      opcionalTitulo: 'Opcional: altura y entrepierna',
+      ver: 'Ver mi silueta',
+      error:
+        'Revisa las medidas: escribe pecho, cintura y cadera en centímetros, entre 40 y 200. La altura va entre 120 y 220 cm, y la entrepierna tiene que ser menor que tu altura.',
+      resultado: (nombre: string) => `Tu silueta probable: ${nombre}`,
+      porque: 'Por qué',
+      orientativo:
+        'Es una orientación, no un veredicto. El cuerpo no es una letra: úsala para entender proporciones y quédate con lo que te haga sentir bien.',
+      repetir: 'Repetir el test',
+      recomendaciones: 'Ideas para equilibrar',
+      alturaTitulo: 'Tu altura y tu proporción',
+      tacones: 'Guía de tipos de tacones',
+    },
+    aspectos: {
+      arriba: 'Arriba',
+      abajo: 'Abajo',
+      vestidos: 'Vestidos',
+      tejidos: 'Tejidos y estampados',
+      destacar: 'Si quieres destacar',
+    },
+    dibujo: (nombre: string) => `${nombre}: figura con cotas de pecho, cintura y cadera.`,
+  },
+
+  /** Notas por altura y por proporción entre piernas y torso. */
+  notasAltura: {
+    baja: 'Mides menos de 1,60 m. Las líneas verticales son tus aliadas: un solo color de arriba abajo, una chaqueta larga abierta, escotes en pico, rayas verticales. El tiro alto y las faldas que dejan ver la rodilla o el tobillo alargan la pierna; también un zapato de tu tono de piel o del color del pantalón. Las prendas muy largas y anchas, o con muchos cortes horizontales, pueden partir la figura.',
+    media:
+      'Tu altura está en la media, así que la proporción entre piernas y torso pesa más que los centímetros. Si la añades, verás también esa nota.',
+    alta: 'Mides 1,75 m o más. Puedes llevar sin problema lo que parte la figura: cortes de color, cinturones anchos, capas, faldas largas y vuelos amplios. Las prendas maxi te sientan de forma natural, y los zapatos planos no te restan nada.',
+    proporcion: {
+      'piernas-largas':
+        'Tus piernas son largas respecto al torso. Puedes llevar las prendas de arriba por fuera, tiros medios y cinturones a la cadera; los tiros muy altos acortan un torso que ya es breve.',
+      equilibrada:
+        'Tu torso y tus piernas están equilibrados: puedes jugar con tiros altos, medios y largos según el efecto que busques.',
+      'torso-largo':
+        'Tu torso es largo respecto a las piernas. Los tiros altos, remeter la parte de arriba y los cinturones a la altura de la cintura alargan la pierna; los tacones o las plataformas, también.',
+    },
+  },
+
+  /**
+   * Ideas por silueta. Hablan de equilibrio y de lo que una quiera destacar, nunca de
+   * esconder: cada apartado explica qué efecto tiene cada prenda.
+   */
+  recomendacionesCuerpo: {
+    A: {
+      objetivo:
+        'Llevar algo de atención y volumen arriba para equilibrar una cadera que es la parte más ancha, y lucir una cintura que suele estar bien marcada.',
+      arriba:
+        'Escotes barco, cuadrados o con detalles en los hombros; mangas con algo de volumen; estampados y colores claros arriba. Las chaquetas cortas, a la cintura, marcan la parte más estrecha.',
+      abajo:
+        'Faldas en A, de vuelo suave o midi, y pantalones rectos o de pierna ancha que caigan desde la cadera. Los colores lisos y algo más oscuros abajo equilibran.',
+      vestidos:
+        'Los de cintura marcada y falda en A o evasé, y los cruzados. Los muy ceñidos en la cadera llevan toda la atención abajo.',
+      tejidos:
+        'Tejidos con caída abajo (gasa, punto fluido, lino lavado) y texturas o estampados arriba, donde quieres atraer la mirada.',
+      destacar:
+        'Si te gustan tus caderas, lúcelas: vestidos ceñidos, faldas lápiz o pantalones pitillo con una parte de arriba sencilla.',
+    },
+    V: {
+      objetivo:
+        'Dar algo de volumen abajo para equilibrar unos hombros o un pecho más anchos que la cadera, y suavizar la línea de los hombros.',
+      arriba:
+        'Escotes en pico o en U, que estrechan visualmente los hombros; tirantes cruzados en la nuca; mangas raglán o sin hombreras. Colores lisos arriba.',
+      abajo:
+        'Faldas con vuelo, plisadas o en A, pantalones de pierna ancha, palazzo o con bolsillos y detalles en la cadera. Abajo pueden ir los estampados y los colores claros.',
+      vestidos:
+        'Los de falda con vuelo y escote en pico, los de cintura baja o los que tienen el detalle en la falda.',
+      tejidos:
+        'Tejidos con cuerpo abajo (denim, lino grueso, pana) y fluidos arriba. Los estampados grandes funcionan de cintura para abajo.',
+      destacar:
+        'Si te gusta tu espalda o tus hombros, enséñalos: escotes en la espalda, hombros descubiertos o tirantes finos.',
+    },
+    H: {
+      objetivo:
+        'Crear curvas o marcar una cintura poco definida, si te apetece; o aprovechar la línea recta, que favorece las prendas de corte limpio.',
+      arriba:
+        'Blusas con peplum, chaquetas que se ciñen a la cintura, cruzados y cinturones. Los escotes con detalle (volantes, lazadas) añaden curva arriba.',
+      abajo:
+        'Faldas con vuelo o plisadas, pantalones con pinzas o de pierna ancha que dan forma a la cadera.',
+      vestidos:
+        'Cruzados, con cinturón o fruncidos en la cintura; también los camiseros rectos y los de corte lencero, que lucen la línea recta.',
+      tejidos:
+        'Texturas y volúmenes: volantes, crochet, plisados. Los tejidos con cuerpo dan forma donde quieras.',
+      destacar:
+        'Tus piernas y tus brazos suelen ser un buen punto de atención: minifaldas, shorts, tirantes o prendas sin mangas.',
+    },
+    X: {
+      objetivo:
+        'Acompañar unas curvas equilibradas: lo que sigue la línea del cuerpo y marca la cintura suele funcionar.',
+      arriba:
+        'Prendas que se ajustan a la cintura o se remeten; cruzados, escotes en pico o corazón; chaquetas entalladas.',
+      abajo:
+        'Faldas lápiz, de tubo o midi con vuelo suave, y pantalones de tiro alto, rectos o acampanados.',
+      vestidos: 'Los cruzados, los entallados con cinturón y los de punto que siguen la figura.',
+      tejidos:
+        'Tejidos con caída que siguen la forma: punto, crepé, satén, gasa con forro. Las prendas muy rígidas o muy amplias borran la cintura.',
+      destacar:
+        'Si prefieres un aire más suelto, combina una prenda amplia con otra ajustada, o marca la cintura con un cinturón sobre un vestido holgado.',
+    },
+    O: {
+      objetivo:
+        'Crear líneas verticales y llevar la atención hacia arriba (el escote, la cara) o hacia las piernas, que suelen ser estilizadas.',
+      arriba:
+        'Escotes en pico o abiertos, cuellos camiseros, prendas con caída que no se ciñen en el centro, chaquetas largas y abiertas.',
+      abajo:
+        'Pantalones rectos o de pierna ancha, faldas rectas o en A hasta la rodilla o midi, que lucen las piernas.',
+      vestidos:
+        'Los de corte imperio, los camiseros sueltos, los evasé y los de cuello en pico con caída.',
+      tejidos:
+        'Tejidos fluidos que caen sin marcar (viscosa, seda, punto fino) y estampados pequeños o medianos. Las rayas verticales y los conjuntos de un solo color alargan.',
+      destacar:
+        'Si te gustan tus piernas, enséñalas con faldas por encima de la rodilla; si te gusta tu escote, enmárcalo con un collar largo.',
+    },
+  } satisfies Record<
+    Silueta,
+    {
+      objetivo: string;
+      arriba: string;
+      abajo: string;
+      vestidos: string;
+      tejidos: string;
+      destacar: string;
+    }
+  >,
+  /** Frases que explican el resultado del test de cuerpo, con las proporciones medidas. */
+  motivosCuerpo: (silueta: Silueta, m: MedidasCuerpo): string[] => {
+    switch (silueta) {
+      case 'O':
+        return [
+          `Tu cintura mide casi lo mismo que la parte más ancha de tu cuerpo (${pct(Math.max(m.busto, m.cadera), m.cintura)} de diferencia): el volumen se concentra en el centro.`,
+        ];
+      case 'X':
+        return [
+          `Pecho y cadera miden casi lo mismo: se diferencian un ${pct(m.cadera, m.busto)}.`,
+          `La cintura está claramente marcada: un ${pct(Math.min(m.busto, m.cadera), m.cintura)} más estrecha que pecho y cadera.`,
+        ];
+      case 'A':
+        return [
+          `Tu cadera es un ${pct(m.cadera, m.busto)} más ancha que tu pecho: la parte de abajo tiene más volumen.`,
+        ];
+      case 'V':
+        return [
+          `Tu pecho es un ${pct(m.busto, m.cadera)} más ancho que tu cadera: la parte de arriba tiene más volumen.`,
+        ];
+      default:
+        return [
+          `Pecho y cadera son parecidos (un ${pct(Math.max(m.busto, m.cadera), Math.min(m.busto, m.cadera))} de diferencia).`,
+          'La cintura está poco marcada respecto a ellos: la línea del cuerpo es recta.',
+        ];
+    }
+  },
   /** Frases que explican el resultado del test de forma de cara. */
   motivosCara: (forma: FormaCara, m: MedidasCara): string[] => {
     const largo = m.largo / m.pomulos;
