@@ -1,0 +1,346 @@
+---
+// La carta de estilo: lee la ficha (o la que llega compartida en el hash), deja cambiar los
+// tres datos y genera la tarjeta en SVG para descargarla como imagen, compartirla o imprimirla
+// con la carta de bolsillo. Todo se hace en el navegador.
+import { cartaSvg } from '@/estilo/carta';
+import { PALETAS } from '@/estilo/paletas';
+import { FORMAS_CARA } from '@/estilo/test-cara';
+import { SILUETAS } from '@/estilo/test-cuerpo';
+import { textosEstilo } from '@/estilo/textos';
+
+type Props = { id: string };
+const { id } = Astro.props;
+const te = textosEstilo('es');
+const tc = te.carta;
+const estaciones = (['primavera', 'verano', 'otono', 'invierno'] as const).map((e) => ({
+  nombre: te.estaciones[e],
+  paletas: PALETAS.filter((p) => p.estacion === e),
+}));
+---
+
+<section id={id} class="carta not-prose" data-carta aria-label={tc.descargar}>
+  <noscript>
+    <p>{te.sinJs}</p>
+  </noscript>
+  <div class="mandos" data-mandos>
+    <p class="estado" data-estado aria-live="polite"></p>
+    <div class="selectores">
+      <label>
+        <span class="mini">{tc.paleta}</span>
+        <select data-campo="subtipo">
+          <option value="">{tc.sinElegir}</option>
+          {estaciones.map((e) => (
+            <optgroup label={e.nombre}>
+              {e.paletas.map((p) => (
+                <option value={p.id}>{p.nombre}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="mini">{tc.forma}</span>
+        <select data-campo="forma">
+          <option value="">{tc.sinElegir}</option>
+          {FORMAS_CARA.map((f) => (
+            <option value={f}>{te.cara.nombres[f]}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span class="mini">{tc.silueta}</span>
+        <select data-campo="silueta">
+          <option value="">{tc.sinElegir}</option>
+          {SILUETAS.map((s) => (
+            <option value={s}>{te.cuerpo.nombres[s]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <div class="acciones">
+      <button type="button" class="principal" data-descargar>
+        {tc.descargar}
+      </button>
+      <button type="button" data-compartir hidden>
+        {tc.compartir}
+      </button>
+      <button type="button" data-imprimir>
+        {tc.imprimir}
+      </button>
+      <button type="button" data-guardar hidden>
+        {tc.guardar}
+      </button>
+    </div>
+    <p class="error" data-error role="alert" hidden>
+      {tc.error}
+    </p>
+  </div>
+
+  <div class="imprimible">
+    <div class="vista" data-vista set:html={cartaSvg({})} />
+    <div class="bolsillo" data-bloque-bolsillo hidden>
+      <p class="mini">{tc.bolsillo}</p>
+      <p class="pista">{tc.bolsilloPista}</p>
+      <div class="tarjeta" data-bolsillo></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { ALTO_CARTA, ANCHO_CARTA, bolsilloSvg, cartaSvg, type DatosCarta } from '@/estilo/carta';
+  import { fichaGuardada, guardarEnFicha } from '@/estilo/cliente/ficha';
+  import { decodificarFicha } from '@/estilo/ficha';
+  import { esSubtipo } from '@/estilo/paletas';
+  import { esFormaCara } from '@/estilo/test-cara';
+  import { esSilueta } from '@/estilo/test-cuerpo';
+  import { textosEstilo } from '@/estilo/textos';
+
+  const tc = textosEstilo('es').carta;
+
+  /** PNG de la carta: el SVG se pinta en un canvas del tamaño de la carta. */
+  const aPng = async (svg: string): Promise<Blob> => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = ANCHO_CARTA;
+      c.height = ALTO_CARTA;
+      c.getContext('2d')?.drawImage(img, 0, 0, ANCHO_CARTA, ALTO_CARTA);
+      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('sin imagen');
+      return blob;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-carta]')) {
+    const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s);
+    const campo = (k: string) => $<HTMLSelectElement>(`[data-campo="${k}"]`);
+    const vista = $<HTMLElement>('[data-vista]');
+    const estado = $<HTMLElement>('[data-estado]');
+    if (!vista || !estado) continue;
+
+    const compartida = decodificarFicha(location.hash);
+    const ficha = fichaGuardada();
+    const inicio = compartida ?? ficha;
+    for (const k of ['subtipo', 'forma', 'silueta'] as const) {
+      const sel = campo(k);
+      const v = inicio?.[k];
+      if (sel && v) sel.value = v;
+    }
+    estado.textContent = compartida
+      ? tc.compartida
+      : ficha && (ficha.subtipo || ficha.forma || ficha.silueta)
+        ? tc.deFicha
+        : tc.vacia;
+
+    const datos = (): DatosCarta => {
+      const s = campo('subtipo')?.value;
+      const f = campo('forma')?.value;
+      const si = campo('silueta')?.value;
+      return {
+        ...(esSubtipo(s) ? { subtipo: s } : {}),
+        ...(esFormaCara(f) ? { forma: f } : {}),
+        ...(esSilueta(si) ? { silueta: si } : {}),
+      };
+    };
+
+    const pintar = () => {
+      const d = datos();
+      vista.innerHTML = cartaSvg(d);
+      const bolsillo = bolsilloSvg(d.subtipo);
+      const tarjeta = $<HTMLElement>('[data-bolsillo]');
+      if (tarjeta) tarjeta.innerHTML = bolsillo ?? '';
+      $<HTMLElement>('[data-bloque-bolsillo]')?.toggleAttribute('hidden', !bolsillo);
+      const actual = fichaGuardada();
+      const distinta =
+        (d.subtipo ?? '') !== (actual?.subtipo ?? '') ||
+        (d.forma ?? '') !== (actual?.forma ?? '') ||
+        (d.silueta ?? '') !== (actual?.silueta ?? '');
+      $<HTMLElement>('[data-guardar]')?.toggleAttribute(
+        'hidden',
+        !distinta || Object.keys(d).length === 0,
+      );
+    };
+
+    raiz.addEventListener('change', (ev) => {
+      if (ev.target instanceof HTMLSelectElement) pintar();
+    });
+
+    const error = $<HTMLElement>('[data-error]');
+    $<HTMLButtonElement>('[data-descargar]')?.addEventListener('click', async () => {
+      try {
+        const blob = await aPng(cartaSvg(datos()));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = tc.archivo;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        if (error) error.hidden = true;
+      } catch {
+        if (error) error.hidden = false;
+      }
+    });
+
+    const botonCompartir = $<HTMLButtonElement>('[data-compartir]');
+    const prueba = new File([''], tc.archivo, { type: 'image/png' });
+    if (botonCompartir && navigator.canShare?.({ files: [prueba] })) {
+      botonCompartir.hidden = false;
+      botonCompartir.addEventListener('click', async () => {
+        try {
+          const blob = await aPng(cartaSvg(datos()));
+          await navigator.share({
+            files: [new File([blob], tc.archivo, { type: 'image/png' })],
+            title: tc.textoCompartir,
+          });
+        } catch {
+          // Cancelado por la lectora o no admitido: no hay nada que avisar.
+        }
+      });
+    }
+
+    $<HTMLButtonElement>('[data-imprimir]')?.addEventListener('click', () => window.print());
+
+    $<HTMLButtonElement>('[data-guardar]')?.addEventListener('click', () => {
+      const d = datos();
+      if (guardarEnFicha(d)) {
+        estado.textContent = tc.guardada;
+        pintar();
+      }
+    });
+
+    pintar();
+    raiz.setAttribute('data-listo', '');
+  }
+</script>
+
+<style>
+  .carta:not([data-listo]) .mandos {
+    display: none;
+  }
+  .mandos {
+    margin-bottom: 2rem;
+  }
+  .estado {
+    margin-bottom: 1rem;
+    color: color-mix(in oklab, var(--color-indigo) 80%, transparent);
+  }
+  .selectores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+  }
+  .selectores label {
+    display: grid;
+    min-width: 13rem;
+  }
+  .mini {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ciruela);
+  }
+  select {
+    padding: 0.7rem 0.9rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 25%, transparent);
+    background: var(--color-lienzo);
+    font-weight: 600;
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .acciones button {
+    padding: 0.75rem 1.3rem;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in oklab, var(--color-indigo) 30%, transparent);
+    font-weight: 700;
+  }
+  .acciones button:hover {
+    border-color: var(--color-indigo);
+  }
+  .acciones .principal {
+    background: var(--color-indigo);
+    border-color: var(--color-indigo);
+    color: var(--color-lienzo);
+  }
+  .acciones .principal:hover {
+    background: var(--color-ciruela);
+  }
+  select:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--color-azafran);
+    outline-offset: 2px;
+  }
+  .error {
+    margin-top: 1rem;
+    color: #9b1c31;
+  }
+  .imprimible {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .imprimible {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+  .vista :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    border-radius: 1.5rem;
+    box-shadow: 0 24px 40px color-mix(in oklab, var(--color-ciruela) 16%, transparent);
+  }
+  .pista {
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-indigo) 75%, transparent);
+  }
+  .tarjeta {
+    margin-top: 1rem;
+    width: min(100%, 22rem);
+  }
+  .tarjeta :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media print {
+    :global(body *) {
+      visibility: hidden;
+    }
+    .imprimible,
+    .imprimible :global(*) {
+      visibility: visible;
+    }
+    .imprimible {
+      position: absolute;
+      inset: 0 auto auto 0;
+      display: block;
+      width: 100%;
+    }
+    .vista :global(svg) {
+      width: 13cm;
+      box-shadow: none;
+    }
+    .bolsillo .pista,
+    .bolsillo .mini {
+      display: none;
+    }
+    .tarjeta {
+      width: 85.6mm;
+      margin-top: 8mm;
+    }
+  }
+</style>

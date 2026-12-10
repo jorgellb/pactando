@@ -39,6 +39,12 @@ export const HERRAMIENTAS_ESTILO = [
     descripcion:
       'Una lista de prendas básicas en los colores de tu paleta y pensada para tu silueta, con conjuntos que puedes probar y marcar como «ya lo tengo».',
   },
+  {
+    slug: 'mi-carta-de-estilo',
+    titulo: 'Tu carta de estilo',
+    descripcion:
+      'Tu paleta, tu forma de cara, tu silueta y tus cortes en una tarjeta para guardar en el móvil, imprimir o compartir.',
+  },
 ] as const;
 export type HerramientaEstilo = (typeof HERRAMIENTAS_ESTILO)[number]['slug'];
 

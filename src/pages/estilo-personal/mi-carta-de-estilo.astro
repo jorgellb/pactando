@@ -1,0 +1,18 @@
+---
+import CartaEstilo from '@/components/estilo/CartaEstilo.astro';
+import { herramienta, herramientaUrl } from '@/lib/estilo';
+import PaginaEstilo from '@/vistas/PaginaEstilo.astro';
+
+const h = herramienta('mi-carta-de-estilo');
+---
+
+<PaginaEstilo
+  path={herramientaUrl(h.slug)}
+  title={h.titulo}
+  h1={'Tu carta <span class="italica-wonk text-ciruela">de estilo</span>'}
+  description={h.descripcion}
+  eyebrow="Para llevar contigo"
+  lede="Tu paleta, la forma de tu cara y tu silueta en una tarjeta para guardar en el móvil, imprimir o compartir, y una carta de bolsillo con tus colores para ir de compras."
+>
+  <CartaEstilo id="carta" />
+</PaginaEstilo>

@@ -248,6 +248,26 @@ const es = {
     descubrir: '¿No sabes cuál es la tuya? Haz el test de colorimetría',
     verPaleta: 'Ver la paleta completa',
   },
+  carta: {
+    paleta: 'Paleta',
+    forma: 'Forma de cara',
+    silueta: 'Silueta',
+    sinElegir: 'Sin elegir',
+    deFicha: 'Datos de tu ficha de estilo.',
+    compartida: 'Es la carta que te han compartido. Puedes cambiarla y guardar la tuya.',
+    vacia: 'Tu ficha está vacía: elige tus datos aquí o haz los tests para completarla.',
+    descargar: 'Descargar imagen',
+    compartir: 'Compartir',
+    imprimir: 'Imprimir',
+    guardar: 'Guardar en mi ficha',
+    guardada: 'Guardado en tu ficha.',
+    bolsillo: 'Carta de bolsillo',
+    bolsilloPista:
+      'Del tamaño de una tarjeta de crédito: imprímela y llévala en la cartera para ir de compras.',
+    archivo: 'carta-de-estilo.png',
+    textoCompartir: 'Mi carta de estilo, de Pactando con la Moda',
+    error: 'No se ha podido crear la imagen en este navegador. Prueba a imprimirla.',
+  },
   test: {
     titulo: 'Test: ¿cuál es tu paleta?',
     intro:
