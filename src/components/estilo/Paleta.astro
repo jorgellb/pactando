@@ -4,8 +4,14 @@
 import { DEGRADADO_METAL, paleta, type SubtipoId } from '@/estilo/paletas';
 import { textosEstilo } from '@/estilo/textos';
 
-type Props = { id: SubtipoId; titulo?: 'h3' | 'h4' | 'p'; class?: string };
-const { id, titulo: Titulo = 'h3', class: clase } = Astro.props;
+type Props = {
+  id: SubtipoId;
+  titulo?: 'h3' | 'h4' | 'p';
+  /** Sin el nombre ni la frase (cuando la página ya los pone en su cabecera). */
+  cabecera?: boolean;
+  class?: string;
+};
+const { id, titulo: Titulo = 'h3', cabecera = true, class: clase } = Astro.props;
 const p = paleta(id);
 const te = textosEstilo('es');
 ---
@@ -15,11 +21,13 @@ const te = textosEstilo('es');
   data-paleta={id}
   aria-label={te.paleta.etiqueta(p.nombre)}
 >
-  <header>
-    <p class="eyebrow text-ciruela">{te.estaciones[p.estacion]}</p>
-    <Titulo class="mt-1 font-display text-[1.65rem] leading-tight font-medium">{p.nombre}</Titulo>
-    <p class="mt-2 text-[0.98rem] text-indigo/80">{te.descripciones[id]}</p>
-  </header>
+  {cabecera && (
+    <header>
+      <p class="eyebrow text-ciruela">{te.estaciones[p.estacion]}</p>
+      <Titulo class="mt-1 font-display text-[1.65rem] leading-tight font-medium">{p.nombre}</Titulo>
+      <p class="mt-2 text-[0.98rem] text-indigo/80">{te.descripciones[id]}</p>
+    </header>
+  )}
 
   <p class="rotulo">{te.paleta.colores}</p>
   <ul class="muestras">

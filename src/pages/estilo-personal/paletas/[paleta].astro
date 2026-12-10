@@ -1,0 +1,195 @@
+---
+// Página de una de las doce paletas: sus colores, el probador vestido con ella, maquillaje,
+// tonos de pelo, su armario cápsula, el comprobador y las paletas vecinas.
+import type { GetStaticPaths } from 'astro';
+import ComprobadorColor from '@/components/estilo/ComprobadorColor.astro';
+import Paleta from '@/components/estilo/Paleta.astro';
+import Probador from '@/components/estilo/Probador.astro';
+import { capsulaDe, type Zona } from '@/estilo/capsula';
+import { tonosMaquillaje } from '@/estilo/maquillaje';
+import { paleta, SUBTIPOS, type SubtipoId } from '@/estilo/paletas';
+import { TONOS_PELO } from '@/estilo/pelo';
+import { ORDEN_FLOR } from '@/estilo/retrato/flor';
+import { textosEstilo } from '@/estilo/textos';
+import { guiaEstiloUrl, herramientaUrl, paletaUrl } from '@/lib/estilo';
+import PaginaEstilo from '@/vistas/PaginaEstilo.astro';
+
+export const getStaticPaths = (() =>
+  SUBTIPOS.map((id) => ({ params: { paleta: id }, props: { id } }))) satisfies GetStaticPaths;
+
+const { id } = Astro.props as { id: SubtipoId };
+const te = textosEstilo('es');
+const tp = te.paginaPaleta;
+const p = paleta(id);
+const maquillaje = tonosMaquillaje(id);
+const capsula = capsulaDe(id);
+const zonas: Zona[] = ['base', 'color', 'acento'];
+const i = ORDEN_FLOR.indexOf(id);
+const vecinas = [ORDEN_FLOR[(i + 11) % 12], ORDEN_FLOR[(i + 1) % 12]].filter((v): v is SubtipoId =>
+  Boolean(v),
+);
+const sec = 'mt-20';
+const h2 = 'font-display text-4xl leading-tight font-medium';
+const pista = 'mt-3 max-w-2xl text-indigo/75';
+---
+
+<PaginaEstilo
+  path={paletaUrl(id)}
+  title={tp.titulo(p.nombre)}
+  h1={`${p.nombre.replace(/ (\S+)$/, ' <span class="italica-wonk text-ciruela">$1</span>')}`}
+  description={tp.descripcion(p.nombre, te.descripciones[id])}
+  eyebrow={`Paleta · ${te.estaciones[p.estacion]}`}
+  lede={te.descripciones[id]}
+>
+  <Paleta id={id} cabecera={false} />
+
+  <section class={sec} aria-labelledby="espejo">
+    <h2 id="espejo" class={h2}>
+      {tp.espejo}
+    </h2>
+    <p class={pista}>{tp.espejoPista}</p>
+    <Probador id="probador-paleta" modo="color" paleta={id} class="mt-8" />
+  </section>
+
+  <section class={sec} aria-labelledby="maquillaje">
+    <h2 id="maquillaje" class={h2}>
+      {tp.maquillaje}
+    </h2>
+    <p class={pista}>{tp.maquillajePista}</p>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {(['labios', 'colorete', 'ojos'] as const).map((parte) => (
+        <div class="rounded-[1.5rem] border border-indigo/15 bg-lienzo p-6">
+          <h3 class="eyebrow text-ciruela">{tp.partes[parte]}</h3>
+          <ul class="mt-4 space-y-3">
+            {maquillaje[parte].map((c) => (
+              <li class="flex items-center gap-3">
+                <span class="punto" style={`background:${c.hex}`} aria-hidden="true" />
+                <span>{c.nombre}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class={sec} aria-labelledby="pelo">
+    <h2 id="pelo" class={h2}>
+      {tp.pelo}
+    </h2>
+    <p class={pista}>{tp.peloPista}</p>
+    <ul class="mt-6 flex flex-wrap gap-4">
+      {TONOS_PELO[id].map((c) => (
+        <li class="flex items-center gap-3 rounded-full border border-indigo/15 bg-lienzo py-1.5 pr-4 pl-1.5">
+          <span class="punto mechon" style={`background:${c.hex}`} aria-hidden="true" />
+          <span class="font-semibold">{c.nombre}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class={sec} aria-labelledby="capsula">
+    <h2 id="capsula" class={h2}>
+      {tp.capsula}
+    </h2>
+    <p class={pista}>{tp.capsulaPista}</p>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {zonas.map((z) => (
+        <div class="rounded-[1.5rem] border border-indigo/15 bg-lienzo p-6">
+          <h3 class="font-display text-2xl">{te.armario.zonas[z].titulo}</h3>
+          <ul class="mt-4 space-y-2.5">
+            {capsula
+              .filter((x) => x.zona === z)
+              .map((x) => (
+                <li class="flex items-center gap-3">
+                  <span
+                    class="punto cuadrado"
+                    style={`background:${x.color.hex}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <span class="font-semibold">{x.nombre}</span>
+                    <span class="block text-sm text-indigo/70">{x.color.nombre}</span>
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <a class="boton mt-8" href={`${herramientaUrl('armario-capsula')}?paleta=${id}`}>
+      {tp.montar} →
+    </a>
+  </section>
+
+  <section class={sec} aria-labelledby="comprobar">
+    <h2 id="comprobar" class={h2}>
+      {tp.comprobar}
+    </h2>
+    <p class={pista}>{tp.comprobarPista}</p>
+    <ComprobadorColor id="comprobador-paleta" paleta={id} class="mt-8" />
+  </section>
+
+  <section class={sec} aria-labelledby="vecinas">
+    <h2 id="vecinas" class={h2}>
+      {tp.vecinas}
+    </h2>
+    <p class={pista}>{tp.vecinasPista}</p>
+    <ul class="mt-8 grid gap-6 md:grid-cols-2">
+      {vecinas.map((v) => {
+        const q = paleta(v);
+        return (
+          <li>
+            <a
+              href={paletaUrl(v)}
+              class="group block h-full rounded-[2rem] border border-indigo/15 bg-lienzo p-7 transition-colors hover:border-ciruela"
+            >
+              <span class="flex gap-1" aria-hidden="true">
+                {q.colores.slice(0, 8).map((c) => (
+                  <span class="h-8 flex-1 rounded-md" style={`background:${c.hex}`} />
+                ))}
+              </span>
+              <span class="mt-5 block font-display text-2xl group-hover:underline">{q.nombre}</span>
+              <span class="mt-2 block text-indigo/75">{te.descripciones[v]}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-8">
+      <a class="enlace font-semibold" href={`${guiaEstiloUrl('colorimetria')}#test-color`}>
+        {tp.descubrir} →
+      </a>
+    </p>
+  </section>
+</PaginaEstilo>
+
+<style>
+  .punto {
+    display: inline-block;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex: none;
+    border-radius: 999px;
+    box-shadow:
+      inset 0 -5px 8px rgb(0 0 0 / 0.15),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo) 15%, transparent);
+  }
+  .punto.cuadrado {
+    border-radius: 0.6rem;
+  }
+  .punto.mechon {
+    border-radius: 999px 999px 999px 0.4rem;
+  }
+  .boton {
+    display: inline-flex;
+    padding: 0.85rem 1.4rem;
+    border-radius: 999px;
+    background: var(--color-indigo);
+    color: var(--color-lienzo);
+    font-weight: 700;
+  }
+  .boton:hover {
+    background: var(--color-ciruela);
+  }
+</style>

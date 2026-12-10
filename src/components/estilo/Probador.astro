@@ -14,6 +14,7 @@ import {
   ESTADO_INICIAL,
   OJOS,
   PELOS,
+  RECORRIDO,
   variablesDe,
   type EstadoProbador,
 } from '@/estilo/retrato/probador';
@@ -42,9 +43,14 @@ const {
 
 const te = textosEstilo('es');
 const tp = te.probador;
-const estado: EstadoProbador = paletaInicial
-  ? conPaleta(ESTADO_INICIAL, paletaInicial)
+// Con una paleta dada, se parte del retrato del recorrido que la lleva (o de uno de su estación).
+const estacionDe = (id: SubtipoId) => PALETAS.find((p) => p.id === id)?.estacion;
+const base = paletaInicial
+  ? (RECORRIDO.find((r) => r.paleta === paletaInicial) ??
+    RECORRIDO.find((r) => estacionDe(r.paleta) === estacionDe(paletaInicial)) ??
+    ESTADO_INICIAL)
   : ESTADO_INICIAL;
+const estado: EstadoProbador = paletaInicial ? conPaleta(base, paletaInicial) : base;
 const comparar = modo === 'color';
 const { a, b } = variablesDe(estado);
 const soloTela = (c: typeof b) =>

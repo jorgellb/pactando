@@ -5,7 +5,16 @@ import { CLAUSULAS } from '@/data/pacto';
 import { temasDe } from '@/data/temas';
 import { ruta, rutaRss } from '@/i18n/rutas';
 import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
-import { getGuiasEstilo, guiaEstiloUrl, HUB_ESTILO } from '@/lib/estilo';
+import { PALETAS } from '@/estilo/paletas';
+import { textosEstilo } from '@/estilo/textos';
+import {
+  getGuiasEstilo,
+  guiaEstiloUrl,
+  HERRAMIENTAS_ESTILO,
+  herramientaUrl,
+  HUB_ESTILO,
+  paletaUrl,
+} from '@/lib/estilo';
 import { abs } from '@/lib/schema';
 
 // llms.txt (https://llmstxt.org): mapa del sitio pensado para modelos de lenguaje.
@@ -40,6 +49,16 @@ export const GET: APIRoute = async () => {
     '',
     ...guiasEstilo.map(
       (g) => `- [${g.data.title}](${abs(guiaEstiloUrl(g))}): ${g.data.description}`,
+    ),
+    ...HERRAMIENTAS_ESTILO.map(
+      (h) => `- [${h.titulo}](${abs(herramientaUrl(h.slug))}): ${h.descripcion}`,
+    ),
+    '',
+    'Las doce paletas de colorimetría, cada una con sus colores, maquillaje, tonos de pelo y armario cápsula:',
+    '',
+    ...PALETAS.map(
+      (p) =>
+        `- [Paleta ${p.nombre}](${abs(paletaUrl(p.id))}): ${textosEstilo('es').descripciones[p.id]}`,
     ),
     '',
     '## Diccionario bohemio',

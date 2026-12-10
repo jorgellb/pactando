@@ -5,6 +5,7 @@
 import { DEGRADADO_METAL, PALETAS, type SubtipoId } from '@/estilo/paletas';
 import { florSvg, ORDEN_FLOR } from '@/estilo/retrato/flor';
 import { textosEstilo } from '@/estilo/textos';
+import { paletaUrl } from '@/lib/estilo';
 
 type Props = { id: string; elegida?: SubtipoId; guia?: string; class?: string };
 const { id, elegida = 'otono-calido', guia, class: clase } = Astro.props;
@@ -33,6 +34,9 @@ const porId = new Map(PALETAS.map((p) => [p.id, p]));
             <p class="eyebrow text-ciruela">{te.estaciones[p.estacion]}</p>
             <h3 class="mt-2 font-display text-4xl leading-tight font-medium">{p.nombre}</h3>
             <p class="mt-3 text-lg text-indigo/80">{te.descripciones[pid]}</p>
+            <a class="enlace mt-3 inline-block font-semibold" href={paletaUrl(pid)}>
+              {te.paginaPaleta.verPaleta} →
+            </a>
             <ul class="cintas" aria-label={te.paleta.colores}>
               {p.colores.map((c, i) => (
                 <li

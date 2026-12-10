@@ -222,6 +222,32 @@ const es = {
     guardado: 'Tu lista se guarda solo en este navegador.',
     borrar: 'Desmarcar todo',
   },
+  paginaPaleta: {
+    titulo: (nombre: string) => `Paleta ${nombre}: colores, combinaciones y armario`,
+    descripcion: (nombre: string, frase: string) =>
+      `La paleta ${nombre} de colorimetría: ${frase.charAt(0).toLowerCase()}${frase.slice(1)} Sus colores, neutros, metales, maquillaje, tonos de pelo y un armario cápsula.`,
+    espejo: 'Pruébala en el espejo',
+    espejoPista:
+      'El retrato lleva un color de la paleta a la izquierda y uno de los de «mejor lejos» a la derecha. Cambia la piel, el pelo o la tela.',
+    maquillaje: 'Tonos para el maquillaje',
+    maquillajePista:
+      'Son colores de la paleta que puedes buscar en un labial, un colorete o una sombra; no son productos concretos.',
+    partes: { labios: 'Labios', colorete: 'Colorete', ojos: 'Ojos' },
+    pelo: 'Tonos de pelo',
+    peloPista: 'Si te tiñes o te haces mechas, estos tonos suelen acompañar a la paleta.',
+    capsula: 'Su armario cápsula',
+    capsulaPista:
+      'Dieciocho prendas básicas en los colores de la paleta: siete neutros de base, cinco de color y seis acentos.',
+    montar: 'Montar tu armario cápsula',
+    comprobar: '¿Me favorece este color?',
+    comprobarPista:
+      'Comprueba si una prenda encaja en esta paleta, con una foto o eligiendo el color.',
+    vecinas: 'Paletas vecinas',
+    vecinasPista:
+      'Si dudas entre dos, mira sus vecinas: comparten un rasgo y a menudo la diferencia está en un solo matiz.',
+    descubrir: '¿No sabes cuál es la tuya? Haz el test de colorimetría',
+    verPaleta: 'Ver la paleta completa',
+  },
   test: {
     titulo: 'Test: ¿cuál es tu paleta?',
     intro:

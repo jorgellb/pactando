@@ -20,7 +20,9 @@ import {
   HERRAMIENTAS_ESTILO,
   herramientaUrl,
   HUB_ESTILO,
+  paletaUrl,
 } from '@/lib/estilo';
+import { PALETAS } from '@/estilo/paletas';
 import { renderOg, type OgInput } from '@/lib/og';
 import { textosEstilo } from '@/estilo/textos';
 
@@ -121,6 +123,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
       titulo: g.data.title,
       eyebrow: `${te.seccion} · ${g.data.orden} / 5`,
       seed: guiaEstiloUrl(g),
+      paleta: 'ciruela' as const,
+    })),
+    ...PALETAS.map((p) => ({
+      path: paletaUrl(p.id),
+      titulo: `Paleta ${p.nombre}`,
+      eyebrow: `${te.seccion} · ${te.estaciones[p.estacion]}`,
+      seed: paletaUrl(p.id),
       paleta: 'ciruela' as const,
     })),
     ...HERRAMIENTAS_ESTILO.map((h) => ({
