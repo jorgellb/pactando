@@ -88,7 +88,7 @@ Los estampados son el lenguaje visual del boho. Los más habituales son los flor
 
 Los flecos son otro rasgo inconfundible. Aparecen en chaquetas y chalecos de ante, en bolsos, en botas, en kimonos y en bajos de falda. Aportan movimiento y un guiño setentero, aunque con una prenda con flecos por conjunto suele ser suficiente.
 
-Completan el repertorio los bordados, como el bordado inglés de las blusas blancas, el crochet, los volantes y los encajes. Todos comparten un aire artesanal, de cosa hecha con paciencia. En cuanto a colores, mandan los tonos tierra, como el camel, el teja, el mostaza, el verde oliva o el crudo, aunque el boho también admite colores vivos si se usan con naturalidad.
+Completan el repertorio los bordados, como el bordado inglés de las blusas blancas, el crochet, los volantes y los encajes. Todos comparten un aire artesanal, de cosa hecha con paciencia. En cuanto a colores, mandan los tonos tierra, como el camel, el teja, el mostaza, el verde oliva o el crudo, aunque el boho también admite colores vivos si se usan con naturalidad. Cuáles de esos tonos te quedan mejor cerca de la cara depende de tu piel, tus ojos y tu pelo: es justo lo que explica la guía de [colorimetría](/estilo-personal/colorimetria/).
 
 ## Accesorios boho: donde se remata el look
 

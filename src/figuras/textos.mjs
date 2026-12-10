@@ -223,6 +223,38 @@ export const TEXTOS = {
         `Chaque touche fait avancer le chariot d’un espace ; la ligne sur le papier s’allonge avec lui. Après ${n} frappes, le chariot revient à la marge.`,
     },
   },
+  tocador: {
+    es: {
+      titulo: 'Tocador con abanico de colores',
+      pista: pistaM.es,
+      label: (n, e) =>
+        `Tocador con espejo de báscula, un tarro, una barra de labios, un peine y una regla. Sobre el tablero, un abanico de muestras con ${n} varillas, una por paleta de las ${e} estaciones, se abre y se vuelve a cerrar.`,
+      cerrado: (n) => `${n} paletas · abanico cerrado`,
+      abierto: (n, e) => `${n} paletas · ${e} estaciones`,
+      leyenda: (n, e) =>
+        `Un abanico de ${n} varillas, una por paleta: se abre de la primavera al invierno para ver las ${e} estaciones de un vistazo.`,
+    },
+    en: {
+      titulo: 'Dressing table with a colour fan',
+      pista: pistaM.en,
+      label: (n, e) =>
+        `Dressing table with a tilting mirror, a jar, a lipstick, a comb and a ruler. On the top, a swatch fan with ${n} blades, one per palette across the ${e} seasons, opens and closes again.`,
+      cerrado: (n) => `${n} palettes · fan closed`,
+      abierto: (n, e) => `${n} palettes · ${e} seasons`,
+      leyenda: (n, e) =>
+        `A fan of ${n} blades, one per palette: it opens from spring to winter so you can see all ${e} seasons at a glance.`,
+    },
+    fr: {
+      titulo: 'Coiffeuse et éventail de couleurs',
+      pista: pistaM.fr,
+      label: (n, e) =>
+        `Coiffeuse avec miroir basculant, un pot, un rouge à lèvres, un peigne et une règle. Sur le plateau, un éventail de ${n} lames, une par palette des ${e} saisons, s’ouvre puis se referme.`,
+      cerrado: (n) => `${n} palettes · éventail fermé`,
+      abierto: (n, e) => `${n} palettes · ${e} saisons`,
+      leyenda: (n, e) =>
+        `Un éventail de ${n} lames, une par palette : il s’ouvre du printemps à l’hiver pour voir les ${e} saisons d’un coup d’œil.`,
+    },
+  },
   muestrario: {
     es: {
       titulo: 'Muestrario giratorio',

@@ -655,6 +655,16 @@ const es = {
       destacar: string;
     }
   >,
+  /** Bloque de la portada de la revista que presenta el apartado (solo en español). */
+  inicio: {
+    titulo: 'Qué te <span class="italica-wonk text-ciruela">favorece</span>, y por qué',
+    texto:
+      'Cinco guías con su test para conocer tu paleta de color, la forma de tu cara y tus proporciones, elegir corte de pelo y combinar colores. Lo que descubras se queda en tu ficha de estilo.',
+    empezar: 'Empezar por la colorimetría',
+    ver: 'Ver las cinco guías',
+    guiasAria: 'Guías de estilo personal',
+  },
+
   /** Ficha de estilo: guardar desde los tests y la portada. */
   ficha: {
     guardar: 'Guardar en mi ficha',

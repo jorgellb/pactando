@@ -10,6 +10,7 @@ import { muestrario } from './muestrario.mjs';
 import { plancha } from './plancha.mjs';
 import { prensa } from './prensa.mjs';
 import { telar } from './telar.mjs';
+import { tocador } from './tocador.mjs';
 
 /** @type {Record<string, { numero: string, dibujar: (datos: any) => any }>} */
 export const FIGURAS = {
@@ -23,4 +24,5 @@ export const FIGURAS = {
   'armario-consciente': { numero: 'VIII', dibujar: burra },
   diccionario: { numero: 'IX', dibujar: fichero },
   'el-pacto': { numero: 'X', dibujar: lacre },
+  'estilo-personal': { numero: 'XI', dibujar: tocador },
 };

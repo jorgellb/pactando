@@ -122,7 +122,7 @@ La altura ideal depende de cuánto vas a caminar, del terreno y de tu costumbre 
 - **Bodas y eventos de día**: tacón ancho o cuña de altura media o alta, sobre todo si hay césped o tierra. Tienes ideas en nuestro [look boho de invitada para una boda de día](/guias/look-boho-invitada-boda-de-dia/).
 - **Noche y cenas**: aquí caben tacones más altos y finos, porque normalmente se camina menos.
 
-Una buena regla es elegir siempre una altura con la que puedas caminar con naturalidad. Si el tacón cambia tu forma de moverte, el look pierde soltura, por bonito que sea el zapato.
+Una buena regla es elegir siempre una altura con la que puedas caminar con naturalidad. Si el tacón cambia tu forma de moverte, el look pierde soltura, por bonito que sea el zapato. Y si quieres ver cómo encaja cada forma de tacón con el largo de tus prendas y tus proporciones, tienes la guía de [cuerpo y proporciones](/estilo-personal/cuerpo-y-proporciones/).
 
 ## Qué tacones encajan mejor con el estilo boho
 

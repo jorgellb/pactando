@@ -75,12 +75,24 @@ const jsonLd = graph(
 >
   <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
     <Breadcrumbs lang={lang} crumbs={crumbs} />
-    <header class="mt-10 max-w-4xl">
-      <h1 class="text-mega font-medium tracking-tight">
-        <Fragment set:html={h1 ?? title} />
-      </h1>
-      <slot name="lede" />
-    </header>
+    {Astro.slots.has('figura') ? (
+      <header class="mt-10 grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <h1 class="text-mega font-medium tracking-tight">
+            <Fragment set:html={h1 ?? title} />
+          </h1>
+          <slot name="lede" />
+        </div>
+        <slot name="figura" />
+      </header>
+    ) : (
+      <header class="mt-10 max-w-4xl">
+        <h1 class="text-mega font-medium tracking-tight">
+          <Fragment set:html={h1 ?? title} />
+        </h1>
+        <slot name="lede" />
+      </header>
+    )}
     <div class="mt-14">
       <slot />
     </div>

@@ -5,6 +5,7 @@ import { CLAUSULAS } from '@/data/pacto';
 import { temasDe } from '@/data/temas';
 import { ruta, rutaRss } from '@/i18n/rutas';
 import { articuloUrl, getArticulos, getTerminos, temaUrl, terminoUrl } from '@/lib/content';
+import { getGuiasEstilo, guiaEstiloUrl, HUB_ESTILO } from '@/lib/estilo';
 import { abs } from '@/lib/schema';
 
 // llms.txt (https://llmstxt.org): mapa del sitio pensado para modelos de lenguaje.
@@ -16,6 +17,7 @@ export const GET: APIRoute = async () => {
   const diario = articulos.filter((a) => a.data.seccion === 'diario');
   const en = await getArticulos('en');
   const fr = await getArticulos('fr');
+  const guiasEstilo = await getGuiasEstilo();
 
   const lineas = [
     `# ${SITE.name}`,
@@ -31,6 +33,14 @@ export const GET: APIRoute = async () => {
     '## Diario',
     '',
     ...diario.map((a) => `- [${a.data.title}](${abs(articuloUrl(a))}): ${a.data.description}`),
+    '',
+    '## Estilo personal',
+    '',
+    `Cinco guías con test para descubrir qué te favorece (orientativas, no una ciencia), y una ficha de estilo que se guarda en el navegador: ${abs(HUB_ESTILO)}`,
+    '',
+    ...guiasEstilo.map(
+      (g) => `- [${g.data.title}](${abs(guiaEstiloUrl(g))}): ${g.data.description}`,
+    ),
     '',
     '## Diccionario bohemio',
     '',
